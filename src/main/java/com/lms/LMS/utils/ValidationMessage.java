@@ -1,0 +1,64 @@
+package com.lms.LMS.utils;
+
+public class ValidationMessage {
+    // General Success/Failure Messages
+    public static final String SUCCESSFUL = "Success";
+    public static final String SAVED_SUCCESSFUL = "Saved successfully";
+    public static final String SAVE_FAILED = "Save Failed";
+    public static final String UPDATED_SUCCESSFULLY = "Updated successfully";
+    public static final String UPDATED_FAILED = "Update failed";
+    public static final String DELETE_SUCCESS = "Delete successfully";
+    public static final String DELETE_FAILED = "Delete Failed";
+    public static final String RETRIEVED = "Retrieved Successfully";
+    public static final String RETRIEVED_FAILED = "Retrieve Failed";
+    public static final String NOT_FOUND = "Not found";
+    public static final String NO_RECORD_FOUND = "Role does not exist..!";
+
+    // Exception Handler
+    public static final String FOREIGN_KEY_CONSTRAINT = "Unable to Delete: This Record is linked to another record";
+    public static final String DUPLICATE_ENTRY = "Duplicate Entry: This data already exists in the database";
+    public static final String WRONG_API_CALL = "Wrong API method: Please ensure that your API method is correct";
+    public static final String WRONG_JSON = "JSON is not in a valid format";
+    public static final String MIN_REQUIREMENT = "At least one attribute must be present";
+    public static final String EXIST = "Already Exist";
+    public static final String MISS_FIELD_REQUIREMENT = "Must be field";
+    public static final String ALREADY_EXIST = "Already exist";
+
+    // Login / Authentication
+    public static final String INVALID_CREDENTIAL = "Invalid email or password";
+    public static final String PASSWORD_NOT_EMPTY = "Password is required";
+    public static final String PASSWORD_MIN_LENGTH = "Password must be at least 6 characters";
+
+    // Invalid Fields
+    public static final String INVALID_ID = "Invalid ID: No value present";
+    public static final String INVALID_INPUT = "Input data is not valid. Please check the fields";
+    public static final String INVALID_PARAMETER = "Invalid Parameter";
+
+    // Authorization / Access
+    public static final String UNAUTHORIZED = "You are not authorized to perform this action";
+
+    // General Input Errors
+    public static final String MISMATCH_INPUT = "Input is not in a valid format.";
+    public static final String MISMATCH_FIELD = "Required field missing";
+    public static final String MISMATCH_PARAMS = "Page and size parameters must be valid";
+
+    // OTP / Verification
+    public static final String OTP_NOT_FOUND = "OTP not found";
+    public static final String INVALID_OTP = "Invalid OTP";
+    public static final String MISSING_PARAMETER = "Missing required parameter";
+
+    // URL / Endpoint Errors
+    public static final String INVALID_URL = "Invalid URL endpoint";
+    public static final String BAD_REQUEST = "Missing required values";
+
+    // Email
+    public static final String EMAIL_NOT_EMPTY = "Please enter an email address";
+    public static final String INVALID_EMAIL = "An email should be in the form of: your-email@example.com";
+    public static final String INVALID_NAME = "Firstname can contain only A-Z or a-z characters";
+    public static final String EMAIL_NOT_FOUND = "Email not found";
+
+    // Token Messages
+    public static final String TOKEN_EXPIRED = "Token expired";
+    public static final String TOKEN_INVALID = "Token is invalid";
+    public static final String TOKEN_MISSING = "Token missing";
+}
