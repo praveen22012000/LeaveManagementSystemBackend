@@ -19,7 +19,7 @@ public class CompanyServiceImpl implements ComapanyService{
     public CompanyResponseDto companyGetById(Long id) {
         Company company = companyRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Company not found with id: " + id));
-        return companyMapper.toDto(company);
+        return companyMapper.toResponseDto(company);
     }
 
 }
