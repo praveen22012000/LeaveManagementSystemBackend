@@ -17,7 +17,8 @@ public class ValidationMessage {
     // Exception Handler
     public static final String FOREIGN_KEY_CONSTRAINT = "Unable to Delete: This Record is linked to another record";
     public static final String DUPLICATE_ENTRY = "Duplicate Entry: This data already exists in the database";
-    public static final String WRONG_API_CALL = "Wrong API method: Please ensure that your API method is correct";
+    public static final String WRONG_API_METHOD = "Wrong API method: Please ensure that your API method is correct";
+    public static final String WRONG_ENDPOINT = "Wrong API URL: Please ensure that your API URL is correct";
     public static final String WRONG_JSON = "JSON is not in a valid format";
     public static final String MIN_REQUIREMENT = "At least one attribute must be present";
     public static final String EXIST = "Already Exist";
@@ -61,4 +62,6 @@ public class ValidationMessage {
     public static final String TOKEN_EXPIRED = "Token expired";
     public static final String TOKEN_INVALID = "Token is invalid";
     public static final String TOKEN_MISSING = "Token missing";
+
+    public static final String INTERNAL_SERVER_ERROR = "Internal Server Error";
 }
