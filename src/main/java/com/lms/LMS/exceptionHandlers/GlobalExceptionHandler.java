@@ -324,7 +324,7 @@ public class GlobalExceptionHandler {
                 errorCodes.getInvalidEndpoint()
         );
 
-        return ResponseEntity.badRequest().body(
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.BAD_REQUEST.getCode(),
                         ValidationMessage.INVALID_URL,
@@ -371,18 +371,18 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    // -------------------- Invalid Path (400) --------------------
+    // -------------------- Invalid Path --------------------
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ResponseWrapper<?>> handleInvalidPath(NoResourceFoundException ex) {
 
         ErrorDetails detail = new ErrorDetails(
                 new Date(),
                 ex.getMessage(),
-                errorCodes.getInvalidPath());
+                errorCodes.getWrongPath());
 
-        return ResponseEntity.badRequest().body(
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
                 new ResponseWrapper<>(
-                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        RestApiResponseStatusCode.NOT_FOUND.getCode(),
                         ValidationMessage.WRONG_ENDPOINT,
                         Collections.singletonList(detail)
                 )
