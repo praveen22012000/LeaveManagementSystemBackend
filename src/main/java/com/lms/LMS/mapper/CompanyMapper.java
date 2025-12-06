@@ -7,5 +7,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface CompanyMapper {
     // Map Company entity to CompanyResponseDto
-    CompanyResponseDto toDto(Company company);
+    CompanyResponseDto toResponseDto(Company company);
 }
