@@ -48,4 +48,10 @@ public class ErrorCodes {
 
     @Value("${validation.entry.notValid}")
     private String inputNotValid;
+
+    @Value("${validation.invalidPath}")
+    private String invalidPath;
+
+    @Value("${validation.internalServerError}")
+    private String internalServerError;
 }
