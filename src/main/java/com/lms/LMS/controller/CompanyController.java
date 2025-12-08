@@ -34,7 +34,7 @@ public class CompanyController {
     @GetMapping
     public ResponseEntity<ResponseWrapper<CompanyResponseDto>> getCompanyById(@RequestParam(required = false) Long id) {
         if (id == null) {
-            throw new MissingParameterException("Company ID is required but missing or invalid parameter");
+            throw new MissingParameterException(ValidationMessage.COMPANY_ID_MISSING);
         }
 
         CompanyResponseDto company = comapanyService.companyGetById(id);
