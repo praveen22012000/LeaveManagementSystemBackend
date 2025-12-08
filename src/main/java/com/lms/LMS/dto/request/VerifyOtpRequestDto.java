@@ -15,7 +15,7 @@ public class VerifyOtpRequestDto {
     @Email(message = ValidationMessage.INVALID_EMAIL)
     private String email;
 
-    @NotBlank(message = "OTP is Required")
-    @Size(min = 6, max = 6, message = "OTP must be 6 digits")
+    @NotBlank(message = ValidationMessage.MISSING_PARAMETER)
+    @Size(min = 6, max = 6, message = ValidationMessage.INVALID_OTP)
     private String otp;
 }
