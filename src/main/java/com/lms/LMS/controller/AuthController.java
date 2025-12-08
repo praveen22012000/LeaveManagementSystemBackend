@@ -50,9 +50,9 @@ public class AuthController {
 
         return ResponseEntity.ok(
                 new ResponseWrapper<>(
-                        2001,
-                        "OTP Verification Successful",
-                        null
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        RestApiResponseStatusCode.SUCCESS.getMessage(),
+                        Map.of("OTP Verified", true)
                 )
         );
     }
