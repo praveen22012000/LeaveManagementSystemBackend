@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class AuthenticationResponseData
+public class AuthenticationResponseDto
 {
     private String accessToken;
     private Long expiresIn;
