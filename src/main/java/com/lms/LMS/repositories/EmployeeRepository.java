@@ -4,6 +4,14 @@ import com.lms.LMS.entities.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
+    boolean existsByEmail(String email);
+    List<Employee>findByCompanyId(Long companyId);
+    List<Employee>findByDepartmentId(Long departmentId);
+    List<Employee>findByDesignationId(Long designationId);
+    List<Employee>findByRoleId(Long roleId);
+    List<Employee>findByCompanyIdAndDepartmentIdAndRoleId(Long companyId, Long departmentId, Long designationId,Long roleId);
 }
