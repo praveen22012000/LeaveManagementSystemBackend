@@ -12,11 +12,15 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NewPasswordRequestDto {
-    
+    @NotBlank(message = ValidationMessage.MISMATCH_INPUT)
+    @Size(min = 8, max = 20, message = ValidationMessage.MIN_REQUIREMENT)
+    private String newPassword;
+
+    @NotBlank(message = ValidationMessage.MIN_REQUIREMENT)
+    private String confirmPassword;
 
     @Email
     @NotBlank
     private String email;
 
-    
 }
