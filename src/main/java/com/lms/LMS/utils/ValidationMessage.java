@@ -64,4 +64,20 @@ public class ValidationMessage {
     public static final String TOKEN_MISSING = "Token missing";
 
     public static final String INTERNAL_SERVER_ERROR = "Internal Server Error";
+
+    //Company - Tharsiga
+    //Get By ID
+    public static final String COMPANY_ID_MISSING = "Company ID is required but missing or invalid parameter";
+    public static final String COMPANY_NOT_FOUND = "Company not found with id: ";
+
+    //Employee - Tharsiga
+    //Get All Company Employee
+    public static final String COMPANY_ID_MISS = "Missing required parameter 'companyId' must be included";
+    public static final String COMPANY_ID_NOT_EXIST = "The provided company_id does not exist";
+    public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE = "The company exists, but no employees are available";
+    public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE = "The company exists, but no employees are available for this page";
+
+    //Invalid Page Size Exception - Tharsiga
+    public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
+    public static final String INVALID_PAGE_INDEX_MSG = "Page index must not be less than 0.";
 }
