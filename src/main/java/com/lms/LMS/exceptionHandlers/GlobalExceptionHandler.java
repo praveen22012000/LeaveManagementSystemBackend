@@ -26,24 +26,34 @@ public class GlobalExceptionHandler {
     @Autowired
     private ErrorCodes errorCodes;
 
-    // -------------------- Validation Errors --------------------
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<List<ErrorDetails>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+
         List<ErrorDetails> errors = new ArrayList<>();
 
         ex.getBindingResult().getAllErrors().forEach(error -> {
+
             String fieldName = error instanceof org.springframework.validation.FieldError
                     ? ((org.springframework.validation.FieldError) error).getField()
                     : "Unknown Field";
 
             String message = error.getDefaultMessage();
+
             errors.add(new ErrorDetails(
                     new Date(),
                     "Invalid value for " + fieldName + ": " + message,
                     errorCodes.getInputNotValid()
             ));
         });
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+
+        // *** Wrap the final response ***
+        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
+                4004, // StatusCode for validation error
+                "Validation Failed: One or more fields are invalid",
+                errors
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(wrapper);
     }
 
     // -------------------- Data Integrity (Foreign key Issue)--------------------
@@ -327,7 +337,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.BAD_REQUEST.getCode(),
-                        ValidationMessage.INVALID_URL,
+                        ValidationMessage.INVALID_PARAMETER,
                         Collections.singletonList(detail)
                 )
         );
@@ -389,4 +399,40 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // -------------------- NOT FOUND --------------------
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ResponseWrapper<?>> handleResourceNotFound(ResourceNotFoundException ex) {
+        ErrorDetails d = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getNotFound());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ResponseWrapper<>(
+                RestApiResponseStatusCode.NOT_FOUND.getCode(),
+                RestApiResponseStatusCode.NOT_FOUND.getMessage(),
+                Collections.singletonList(d)
+        ));
+    }
+
+    @ExceptionHandler(InvalidPageSizeException.class)
+    public ResponseEntity<ResponseWrapper<?>> handleInvalidPageSize(InvalidPageSizeException ex) {
+
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                ex.getMessage(),
+                errorCodes.getEntryNotValid()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        ex.getMessage(),
+                        Collections.singletonList(detail)
+                )
+        );
+    }
+
 }
+
+
+
+
+
+
+
