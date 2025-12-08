@@ -54,4 +54,7 @@ public class ErrorCodes {
 
     @Value("${validation.internalServerError}")
     private String internalServerError;
+
+    @Value("${validation.entryNotValid}")
+    private String entryNotValid;
 }
