@@ -1,7 +1,83 @@
 package com.lms.LMS.services;
 
+import com.lms.LMS.dto.request.EmployeeRequestDto;
+import com.lms.LMS.dto.response.EmployeeResponseDto;
+import com.lms.LMS.entities.*;
+import com.lms.LMS.exceptionHandlers.*;
+import com.lms.LMS.mapper.EmployeeMapper;
+import com.lms.LMS.repositories.*;
+import com.lms.LMS.utils.ValidationMessage;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.Collections;
+
 @Service
-public class EmployeeServiceImpl implements EmployeeService{
+@RequiredArgsConstructor
+public class EmployeeServiceImpl implements EmployeeService {
+
+    private final CompanyRepository companyRepository;
+    private final DepartmentRepository departmentRepository;
+    private final DesignationRepository designationRepository;
+    private final RoleRepository roleRepository;
+    private final EmployeeRepository employeeRepository;
+    private final EmployeeMapper employeeMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public EmployeeResponseDto addEmployee(Long companyId, Long departmentId, Long designationId, Long roleId,
+                                           EmployeeRequestDto employeeRequestDto) {
+
+        if (employeeRequestDto.getFirstName() == null || employeeRequestDto.getFirstName().isEmpty()) {
+            throw new MissingParameterException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
+        }
+        if (!employeeRequestDto.getFirstName().matches("[a-zA-Z]+")) {
+            throw new InvalidParameterException(ValidationMessage.FIRST_NAME_INVALID);
+        }
+
+        if (employeeRequestDto.getLastName() == null || employeeRequestDto.getLastName().isEmpty()) {
+            throw new MissingParameterException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
+        }
+        if (!employeeRequestDto.getLastName().matches("[a-zA-Z]+")) {
+            throw new InvalidParameterException(ValidationMessage.LAST_NAME_INVALID);
+        }
+
+        if (employeeRequestDto.getEmail() == null || employeeRequestDto.getEmail().isEmpty()) {
+            throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
+        }
+        if (!employeeRequestDto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            throw new InvalidParameterException(ValidationMessage.INVALID_EMAIL);
+        }
+        if (employeeRepository.existsByEmail(employeeRequestDto.getEmail())) {
+            throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
+        }
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND));
+
+        Department department = departmentRepository.findById(departmentId)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DEPARTMENT_NOT_FOUND));
+
+        Designation designation = designationRepository.findById(designationId)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND));
+
+        Role role = roleRepository.findById(roleId)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.ROLE_NOT_FOUND));
+
+        String password = employeeRequestDto.getPassword();
+        if (password == null || password.length() < 8) {
+            throw new InvalidParameterException(ValidationMessage.PASSWORD_TOO_SHORT);
+        }
+
+        Employee employee = employeeMapper.toEntity(employeeRequestDto);
+        employee.setCompany(company);
+        employee.setDepartment(department);
+        employee.setDesignation(designation);
+        employee.setRole(Collections.singletonList(role));
+        employee.setPassword(passwordEncoder.encode(password));
+
+        Employee savedEmployee = employeeRepository.save(employee);
+        return employeeMapper.toResponseDto(savedEmployee);
+    }
 }
