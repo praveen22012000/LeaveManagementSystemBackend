@@ -57,7 +57,7 @@ public class CompanyController {
         comapanyService.deleteCompany(id);
         return ResponseEntity.status(HttpStatus.OK).body(
                 new ResponseWrapper<>(
-                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        RestApiResponseStatusCode.DELETED.getCode(),
                         ValidationMessage.DELETE_SUCCESS,
                         null
                 )
