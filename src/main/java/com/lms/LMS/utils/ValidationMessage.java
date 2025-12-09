@@ -64,4 +64,5 @@ public class ValidationMessage {
     public static final String TOKEN_MISSING = "Token missing";
 
     public static final String INTERNAL_SERVER_ERROR = "Internal Server Error";
+    public static final String ACCESS_REVOKED = "Access Revoked";
 }
