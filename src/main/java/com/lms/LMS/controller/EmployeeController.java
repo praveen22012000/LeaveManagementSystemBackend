@@ -25,7 +25,7 @@ import java.util.NoSuchElementException;
 public class EmployeeController {
     private final EmployeeService employeeService;
 
-    @PostMapping("/{companyId}/{departmentId}/{designationId}/{roleId}/add")
+    @PostMapping(EndpointBundle.EMPLOYEE_CREATE)
     public ResponseEntity<ResponseWrapper<EmployeeResponseDto>> addEmployee(
             @PathVariable Long companyId,
             @PathVariable Long departmentId,
