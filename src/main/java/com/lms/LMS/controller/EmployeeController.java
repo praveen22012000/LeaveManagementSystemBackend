@@ -1,34 +1,94 @@
 package com.lms.LMS.controller;
 
+import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
+import com.lms.LMS.exceptionHandlers.MissingParameterException;
 import com.lms.LMS.services.EmployeeService;
 import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
+import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.yaml.snakeyaml.events.Event;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.NoSuchElementException;
 
 @RestController
-@RequestMapping(EndpointBundle.EMPLOYEE)
 @RequiredArgsConstructor
+@RequestMapping(EndpointBundle.EMPLOYEE)
 public class EmployeeController {
     private final EmployeeService employeeService;
 
-    @DeleteMapping(EndpointBundle.ID)
-    public ResponseEntity<ResponseWrapper> deleteEmployee(@PathVariable Long id) {
+//    /api/v1/settings/employees?companyId=1
+//    /api/v1/settings/employees?companyId=1&page=0&size=10
+    @GetMapping
+    public ResponseEntity<?> getEmployees(
+            @RequestParam(required = false) Long companyId,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        if (companyId == null) {
+            throw new MissingParameterException(ValidationMessage.COMPANY_ID_MISS);
+        }
+        boolean companyExists = employeeService.companyExists(companyId);
+        if (!companyExists) {
+            throw new NoSuchElementException(ValidationMessage.COMPANY_ID_NOT_EXIST);
+        }
+        // Non-paginated request
+        if (page == null || size == null) {
+            List<EmployeeResponseDto> employees = employeeService.getAllEmployeesByCompany(companyId);
 
-        employeeService.deleteEmployee(id);
+            if (employees.isEmpty()) {
+                // Company exists but has no employees
+                throw new NoSuchElementException(ValidationMessage.COMPANY_ID_EXIST_NOT_EMPLOYEE);
+            }
+            return ResponseEntity.ok(
+                    new ResponseWrapper<>(
+                            RestApiResponseStatusCode.SUCCESS.getCode(),
+                            ValidationMessage.RETRIEVED,
+                            employees
+                    )
+            );
+        }
+        // Paginated request
+        if (size <= 0) {
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_MSG);
+        }
+        if (page < 0) {
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
+        }
+        Pageable pageable = PageRequest.of(page, size);
+        Page<EmployeeResponseDto> employeePage = employeeService.getAllEmployees(companyId, pageable);
 
-        ResponseWrapper response = new ResponseWrapper(
-                RestApiResponseStatusCode.SUCCESS.getCode(),
-                "Employee deleted successfully",
-                null
+        if (employeePage.isEmpty()) {
+            // Company exists but has no employees
+            throw new NoSuchElementException(ValidationMessage.COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE);
+        }
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        employeePage
+                )
         );
-
-        return ResponseEntity.ok(response);
     }
+
+    @DeleteMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper> deleteCompany(@PathVariable Long id) {
+        employeeService.deleteEmployee(id);
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.DELETED.getCode(),
+                        ValidationMessage.DELETE_SUCCESS,
+                        null
+                )
+        );
+    }
+
 }
