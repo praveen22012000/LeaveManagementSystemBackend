@@ -7,7 +7,10 @@ public final class EndpointBundle {
     public static final String ID = "/{id}";
 
     //------------------Login-----------------------------
-    public static final String LOGIN = BASE_URL+"/auth/login";
+    public static final String AUTH = BASE_URL+"/auth";
+    public static final String LOGIN = "/login";
+    public static final String OTP = "/otp";
+    public static final String OTP_VERIFY = OTP + "/verify";
 
     //------------------Settings--------------------------
     public static final String EMPLOYEE = BASE_URL+SETTINGS+"/employees";
