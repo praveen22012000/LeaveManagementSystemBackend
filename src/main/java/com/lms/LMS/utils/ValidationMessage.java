@@ -87,4 +87,8 @@ public class ValidationMessage {
     public static final String FIRST_NAME_INVALID = "First name must be alphabetic characters only";
     public static final String LAST_NAME_INVALID = "Last name must be alphabetic characters only";
     public static final String FIELD_MISSING = "Required field is missing";
+    public static final String COMPANY_ID_REQUIRED = "Company ID is required and must be a valid number";
+    public static final String DEPARTMENT_ID_REQUIRED = "Department ID is required and must be a valid number";
+    public static final String DESIGNATION_ID_REQUIRED = "Designation ID is required and must be a valid number";
+    public static final String ROLE_ID_REQUIRED = "Role ID is required and must be a valid number";
 }
