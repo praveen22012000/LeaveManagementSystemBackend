@@ -31,24 +31,24 @@ public class EmployeeServiceImpl implements EmployeeService {
                                            EmployeeRequestDto employeeRequestDto) {
 
         if (employeeRequestDto.getFirstName() == null || employeeRequestDto.getFirstName().isEmpty()) {
-            throw new MissingParameterException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
+            throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
         }
         if (!employeeRequestDto.getFirstName().matches("[a-zA-Z]+")) {
-            throw new InvalidParameterException(ValidationMessage.FIRST_NAME_INVALID);
+            throw new InvalidFieldException(ValidationMessage.FIRST_NAME_INVALID);
         }
 
         if (employeeRequestDto.getLastName() == null || employeeRequestDto.getLastName().isEmpty()) {
-            throw new MissingParameterException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
+            throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
         }
         if (!employeeRequestDto.getLastName().matches("[a-zA-Z]+")) {
-            throw new InvalidParameterException(ValidationMessage.LAST_NAME_INVALID);
+            throw new InvalidFieldException(ValidationMessage.LAST_NAME_INVALID);
         }
 
         if (employeeRequestDto.getEmail() == null || employeeRequestDto.getEmail().isEmpty()) {
             throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
         }
         if (!employeeRequestDto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
-            throw new InvalidParameterException(ValidationMessage.INVALID_EMAIL);
+            throw new InvalidFieldException(ValidationMessage.INVALID_EMAIL);
         }
         if (employeeRepository.existsByEmail(employeeRequestDto.getEmail())) {
             throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
@@ -67,7 +67,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         String password = employeeRequestDto.getPassword();
         if (password == null || password.length() < 8) {
-            throw new InvalidParameterException(ValidationMessage.PASSWORD_TOO_SHORT);
+            throw new InvalidFieldException(ValidationMessage.PASSWORD_TOO_SHORT);
         }
 
         Employee employee = employeeMapper.toEntity(employeeRequestDto);
