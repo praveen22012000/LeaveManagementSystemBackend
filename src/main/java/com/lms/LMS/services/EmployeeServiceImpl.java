@@ -2,6 +2,8 @@ package com.lms.LMS.services;
 
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.entities.Employee;
+import com.lms.LMS.exceptionHandlers.InvalidFieldException;
+import com.lms.LMS.exceptionHandlers.InvalidParameterException;
 import com.lms.LMS.mapper.EmployeeMapper;
 import com.lms.LMS.repositories.CompanyRepository;
 import com.lms.LMS.repositories.EmployeeRepository;
@@ -37,5 +39,15 @@ public class EmployeeServiceImpl implements EmployeeService {
     public List<EmployeeResponseDto> getAllEmployeesByCompany(Long companyId) {
         List<Employee> employees = employeeRepository.findAllByCompanyId(companyId);
         return employeeMapper.toResponseDtoList(employees);
+    }
+
+    @Override
+    public void deleteEmployee(Long id) {
+        if (id == null || id <= 0) {
+            throw new InvalidParameterException("Invalid employee id");
+        }
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new InvalidFieldException("Employee Id Not Found"));
+        employeeRepository.delete(employee);
     }
 }

@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,12 +36,10 @@ public class EmployeeController {
         if (companyId == null) {
             throw new MissingParameterException(ValidationMessage.COMPANY_ID_MISS);
         }
-
         boolean companyExists = employeeService.companyExists(companyId);
         if (!companyExists) {
             throw new NoSuchElementException(ValidationMessage.COMPANY_ID_NOT_EXIST);
         }
-
         // Non-paginated request
         if (page == null || size == null) {
             List<EmployeeResponseDto> employees = employeeService.getAllEmployeesByCompany(companyId);
@@ -57,7 +56,6 @@ public class EmployeeController {
                     )
             );
         }
-
         // Paginated request
         if (size <= 0) {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_MSG);
@@ -65,7 +63,6 @@ public class EmployeeController {
         if (page < 0) {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
         }
-
         Pageable pageable = PageRequest.of(page, size);
         Page<EmployeeResponseDto> employeePage = employeeService.getAllEmployees(companyId, pageable);
 
@@ -73,12 +70,23 @@ public class EmployeeController {
             // Company exists but has no employees
             throw new NoSuchElementException(ValidationMessage.COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE);
         }
-
         return ResponseEntity.ok(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),
                         ValidationMessage.RETRIEVED,
                         employeePage
+                )
+        );
+    }
+
+    @DeleteMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper> deleteCompany(@PathVariable Long id) {
+        employeeService.deleteEmployee(id);
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.DELETED.getCode(),
+                        ValidationMessage.DELETE_SUCCESS,
+                        null
                 )
         );
     }

@@ -14,4 +14,5 @@ public interface EmployeeService {
 
     // Non-paginated
     List<EmployeeResponseDto> getAllEmployeesByCompany(Long companyId);
+    void deleteEmployee(Long id);
 }
