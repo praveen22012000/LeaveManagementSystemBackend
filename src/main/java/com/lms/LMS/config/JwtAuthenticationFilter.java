@@ -1,5 +1,7 @@
 package com.lms.LMS.config;
 
+import com.lms.LMS.entities.Token;
+import com.lms.LMS.repositories.TokenRepository;
 import com.lms.LMS.services.EmployeeDetailsService;
 import com.lms.LMS.services.JwtService;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -27,6 +29,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     @Autowired
+    private TokenRepository tokenRepository;
+
+    @Autowired
     private JwtService jwtService;
 
     @Autowired
@@ -49,20 +54,43 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String jwt = authHeader.substring(7);
         String userEmail = null;
 
+//        try {
+//            userEmail = jwtService.extractUsername(jwt);
+//
+//            if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+//                UserDetails employeeDetails = employeeDetailsService.loadUserByUsername(userEmail);
+//
+//                if (jwtService.validateToken(jwt, userEmail))
+//                {
+//                    UsernamePasswordAuthenticationToken authToken =
+//                            new UsernamePasswordAuthenticationToken(employeeDetails, null, employeeDetails.getAuthorities());
+//                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+//                    SecurityContextHolder.getContext().setAuthentication(authToken);
+//                }
+//            }
         try {
             userEmail = jwtService.extractUsername(jwt);
+
+            // Block revoked tokens
+            Token tokenEntity = tokenRepository.findByToken(jwt).orElse(null);
+            if (tokenEntity == null || tokenEntity.is_revoked()) {
+                request.setAttribute("exception", "TOKEN_REVOKED");
+                filterChain.doFilter(request, response);
+                return;
+            }
 
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails employeeDetails = employeeDetailsService.loadUserByUsername(userEmail);
 
-                if (jwtService.validateToken(jwt, userEmail))
-                {
+                if (jwtService.validateToken(jwt, userEmail)) {
                     UsernamePasswordAuthenticationToken authToken =
-                            new UsernamePasswordAuthenticationToken(employeeDetails, null, employeeDetails.getAuthorities());
+                            new UsernamePasswordAuthenticationToken(
+                                    employeeDetails, null, employeeDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
+
 
         } catch (ExpiredJwtException e) {
             logger.warn("JWT token expired: {}", e.getMessage());

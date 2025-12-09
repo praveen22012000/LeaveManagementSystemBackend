@@ -32,7 +32,10 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
                 errorMessage = "Invalid JWT signature";
             } else if ("JWT_AUTH_FAILED".equals(exceptionAttr)) {
                 errorMessage = "JWT authentication failed";
+            }else if ("TOKEN_REVOKED".equals(exceptionAttr)) {
+                errorMessage = "Token already revoked. Login required.";//Revoked
             }
+
         } else {
             errorMessage = authException.getMessage();
         }

@@ -29,7 +29,6 @@ public class GlobalExceptionHandler {
     @Autowired
     private ErrorCodes errorCodes;
 
-    // -------------------- Validation Errors --------------------
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<List<ErrorDetails>> handleValidationExceptions(MethodArgumentNotValidException ex) {
         List<ErrorDetails> errors = new ArrayList<>();
@@ -49,6 +48,10 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
+
+
+
+
 
     // -------------------- Data Integrity (Foreign key Issue)--------------------
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -91,7 +94,6 @@ public class GlobalExceptionHandler {
                         Collections.singletonList(detail)
                 ));
     }
-
 
     //--------------------------AlreadyExit----------------------------------------------------
     @ExceptionHandler(AlreadyExistsException.class)
@@ -208,6 +210,25 @@ public class GlobalExceptionHandler {
         );
     }
 
+//    ///-------------------------------InvalidEndpointException----------------------------------
+//    @ExceptionHandler(InvalidEndpointException.class)
+//    public ResponseEntity<ResponseWrapper<?>> handleInvalidEndpoint(InvalidEndpointException ex) {
+//
+//        ErrorDetails detail = new ErrorDetails(
+//                new Date(),
+//                ex.getMessage(),
+//                errorCodes.getInvalidEndpoint()
+//        );
+//
+//        return ResponseEntity.badRequest().body(
+//                new ResponseWrapper<>(
+//                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+//                        ValidationMessage.INVALID_URL,
+//                        Collections.singletonList(detail)
+//                )
+//        );
+//    }
+
     //----------------------------------------HttpRequestMethodNotSupportedException--------------------------------
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ResponseWrapper<?>> handleInvalidHttpMethod(HttpRequestMethodNotSupportedException ex) {
@@ -302,9 +323,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // ------------------------------------------------------------------------
-    // (8) HTTP Related Exceptions
-    // ------------------------------------------------------------------------
+    // HTTP Related Exceptions
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ResponseWrapper<?>> handleUnreadablePayload(HttpMessageNotReadableException ex) {
 
@@ -341,9 +360,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // ------------------------------------------------------------------------
-    // (9) Catch-All Fallback Exception
-    // ------------------------------------------------------------------------
+    // Catch-All Fallback Exception
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ResponseWrapper<?>> handleGeneralException(Exception ex) {
 
@@ -428,6 +445,24 @@ public class GlobalExceptionHandler {
                 RestApiResponseStatusCode.NOT_FOUND.getMessage(),
                 Collections.singletonList(d)
         ));
+    }
+
+
+    @ExceptionHandler(TokenAlreadyRevokedException.class)
+    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenAlreadyRevoked(TokenAlreadyRevokedException ex) {
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                "Token Already Revoked",
+                errorCodes.getAccessRevoked() // assume you have this error code; if not → create it
+        );
+
+        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
+                RestApiResponseStatusCode.BAD_REQUEST.getCode(), // 4000
+                ValidationMessage.ACCESS_REVOKED,
+                Collections.singletonList(detail)
+        );
+
+        return ResponseEntity.badRequest().body(wrapper);
     }
 
 

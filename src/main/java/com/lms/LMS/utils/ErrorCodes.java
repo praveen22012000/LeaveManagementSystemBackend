@@ -55,6 +55,10 @@ public class ErrorCodes {
     @Value("${validation.internalServerError}")
     private String internalServerError;
 
+    @Value("${validation.accessRevoked}")
+    private String accessRevoked;
+
+
     @Value("${validation.invalidInput}")
     private String invalidInput;
 }

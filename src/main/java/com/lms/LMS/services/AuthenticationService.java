@@ -5,6 +5,8 @@ import com.lms.LMS.dto.response.AuthenticationResponseDto;
 import com.lms.LMS.entities.Employee;
 import com.lms.LMS.entities.Token;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
+import com.lms.LMS.exceptionHandlers.TokenAlreadyRevokedException;
+import com.lms.LMS.exceptionHandlers.TokenInvalidException;
 import com.lms.LMS.mapper.AuthenticationMapper;
 import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.repositories.TokenRepository;
@@ -62,7 +64,7 @@ public class AuthenticationService {
         token.setTokenType("Bearer");
         token.setEmployee(employee);
         token.setExpireAt(LocalDateTime.now().plusSeconds(jwtExpiration / 1000));
-        token.setRevoked(false);
+        // token.setRevoked(false);
         tokenRepository.save(token);
 
         // Map employee to response
@@ -73,5 +75,20 @@ public class AuthenticationService {
         response.setExpiresIn(jwtExpiration / 1000);
 
         return response;
+    }
+
+    @Transactional
+    public void logout(String jwtToken) {
+        Token token = tokenRepository.findByToken(jwtToken)
+                .orElseThrow(() -> new TokenInvalidException("Invalid token"));
+
+        if (token.is_revoked()) {
+            throw new TokenAlreadyRevokedException("Token Already Revoked");
+        }
+
+        token.set_revoked(true);
+        token.setRevokeAt(LocalDateTime.now());
+        tokenRepository.save(token);
+
     }
 }
