@@ -1,10 +1,9 @@
 package com.lms.LMS.services;
 
+import com.lms.LMS.dto.request.CompanyRequestDto;
 import com.lms.LMS.dto.response.CompanyResponseDto;
 import com.lms.LMS.entities.Company;
-import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
-import com.lms.LMS.exceptionHandlers.InvalidParameterException;
-import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
+import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.mapper.CompanyMapper;
 import com.lms.LMS.repositories.CompanyRepository;
 import com.lms.LMS.utils.ValidationMessage;
@@ -23,7 +22,7 @@ public class CompanyServiceImpl implements ComapanyService {
 
     @Override
     public Page<CompanyResponseDto> getAllCompanies(int page, int size) {
-        // Validate page and size
+
         if(page <0 & size <= 0) {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_INDEX_MSG);
         }
@@ -34,11 +33,11 @@ public class CompanyServiceImpl implements ComapanyService {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
         }
         PageRequest pageable = PageRequest.of(page, size);
-        // Fetch data
+
         Page<CompanyResponseDto> companyPage =
                 companyRepository.findAll(pageable)
                         .map(companyMapper::toDto);
-        // No data
+
         if (companyPage.isEmpty()) {
             throw new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FIND);}
         return companyPage;
@@ -56,5 +55,37 @@ public class CompanyServiceImpl implements ComapanyService {
         Company company = companyRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException(ValidationMessage.COMPANY_NOT_FOUND + id));
         companyRepository.delete(company);
+    }
+
+    @Override
+    public CompanyResponseDto addCompany(CompanyRequestDto companyRequestDto) {
+        // Check uniqueness
+        companyRepository.findByName(companyRequestDto.getName())
+                .ifPresent(c -> { throw new AlreadyExistsException(ValidationMessage.COMPANY_EXIST); });
+
+        if (companyRepository.existsByEmail(companyRequestDto.getEmail())) {
+            throw new AlreadyExistsException(ValidationMessage.EMAIL_EXIST);
+        }
+
+        companyRepository.findByPhoneNumber(companyRequestDto.getPhoneNumber())
+                .ifPresent(c -> { throw new AlreadyExistsException(ValidationMessage.PHONE_NUMBER_EXIST); });
+
+
+        String email = companyRequestDto.getEmail();
+        if (email == null || email.isBlank()) {
+            throw new MissingFieldException(ValidationMessage.EMAIL_NOT_EMPTY);
+        }
+        if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            throw new InvalidParameterException(ValidationMessage.INVALID_EMAIL);
+        }
+
+        if (companyRequestDto.getName() == null || !companyRequestDto.getName().matches("[a-zA-Z\\s]+")) {
+            throw new InvalidParameterException(ValidationMessage.COMPANY_NAME_INVALID);
+        }
+
+        Company entity = companyMapper.toEntity(companyRequestDto);
+        Company savedCompany = companyRepository.save(entity);
+
+        return companyMapper.toResponseDto(savedCompany);
     }
 }

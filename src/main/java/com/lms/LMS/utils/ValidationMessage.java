@@ -90,4 +90,9 @@ public class ValidationMessage {
     public static final String INVALID_VALUE = "Invalid value for ";
     public static final String VALIDATION_FAILED = "Validation Failed: One or more fields are invalid";
 
+
+    public static final String COMPANY_EXIST = "Company already exists";
+    public static final String EMAIL_EXIST = "Email already exists";
+    public static final String COMPANY_NAME_INVALID = "Company name must be letters";
+    public static final String PHONE_NUMBER_EXIST = "Phone number already exists";
 }

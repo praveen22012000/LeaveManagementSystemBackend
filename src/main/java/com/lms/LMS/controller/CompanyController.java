@@ -1,16 +1,20 @@
 package com.lms.LMS.controller;
 
+import com.lms.LMS.dto.request.CompanyRequestDto;
 import com.lms.LMS.dto.response.CompanyResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.exceptionHandlers.MissingFieldException;
 import com.lms.LMS.exceptionHandlers.MissingParameterException;
 import com.lms.LMS.services.ComapanyService;
 import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,6 +22,19 @@ import org.springframework.web.bind.annotation.*;
 public class CompanyController {
     @Autowired
     private ComapanyService comapanyService;
+
+    @PostMapping(EndpointBundle.ADD)
+    public ResponseWrapper<CompanyResponseDto> addCompany(
+            @Valid @RequestBody CompanyRequestDto companyRequestDto) {  // Remove BindingResult
+
+        CompanyResponseDto savedCompany = comapanyService.addCompany(companyRequestDto);
+
+        return new ResponseWrapper<>(
+                RestApiResponseStatusCode.CREATED.getCode(),
+                ValidationMessage.SAVED_SUCCESSFUL,
+                savedCompany  // Return DTO instead of request
+        );
+    }
 
     @GetMapping
     public ResponseEntity<ResponseWrapper<Page<CompanyResponseDto>>> getAllCompanies(
