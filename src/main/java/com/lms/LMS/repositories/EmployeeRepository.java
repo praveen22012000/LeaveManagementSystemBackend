@@ -22,4 +22,5 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     // Non-paginated
     List<Employee> findAllByCompanyId(Long companyId);
+    Page<Employee> findByCompanyIdAndDepartmentIdAndRoleId(Long companyId, Long departmentId, Long designationId, Long roleId, Pageable pageable);
 }

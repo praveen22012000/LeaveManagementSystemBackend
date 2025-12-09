@@ -99,4 +99,12 @@ public class ValidationMessage {
     public static final String DEPARTMENT_ID_REQUIRED = "Department ID is required and must be a valid number";
     public static final String DESIGNATION_ID_REQUIRED = "Designation ID is required and must be a valid number";
     public static final String ROLE_ID_REQUIRED = "Role ID is required and must be a valid number";
+
+    //suruththika-Get All role employee with pagination
+    public static final String PAGE_AND_SIZE_REQUIRED = "Both 'page' and 'size' parameters must be provided together.";
+    public static final String ROLE_ID_MISS ="Missing required parameter 'roleId' must be included";
+    public static final String ROLE_HAS_NO_EMPLOYEE = "This role exists, but no employees are assigned to it.";
+    public static final String ROLE_HAS_NO_EMPLOYEE_FOR_PAGE = "This role exists, but no employees are available for this page.";
+    public static final String COMPANY_AND_ROLE_ID_REQUIRED = "Company ID and Role ID are required";
+    public static final String INVALID_PAGE_AND_SIZE = "Invalid page number or size. Page must be 0 or greater, and size must be greater than 0.";
 }

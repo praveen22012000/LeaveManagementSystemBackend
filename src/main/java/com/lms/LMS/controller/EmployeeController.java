@@ -2,6 +2,7 @@ package com.lms.LMS.controller;
 
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.services.EmployeeService;
 import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
@@ -20,7 +21,7 @@ import java.util.NoSuchElementException;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(EndpointBundle.EMPLOYEE)
+@RequestMapping(EndpointBundle.EMPLOYEES)
 public class EmployeeController {
     private final EmployeeService employeeService;
 
@@ -46,7 +47,7 @@ public class EmployeeController {
 
 //    /api/v1/settings/employees?companyId=1
 //    /api/v1/settings/employees?companyId=1&page=0&size=10
-    @GetMapping
+    @GetMapping(EndpointBundle.EMPLOYEE_GET_ALL)
     public ResponseEntity<?> getEmployees(
             @RequestParam(required = false) Long companyId,
             @RequestParam(required = false) Integer page,
@@ -98,7 +99,7 @@ public class EmployeeController {
         );
     }
 
-    @DeleteMapping(EndpointBundle.ID)
+    @DeleteMapping(EndpointBundle.EMPLOYEE_DELETE)
     public ResponseEntity<ResponseWrapper> deleteCompany(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
         return ResponseEntity.status(HttpStatus.OK).body(
@@ -106,6 +107,46 @@ public class EmployeeController {
                         RestApiResponseStatusCode.DELETED.getCode(),
                         ValidationMessage.DELETE_SUCCESS,
                         null
+                )
+        );
+    }
+    @GetMapping(EndpointBundle.EMPLOYEE_GET)
+    public ResponseEntity<ResponseWrapper<Page<EmployeeResponseDto>>>getAllEmployees(
+            @PathVariable Long companyId,
+            @PathVariable Long roleId,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    )
+    {
+        if ((page != null && size == null) || (page == null && size != null)) {
+            throw new InvalidPageSizeException(ValidationMessage.PAGE_AND_SIZE_REQUIRED);
+        }
+        if (companyId == null || roleId == null) {
+            throw new ResourceNotFoundException(ValidationMessage.COMPANY_AND_ROLE_ID_REQUIRED);
+        }
+
+        if (page == null || size == null || page < 0 || size <= 0) {
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_AND_SIZE );
+        }
+
+        if (page != null && page < 0) {
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
+        }
+
+        if (size != null && size < 1) {
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_MSG);
+        }
+
+        Pageable pageable = (page != null && size != null)
+                ? org.springframework.data.domain.PageRequest.of(page, size)
+                : org.springframework.data.domain.PageRequest.of(0, Integer.MAX_VALUE);
+
+        Page<EmployeeResponseDto> employeePage = employeeService.getEmployeesByRole(companyId,roleId,pageable);
+
+        return ResponseEntity.status(HttpStatus.OK).body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        employeePage
                 )
         );
     }

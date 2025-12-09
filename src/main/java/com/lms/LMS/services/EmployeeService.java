@@ -1,6 +1,5 @@
 package com.lms.LMS.services;
 
-//import com.lms.LMS.dto.request.EmployeeRequestDto;
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -18,4 +17,5 @@ public interface EmployeeService {
     List<EmployeeResponseDto> getAllEmployeesByCompany(Long companyId);
 
     void deleteEmployee(Long id);
+    Page<EmployeeResponseDto> getEmployeesByRole(Long companyId,Long roleId, Pageable pageable);
 }
