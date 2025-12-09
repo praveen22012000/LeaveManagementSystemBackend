@@ -1,31 +1,47 @@
 package com.lms.LMS.controller;
 
-import com.lms.LMS.dto.request.EmployeeRequestDto;
+import com.lms.LMS.dto.request.LoginDto;
 import com.lms.LMS.dto.request.NewPasswordRequestDto;
+import com.lms.LMS.dto.response.AuthenticationResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.services.AuthenticationService;
 import com.lms.LMS.services.EmployeeService;
 import com.lms.LMS.utils.EndpointBundle;
-import com.lms.LMS.utils.ErrorCodes;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(EndpointBundle.LOGIN)
-@CrossOrigin
-@RequiredArgsConstructor
-public class AuthController {
-    private final EmployeeService employeeService;
+@RequestMapping(EndpointBundle.AUTH)
+@CrossOrigin(origins = "*")
+public class AuthenticationController
+{
+    @Autowired
+    private AuthenticationService authenticationService;
+    @Autowired
+    private  EmployeeService employeeService;
 
-    @PutMapping("/putnewpassword")
+    @PostMapping(EndpointBundle.LOGIN)
+    public ResponseEntity<ResponseWrapper<AuthenticationResponseDto>> login(@Valid @RequestBody LoginDto request)
+    {
+        AuthenticationResponseDto response = authenticationService.login(request);
+
+        ResponseWrapper<AuthenticationResponseDto> wrapper = new ResponseWrapper<>(
+                RestApiResponseStatusCode.SUCCESS.getCode(),
+                RestApiResponseStatusCode.SUCCESS.getMessage(),
+                response);
+
+        return ResponseEntity.ok(wrapper);
+    }
+
+    @PutMapping(EndpointBundle.UPDATE)
     public ResponseEntity<ResponseWrapper<Object>> updatePassword(
             @Valid @RequestBody NewPasswordRequestDto newPasswordRequestDto)
-            throws HttpRequestMethodNotSupportedException{
+            throws HttpRequestMethodNotSupportedException {
         employeeService.updatePassword(
                 newPasswordRequestDto.getEmail(),
                 newPasswordRequestDto.getNewPassword(),
