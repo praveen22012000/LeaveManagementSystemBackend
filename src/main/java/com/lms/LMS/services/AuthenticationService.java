@@ -19,7 +19,7 @@ import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
-public class OTPService {
+public class AuthenticationService {
 
     private final JavaMailSender mailSender;
     private final EmployeeRepository employeeRepository;
