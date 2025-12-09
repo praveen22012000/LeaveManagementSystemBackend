@@ -22,7 +22,7 @@ public class CompanyServiceImpl implements ComapanyService {
 
     @Override
     public Page<CompanyResponseDto> getAllCompanies(int page, int size) {
-        // Validate page and size
+
         if(page <0 & size <= 0) {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_INDEX_MSG);
         }
@@ -33,11 +33,11 @@ public class CompanyServiceImpl implements ComapanyService {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
         }
         PageRequest pageable = PageRequest.of(page, size);
-        // Fetch data
+
         Page<CompanyResponseDto> companyPage =
                 companyRepository.findAll(pageable)
                         .map(companyMapper::toDto);
-        // No data
+
         if (companyPage.isEmpty()) {
             throw new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FIND);}
         return companyPage;
@@ -59,34 +59,33 @@ public class CompanyServiceImpl implements ComapanyService {
 
     @Override
     public CompanyResponseDto addCompany(CompanyRequestDto companyRequestDto) {
-        companyRepository.findByName(companyRequestDto.getName()).ifPresent(c -> {
-            throw new AlreadyExistsException(ValidationMessage.COMPANY_EXIST);
-        });
+        // Check uniqueness
+        companyRepository.findByName(companyRequestDto.getName())
+                .ifPresent(c -> { throw new AlreadyExistsException(ValidationMessage.COMPANY_EXIST); });
+
         if (companyRepository.existsByEmail(companyRequestDto.getEmail())) {
             throw new AlreadyExistsException(ValidationMessage.EMAIL_EXIST);
         }
 
         companyRepository.findByPhoneNumber(companyRequestDto.getPhoneNumber())
-                .ifPresent(c -> {
-                    throw new AlreadyExistsException(ValidationMessage.PHONE_NUMBER_EXIST);
-                });
+                .ifPresent(c -> { throw new AlreadyExistsException(ValidationMessage.PHONE_NUMBER_EXIST); });
 
-        if (companyRequestDto.getEmail() == null || companyRequestDto.getEmail().isBlank()) {
+
+        String email = companyRequestDto.getEmail();
+        if (email == null || email.isBlank()) {
             throw new MissingFieldException(ValidationMessage.EMAIL_NOT_EMPTY);
         }
-
-        if (!companyRequestDto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+        if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
             throw new InvalidParameterException(ValidationMessage.INVALID_EMAIL);
         }
 
-        if (!companyRequestDto.getName().matches("[a-zA-Z]+")) {
-            throw new MissingFieldException(ValidationMessage.COMPANY_NAME_INVALID);
+        if (companyRequestDto.getName() == null || !companyRequestDto.getName().matches("[a-zA-Z\\s]+")) {
+            throw new InvalidParameterException(ValidationMessage.COMPANY_NAME_INVALID);
         }
 
         Company entity = companyMapper.toEntity(companyRequestDto);
         Company savedCompany = companyRepository.save(entity);
 
-        return companyMapper.toDto(savedCompany);
-
+        return companyMapper.toResponseDto(savedCompany);
     }
 }
