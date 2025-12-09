@@ -55,5 +55,7 @@ public class ErrorCodes {
     @Value("${validation.internalServerError}")
     private String internalServerError;
 
-    public String getAccessRevoked() { return "10011"; }
+    @Value("${validation.accessRevoked}")
+    private String accessRevoked;
+
 }
