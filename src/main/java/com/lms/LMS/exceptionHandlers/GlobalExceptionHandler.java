@@ -15,30 +15,31 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.server.MethodNotAllowedException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 
 import java.util.*;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
     @Autowired
     private ErrorCodes errorCodes;
 
+    // -------------------- Validation Errors --------------------
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleValidationExceptions(MethodArgumentNotValidException ex) {
-
+    public ResponseEntity<List<ErrorDetails>> handleValidationExceptions(MethodArgumentNotValidException ex) {
         List<ErrorDetails> errors = new ArrayList<>();
 
         ex.getBindingResult().getAllErrors().forEach(error -> {
-
             String fieldName = error instanceof org.springframework.validation.FieldError
                     ? ((org.springframework.validation.FieldError) error).getField()
                     : "Unknown Field";
 
             String message = error.getDefaultMessage();
-
             errors.add(new ErrorDetails(
                     new Date(),
                     "Invalid value for " + fieldName + ": " + message,
@@ -46,19 +47,8 @@ public class GlobalExceptionHandler {
             ));
         });
 
-        // *** Wrap the final response ***
-        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                4004, // StatusCode for validation error
-                "Validation Failed: One or more fields are invalid",
-                errors
-        );
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(wrapper);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
-
-
-
-
 
     // -------------------- Data Integrity (Foreign key Issue)--------------------
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -101,6 +91,7 @@ public class GlobalExceptionHandler {
                         Collections.singletonList(detail)
                 ));
     }
+
 
     //--------------------------AlreadyExit----------------------------------------------------
     @ExceptionHandler(AlreadyExistsException.class)
@@ -159,6 +150,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+
     //-----------------------------------InvalidFieldException---------------------------------------
     @ExceptionHandler(InvalidFieldException.class)
     public ResponseEntity<ResponseWrapper<?>> handleInvalidFieldException(InvalidFieldException ex) {
@@ -197,24 +189,24 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-//    ///-------------------------------InvalidEndpointException----------------------------------
-//    @ExceptionHandler(InvalidEndpointException.class)
-//    public ResponseEntity<ResponseWrapper<?>> handleInvalidEndpoint(InvalidEndpointException ex) {
-//
-//        ErrorDetails detail = new ErrorDetails(
-//                new Date(),
-//                ex.getMessage(),
-//                errorCodes.getInvalidEndpoint()
-//        );
-//
-//        return ResponseEntity.badRequest().body(
-//                new ResponseWrapper<>(
-//                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
-//                        ValidationMessage.INVALID_URL,
-//                        Collections.singletonList(detail)
-//                )
-//        );
-//    }
+    ///-------------------------------InvalidEndpointException----------------------------------
+    @ExceptionHandler(InvalidEndpointException.class)
+    public ResponseEntity<ResponseWrapper<?>> handleInvalidEndpoint(InvalidEndpointException ex) {
+
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                ex.getMessage(),
+                errorCodes.getInvalidEndpoint()
+        );
+
+        return ResponseEntity.badRequest().body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        ValidationMessage.INVALID_URL,
+                        Collections.singletonList(detail)
+                )
+        );
+    }
 
     //----------------------------------------HttpRequestMethodNotSupportedException--------------------------------
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
@@ -310,7 +302,9 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // HTTP Related Exceptions
+    // ------------------------------------------------------------------------
+    // (8) HTTP Related Exceptions
+    // ------------------------------------------------------------------------
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ResponseWrapper<?>> handleUnreadablePayload(HttpMessageNotReadableException ex) {
 
@@ -347,7 +341,9 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // Catch-All Fallback Exception
+    // ------------------------------------------------------------------------
+    // (9) Catch-All Fallback Exception
+    // ------------------------------------------------------------------------
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ResponseWrapper<?>> handleGeneralException(Exception ex) {
 
@@ -403,6 +399,26 @@ public class GlobalExceptionHandler {
         );
     }
 
+
+    // -------------------- Custom Bad Request --------------------
+    @ExceptionHandler(CustomBadRequestException.class)
+    public ResponseEntity<ResponseWrapper<?>> handleCustomBadRequest(CustomBadRequestException ex) {
+
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                ex.getMessage(),
+                errorCodes.getInvalidInput()
+        );
+
+        return ResponseEntity
+                .badRequest()
+                .body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        ValidationMessage.INVALID_INPUT,
+                        Collections.singletonList(detail)
+                ));
+    }
+
     // -------------------- NOT FOUND --------------------
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ResponseWrapper<?>> handleResourceNotFound(ResourceNotFoundException ex) {
@@ -413,5 +429,7 @@ public class GlobalExceptionHandler {
                 Collections.singletonList(d)
         ));
     }
+
+
 
 }

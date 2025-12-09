@@ -10,6 +10,7 @@ public final class EndpointBundle {
 
     //------------------Login-----------------------------
     public static final String LOGIN = "/login";
+    public static final String UPDATE="/update";
 
     //------------------Settings--------------------------
     public static final String EMPLOYEE = BASE_URL+SETTINGS+"/employees";
