@@ -15,6 +15,7 @@ public class EmployeeResponseDto {
   private String firstName;
   private String lastName;
   private String email;
+  private String password;
   private LocalDate joinDate;
   private Integer previousExperience;
   private Long companyId;
