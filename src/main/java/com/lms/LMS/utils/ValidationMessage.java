@@ -71,6 +71,7 @@ public class ValidationMessage {
     public static final String COMPANY_ID_NOT_EXIST = "The provided company_id does not exist";
     public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE = "The company exists, but no employees are available";
     public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE = "The company exists, but no employees are available for this page";
+    public static final String EMPLOYEE_ID_NOT_FOUND = "Employee Id Not Found";
 
     //Invalid Page Size Exception - Tharsiga
     public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
