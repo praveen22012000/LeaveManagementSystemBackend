@@ -10,7 +10,7 @@ import java.util.List;
 public interface CompanyMapper {
     CompanyResponseDto toDto (Company entity);
     Company toEntity(CompanyResponseDto dto);
-    List<CompanyResponseDto> toDtoList(List<Company> entityList);
+//    List<CompanyResponseDto> toDtoList(List<Company> entityList);
     List<Company> toEntityList(List<CompanyResponseDto> dtoList);
 
     // Map Company entity to CompanyResponseDto
