@@ -2,20 +2,19 @@ package com.lms.LMS.controller;
 
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
-import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
-import com.lms.LMS.exceptionHandlers.MissingParameterException;
 import com.lms.LMS.services.EmployeeService;
 import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
+import com.lms.LMS.exceptionHandlers.MissingParameterException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -24,6 +23,26 @@ import java.util.NoSuchElementException;
 @RequestMapping(EndpointBundle.EMPLOYEE)
 public class EmployeeController {
     private final EmployeeService employeeService;
+
+    @PostMapping(EndpointBundle.EMPLOYEE_CREATE)
+    public ResponseEntity<ResponseWrapper<EmployeeResponseDto>> addEmployee(
+            @PathVariable Long companyId,
+            @PathVariable Long departmentId,
+            @PathVariable Long designationId,
+            @PathVariable Long roleId,
+            @RequestBody EmployeeResponseDto employeeResponseDto){
+
+        //System.out.println("Received EmployeeRequestDto: " + employeeRequestDto);
+
+        EmployeeResponseDto addedEmployee = employeeService.addEmployee(companyId, departmentId, designationId, roleId, employeeResponseDto);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(new ResponseWrapper<>(
+                    RestApiResponseStatusCode.CREATED.getCode(),
+                    ValidationMessage.SUCCESSFUL,
+                    addedEmployee
+            ));
+
+        }
 
 //    /api/v1/settings/employees?companyId=1
 //    /api/v1/settings/employees?companyId=1&page=0&size=10

@@ -83,4 +83,20 @@ public class ValidationMessage {
     public static final String UNKNOWN_FIELD = "Unknown Field";
     public static final String INVALID_VALUE = "Invalid value for ";
     public static final String VALIDATION_FAILED = "Validation Failed: One or more fields are invalid";
+
+    //suruththika-add employee
+    public static final String EMAIL_ALREADY_EXISTS = "Email already exists";
+    public static final String COMPANY_NOT_FOUND = "Company not found";
+    public static final String DEPARTMENT_NOT_FOUND = "Department not found";
+    public static final String DESIGNATION_NOT_FOUND = "Designation not found";
+    public static final String ROLE_NOT_FOUND = "Role not found";
+    public static final String PASSWORD_TOO_SHORT = "Password must be at least 8 characters long";
+    public static final String NAME_CANNOT_BE_EMPTY = "Name cannot be empty";
+    public static final String FIRST_NAME_INVALID = "First name must be alphabetic characters only";
+    public static final String LAST_NAME_INVALID = "Last name must be alphabetic characters only";
+    public static final String FIELD_MISSING = "Required field is missing";
+    public static final String COMPANY_ID_REQUIRED = "Company ID is required and must be a valid number";
+    public static final String DEPARTMENT_ID_REQUIRED = "Department ID is required and must be a valid number";
+    public static final String DESIGNATION_ID_REQUIRED = "Designation ID is required and must be a valid number";
+    public static final String ROLE_ID_REQUIRED = "Role ID is required and must be a valid number";
 }
