@@ -4,17 +4,26 @@ import com.lms.LMS.dto.request.CompanyRequestDto;
 import com.lms.LMS.dto.response.CompanyResponseDto;
 import com.lms.LMS.entities.Company;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface CompanyMapper {
-    CompanyResponseDto toDto (Company entity);
-    Company toEntity(CompanyResponseDto dto);
-//    List<CompanyResponseDto> toDtoList(List<Company> entityList);
-    List<Company> toEntityList(List<CompanyResponseDto> dtoList);
 
-    // Map Company entity to CompanyResponseDto
-    CompanyResponseDto toResponseDto(Company company);
-    Company toEntity (CompanyRequestDto companyRequestDto);
+    // ---- Request DTO mappings ----
+    CompanyRequestDto toRequestDto(Company entity);
+    Company toEntity(CompanyRequestDto dto);
+    List<CompanyRequestDto> toRequestDtoList(List<Company> entities);
+
+    // ---- Response DTO mappings ----
+    CompanyResponseDto toResponseDto(Company entity);
+    List<CompanyResponseDto> toResponseDtoList(List<Company> entities);
+
+    // ---- Update existing entity ----
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    void updateFromDto(CompanyRequestDto dto, @MappingTarget Company entity);
 }
