@@ -42,7 +42,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (page < 0 || size <= 0) {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
         }
-
         Company company = companyRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND));
 
@@ -53,6 +52,9 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         if (allEmployees.isEmpty()) {
             throw new ResourceNotFoundException(ValidationMessage.COMPANY_ID_EXIST_NOT_EMPLOYEE);
+        }
+        if (allEmployees.isEmpty()) {
+            throw new ResourceNotFoundException(ValidationMessage.ROLE_HAS_NO_EMPLOYEE);
         }
 
         int start = page * size;
