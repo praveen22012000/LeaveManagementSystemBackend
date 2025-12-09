@@ -1,6 +1,5 @@
 package com.lms.LMS.services;
 
-import com.lms.LMS.dto.request.EmployeeRequestDto;
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.entities.*;
 import com.lms.LMS.exceptionHandlers.*;
@@ -31,29 +30,29 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public EmployeeResponseDto addEmployee(Long companyId, Long departmentId, Long designationId, Long roleId,
-                                           EmployeeRequestDto employeeRequestDto) {
+                                           EmployeeResponseDto employeeResponseDto) {
 
-        if (employeeRequestDto.getFirstName() == null || employeeRequestDto.getFirstName().isEmpty()) {
+        if (employeeResponseDto.getFirstName() == null || employeeResponseDto.getFirstName().isEmpty()) {
             throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
         }
-        if (!employeeRequestDto.getFirstName().matches("[a-zA-Z]+")) {
+        if (!employeeResponseDto.getFirstName().matches("[a-zA-Z]+")) {
             throw new InvalidFieldException(ValidationMessage.FIRST_NAME_INVALID);
         }
 
-        if (employeeRequestDto.getLastName() == null || employeeRequestDto.getLastName().isEmpty()) {
+        if (employeeResponseDto.getLastName() == null || employeeResponseDto.getLastName().isEmpty()) {
             throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
         }
-        if (!employeeRequestDto.getLastName().matches("[a-zA-Z]+")) {
+        if (!employeeResponseDto.getLastName().matches("[a-zA-Z]+")) {
             throw new InvalidFieldException(ValidationMessage.LAST_NAME_INVALID);
         }
 
-        if (employeeRequestDto.getEmail() == null || employeeRequestDto.getEmail().isEmpty()) {
+        if (employeeResponseDto.getEmail() == null || employeeResponseDto.getEmail().isEmpty()) {
             throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
         }
-        if (!employeeRequestDto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+        if (!employeeResponseDto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
             throw new InvalidFieldException(ValidationMessage.INVALID_EMAIL);
         }
-        if (employeeRepository.existsByEmail(employeeRequestDto.getEmail())) {
+        if (employeeRepository.existsByEmail(employeeResponseDto.getEmail())) {
             throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
         }
         if (companyId == null) throw new MissingParameterException(ValidationMessage.COMPANY_ID_REQUIRED);
@@ -73,12 +72,12 @@ public class EmployeeServiceImpl implements EmployeeService {
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.ROLE_NOT_FOUND));
 
-        String password = employeeRequestDto.getPassword();
+        String password = employeeResponseDto.getPassword();
         if (password == null || password.length() < 8) {
             throw new InvalidFieldException(ValidationMessage.PASSWORD_TOO_SHORT);
         }
 
-        Employee employee = employeeMapper.toEntity(employeeRequestDto);
+        Employee employee = employeeMapper.toEntity(employeeResponseDto);
         employee.setCompany(company);
         employee.setDepartment(department);
         employee.setDesignation(designation);
