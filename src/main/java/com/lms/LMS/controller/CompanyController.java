@@ -19,12 +19,11 @@ public class CompanyController {
     @Autowired
     private ComapanyService companyService;
 
-    @PostMapping(EndpointBundle.ADD_COMPANY)
+    @PostMapping(EndpointBundle.ADD)
     public ResponseWrapper<CompanyRequestDto> addCompany(
             @Valid @RequestBody CompanyRequestDto companyRequestDto,
             BindingResult bindingResult) {
 
-        // Check for missing fields manually and throw MissingFieldException
         if (bindingResult.hasErrors()) {
             bindingResult.getFieldErrors().forEach(error -> {
                 if (ValidationMessage.MISSING_PARAMETER.equals(error.getDefaultMessage())) {
@@ -33,10 +32,8 @@ public class CompanyController {
             });
         }
 
-        // Call service to add company (service still checks for duplicates)
         companyService.addCompany(companyRequestDto);
 
-        // Return the request DTO in response
         return new ResponseWrapper<>(
                 RestApiResponseStatusCode.CREATED.getCode(),
                 ValidationMessage.SAVED_SUCCESSFUL,
