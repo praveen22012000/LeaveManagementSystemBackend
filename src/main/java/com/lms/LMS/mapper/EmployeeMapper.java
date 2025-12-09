@@ -20,9 +20,10 @@ public interface EmployeeMapper {
    @Mapping(target = "departmentId", source = "department.id")
    @Mapping(target = "designationId", source = "designation.id")
    @Mapping(target = "roleIds", source = "role", qualifiedByName = "rolesToIds")
-   EmployeeResponseDto toResponseDto(Employee employee)
-           ;
+   @Mapping(target = "joinDate", source = "joinDate", dateFormat = "yyyy-MM-dd")
+   EmployeeResponseDto toResponseDto(Employee employee);
    List<EmployeeResponseDto> toResponseDtoList(List<Employee> employees);
+
    @Named("rolesToIds")
    default List<Long> rolesToIds(List<Role> roles) {
       if (roles == null) return null;
