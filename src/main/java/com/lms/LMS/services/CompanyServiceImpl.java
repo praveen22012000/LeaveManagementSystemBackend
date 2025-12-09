@@ -1,4 +1,29 @@
 package com.lms.LMS.services;
 
+import com.lms.LMS.entities.Company;
+import com.lms.LMS.entities.Employee;
+import com.lms.LMS.exceptionHandlers.InvalidFieldException;
+import com.lms.LMS.exceptionHandlers.InvalidParameterException;
+import com.lms.LMS.repositories.CompanyRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
 public class CompanyServiceImpl implements ComapanyService{
-}
+
+
+    private final CompanyRepository companyRepository;
+
+    @Override
+    public void deleteCompany(Long id) {
+
+        if (id == null || id <= 0) {
+            throw new InvalidParameterException("Invalid company id");
+        }
+
+        Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new InvalidFieldException("Company Id Not Found"));
+
+        companyRepository.delete(company);
+}}
