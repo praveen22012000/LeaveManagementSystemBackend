@@ -12,4 +12,7 @@ public interface CompanyMapper {
     Company toEntity(CompanyResponseDto dto);
     List<CompanyResponseDto> toDtoList(List<Company> entityList);
     List<Company> toEntityList(List<CompanyResponseDto> dtoList);
+
+    // Map Company entity to CompanyResponseDto
+    CompanyResponseDto toResponseDto(Company company);
 }

@@ -10,6 +10,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -25,45 +26,40 @@ public class GlobalExceptionHandler {
     @Autowired
     private ErrorCodes errorCodes;
 
+    // -------------------- Validation Errors --------------------
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ResponseWrapper<?>> handleValidationExceptions(MethodArgumentNotValidException ex) {
 
-        List<ErrorDetails> errors = new ArrayList<>();
+        List<ErrorDetails> details = new ArrayList<>();
 
         ex.getBindingResult().getAllErrors().forEach(error -> {
 
-            String fieldName = error instanceof org.springframework.validation.FieldError
-                    ? ((org.springframework.validation.FieldError) error).getField()
-                    : "Unknown Field";
+            String fieldName = (error instanceof FieldError)
+                    ? ((FieldError) error).getField()
+                    : ValidationMessage.UNKNOWN_FIELD;
 
             String message = error.getDefaultMessage();
 
-            errors.add(new ErrorDetails(
+            details.add(new ErrorDetails(
                     new Date(),
-                    "Invalid value for " + fieldName + ": " + message,
+                    ValidationMessage.INVALID_VALUE + fieldName + ": " + message,
                     errorCodes.getInputNotValid()
             ));
         });
-
-        // *** Wrap the final response ***
-        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                4004, // StatusCode for validation error
-                "Validation Failed: One or more fields are invalid",
-                errors
-        );
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(wrapper);
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST) // HTTP 400 (correct for validation errors)
+                .body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.NOT_FOUND.getCode(), // same structure as NotFound handler
+                        ValidationMessage.VALIDATION_FAILED,
+                        details
+                ));
     }
-
-
-
-
 
     // -------------------- Data Integrity (Foreign key Issue)--------------------
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ResponseWrapper<?>> handleDataIntegrityViolationExceptions(DataIntegrityViolationException ex) {
 
-        if (ex.getMessage().contains("foreign key constraint fails")) {
+        if (ex.getMessage().contains(ValidationMessage.FOREIGN_KEY)) {
             return ResponseEntity.badRequest().body(
                     new ResponseWrapper<>(RestApiResponseStatusCode.BAD_REQUEST.getCode(),
                             ValidationMessage.FOREIGN_KEY_CONSTRAINT,
@@ -73,7 +69,7 @@ public class GlobalExceptionHandler {
 
         int start = ex.getMessage().indexOf("[") + 1;
         int end = ex.getMessage().indexOf("]", start);
-        String extracted = (start > 0 && end > start) ? ex.getMessage().substring(start, end) : "Unknown Error";
+        String extracted = (start > 0 && end > start) ? ex.getMessage().substring(start, end) : ValidationMessage.UNKNOWN_ERROR;
 
         return ResponseEntity.badRequest().body(
                 new ResponseWrapper<>(RestApiResponseStatusCode.BAD_REQUEST.getCode(),
@@ -340,7 +336,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.BAD_REQUEST.getCode(),
-                        ValidationMessage.INVALID_URL,
+                        ValidationMessage.INVALID_PARAMETER,
                         Collections.singletonList(detail)
                 )
         );
@@ -421,13 +417,21 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 errorCodes.getEntryNotValid()
         );
+
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.BAD_REQUEST.getCode(),
-                        InvalidPageSizeException.INVALID_PAGE_SIZE_MSG,
+                        ex.getMessage(),
                         Collections.singletonList(detail)
                 )
         );
     }
 
 }
+
+
+
+
+
+
+
