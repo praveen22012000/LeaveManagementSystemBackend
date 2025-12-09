@@ -1,16 +1,20 @@
 package com.lms.LMS.controller;
 
 import com.lms.LMS.dto.request.LoginDto;
+import com.lms.LMS.dto.request.NewPasswordRequestDto;
 import com.lms.LMS.dto.response.AuthenticationResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
 import com.lms.LMS.exceptionHandlers.TokenMissingException;
 import com.lms.LMS.services.AuthenticationService;
+import com.lms.LMS.services.EmployeeService;
 import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
+import com.lms.LMS.utils.ValidationMessage;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,6 +24,8 @@ public class AuthenticationController
 {
     @Autowired
     private AuthenticationService authenticationService;
+    @Autowired
+    private  EmployeeService employeeService;
 
     @PostMapping(EndpointBundle.LOGIN)
     public ResponseEntity<ResponseWrapper<AuthenticationResponseDto>> login(@Valid @RequestBody LoginDto request)
@@ -52,5 +58,33 @@ public class AuthenticationController
                 "Token revoked successfully"
         );
         return ResponseEntity.ok(wrapper);
+    }
+
+    @PutMapping(EndpointBundle.UPDATE)
+    public ResponseEntity<ResponseWrapper<Object>> updatePassword(
+            @Valid @RequestBody NewPasswordRequestDto newPasswordRequestDto)
+            throws HttpRequestMethodNotSupportedException {
+        employeeService.updatePassword(
+                newPasswordRequestDto.getEmail(),
+                newPasswordRequestDto.getNewPassword(),
+                newPasswordRequestDto.getConfirmPassword()
+        );
+
+        var detail = new com.lms.LMS.utils.ErrorDetails(
+                new java.util.Date(),
+                ValidationMessage.UPDATED_SUCCESSFULLY + newPasswordRequestDto.getEmail(),
+                null
+
+
+        );
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.UPDATED_SUCCESSFULLY,
+                        java.util.Collections.singletonList(detail)
+                )
+        );
+
     }
 }
