@@ -3,12 +3,8 @@ package com.lms.LMS.services;
 import com.lms.LMS.dto.request.EmployeeRequestDto;
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import jakarta.validation.Valid;
-import org.springframework.stereotype.Service;
-
-import com.lms.LMS.dto.response.EmployeeResponseDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
 import java.util.List;
 
 public interface EmployeeService {
