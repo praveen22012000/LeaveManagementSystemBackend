@@ -14,6 +14,6 @@ public final class EndpointBundle {
     public static final String COMPANY = BASE_URL+SETTINGS+"/company";
 
     //add employee
-    public static final String EMPLOYEE_CREATE = EMPLOYEE+"/{companyId}/{departmentId}/{designationId}/{roleId}/add";
+    public static final String EMPLOYEE_CREATE = "/{companyId}/{departmentId}/{designationId}/{roleId}/add";
 
 }
