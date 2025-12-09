@@ -1,6 +1,5 @@
 package com.lms.LMS.controller;
 
-import com.lms.LMS.dto.request.EmployeeRequestDto;
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
 import com.lms.LMS.services.EmployeeService;
@@ -31,11 +30,11 @@ public class EmployeeController {
             @PathVariable Long departmentId,
             @PathVariable Long designationId,
             @PathVariable Long roleId,
-            @RequestBody EmployeeRequestDto employeeRequestDto){
+            @RequestBody EmployeeResponseDto employeeResponseDto){
 
         //System.out.println("Received EmployeeRequestDto: " + employeeRequestDto);
 
-        EmployeeResponseDto addedEmployee = employeeService.addEmployee(companyId, departmentId, designationId, roleId, employeeRequestDto);
+        EmployeeResponseDto addedEmployee = employeeService.addEmployee(companyId, departmentId, designationId, roleId, employeeResponseDto);
 
             return ResponseEntity.status(HttpStatus.CREATED).body(new ResponseWrapper<>(
                     RestApiResponseStatusCode.CREATED.getCode(),
