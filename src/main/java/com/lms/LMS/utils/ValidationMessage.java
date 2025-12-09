@@ -69,6 +69,7 @@ public class ValidationMessage {
     //Get By ID
     public static final String COMPANY_ID_MISSING = "Company ID is required but missing or invalid parameter";
     public static final String COMPANY_NOT_FOUND = "Company not found with id: ";
+    public static final String COMPANY_NOT_FIND = "Company not found";
 
     //Employee - Tharsiga
     //Get All Company Employee
@@ -80,6 +81,7 @@ public class ValidationMessage {
     //Invalid Page Size Exception - Tharsiga
     public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
     public static final String INVALID_PAGE_INDEX_MSG = "Page index must not be less than 0.";
+    public static final String INVALID_PAGE_SIZE_INDEX_MSG =  "Page number cannot be negative &Page size must be greater than 0";
 
     //Global Exception - Tharsiga
     public static final String FOREIGN_KEY = "Foreign key constraint fails";
