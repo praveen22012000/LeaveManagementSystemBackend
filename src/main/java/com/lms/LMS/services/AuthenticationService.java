@@ -51,7 +51,7 @@ public class OTPService {
     }
 
     // ---------------------- Send OTP -----------------------------
-    public void sendOtpToEmail(String email) {
+    public void VerifyOtpRequestOtp(String email) {
 
         // Validate missing email
         if (email == null || email.trim().isEmpty()) {
