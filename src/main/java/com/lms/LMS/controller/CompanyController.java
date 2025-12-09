@@ -24,24 +24,15 @@ public class CompanyController {
     private ComapanyService comapanyService;
 
     @PostMapping(EndpointBundle.ADD)
-    public ResponseWrapper<CompanyRequestDto> addCompany(
-            @Valid @RequestBody CompanyRequestDto companyRequestDto,
-            BindingResult bindingResult) {
+    public ResponseWrapper<CompanyResponseDto> addCompany(
+            @Valid @RequestBody CompanyRequestDto companyRequestDto) {  // Remove BindingResult
 
-        if (bindingResult.hasErrors()) {
-            bindingResult.getFieldErrors().forEach(error -> {
-                if (ValidationMessage.MISSING_PARAMETER.equals(error.getDefaultMessage())) {
-                    throw new MissingFieldException(error.getField());
-                }
-            });
-        }
-
-        comapanyService.addCompany(companyRequestDto);
+        CompanyResponseDto savedCompany = comapanyService.addCompany(companyRequestDto);
 
         return new ResponseWrapper<>(
                 RestApiResponseStatusCode.CREATED.getCode(),
                 ValidationMessage.SAVED_SUCCESSFUL,
-                companyRequestDto
+                savedCompany  // Return DTO instead of request
         );
     }
 
