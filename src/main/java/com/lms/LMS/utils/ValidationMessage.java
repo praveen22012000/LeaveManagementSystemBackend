@@ -75,4 +75,11 @@ public class ValidationMessage {
     //Invalid Page Size Exception - Tharsiga
     public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
     public static final String INVALID_PAGE_INDEX_MSG = "Page index must not be less than 0.";
+
+    //Global Exception - Tharsiga
+    public static final String FOREIGN_KEY = "Foreign key constraint fails";
+    public static final String UNKNOWN_ERROR = "Unknown Error";
+    public static final String UNKNOWN_FIELD = "Unknown Field";
+    public static final String INVALID_VALUE = "Invalid value for ";
+    public static final String VALIDATION_FAILED = "Validation Failed: One or more fields are invalid";
 }
