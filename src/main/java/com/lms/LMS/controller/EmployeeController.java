@@ -2,6 +2,8 @@ package com.lms.LMS.controller;
 
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
+import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.services.EmployeeService;
 import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
@@ -25,9 +27,25 @@ public class EmployeeController {
             @PathVariable Long roleId,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size
-    ){
+    )
+        {
         if ((page != null && size == null) || (page == null && size != null)) {
-            throw new com.lms.LMS.exceptionHandlers.InvalidPageSizeException(ValidationMessage.PAGE_AND_SIZE_REQUIRED);
+            throw new InvalidPageSizeException(ValidationMessage.PAGE_AND_SIZE_REQUIRED);
+        }
+            if (companyId == null || roleId == null) {
+                throw new ResourceNotFoundException(ValidationMessage.COMPANY_AND_ROLE_ID_REQUIRED);
+            }
+
+            if (page == null || size == null || page < 0 || size <= 0) {
+                throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_AND_SIZE );
+            }
+
+        if (page != null && page < 0) {
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
+        }
+
+        if (size != null && size < 1) {
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_MSG);
         }
 
         Pageable pageable = (page != null && size != null)
