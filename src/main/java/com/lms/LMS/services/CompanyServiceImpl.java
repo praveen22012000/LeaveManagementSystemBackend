@@ -30,7 +30,7 @@ public class CompanyServiceImpl implements ComapanyService{
             throw new InvalidParameterException("Invalid company id");
         }
         Company company = companyRepository.findById(id)
-                .orElseThrow(() -> new InvalidFieldException("Company Id Not Found"));
+                .orElseThrow(() -> new NoSuchElementException("Company Id Not Found"));
         companyRepository.delete(company);
     }
 
