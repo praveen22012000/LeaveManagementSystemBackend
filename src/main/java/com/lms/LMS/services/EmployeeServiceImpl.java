@@ -10,16 +10,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.entities.Company;
 import com.lms.LMS.entities.Department;
 import com.lms.LMS.entities.Employee;
 import com.lms.LMS.entities.Role;
 import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
-import com.lms.LMS.repositories.*;
-import com.lms.LMS.utils.ValidationMessage;
-import jakarta.persistence.EntityManager;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
 import java.util.Collections;
@@ -28,7 +24,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 import java.util.ArrayList;
-import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
