@@ -18,37 +18,29 @@ import java.util.NoSuchElementException;
 @Service
 @RequiredArgsConstructor
 public class CompanyServiceImpl implements ComapanyService {
-
     private final CompanyRepository companyRepository;
     private final CompanyMapper companyMapper;
 
     @Override
     public Page<CompanyResponseDto> getAllCompanies(int page, int size) {
-
         // Validate page and size
         if(page <0 & size <= 0) {
-            throw new InvalidPageSizeException("Page number cannot be negative &Page size must be greater than 0");
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_INDEX_MSG);
         }
         if (size <= 0) {
-            throw new InvalidPageSizeException("Page size must be greater than 0");
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_MSG);
         }
-
         if (page < 0) {
-            throw new InvalidPageSizeException("Page number cannot be negative");
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
         }
-
         PageRequest pageable = PageRequest.of(page, size);
-
         // Fetch data
         Page<CompanyResponseDto> companyPage =
                 companyRepository.findAll(pageable)
                         .map(companyMapper::toDto);
-
         // No data
         if (companyPage.isEmpty()) {
-            throw new ResourceNotFoundException("No Company data found");
-        }
-
+            throw new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FIND);}
         return companyPage;
     }
 
@@ -61,11 +53,8 @@ public class CompanyServiceImpl implements ComapanyService {
 
     @Override
     public void deleteCompany(Long id) {
-        if (id == null || id <= 0) {
-            throw new InvalidParameterException("Invalid company id");
-        }
         Company company = companyRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Company Id Not Found"));
+                .orElseThrow(() -> new NoSuchElementException(ValidationMessage.COMPANY_NOT_FOUND + id));
         companyRepository.delete(company);
     }
 }
