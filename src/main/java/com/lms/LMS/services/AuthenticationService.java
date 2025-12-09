@@ -4,58 +4,85 @@ import com.lms.LMS.dto.request.LoginDto;
 import com.lms.LMS.dto.response.AuthenticationResponseDto;
 import com.lms.LMS.entities.Employee;
 import com.lms.LMS.entities.Token;
-import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
-import com.lms.LMS.exceptionHandlers.TokenAlreadyRevokedException;
-import com.lms.LMS.exceptionHandlers.TokenInvalidException;
+import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.mapper.AuthenticationMapper;
 import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.repositories.TokenRepository;
+
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 
-@Component
+@Service
+@RequiredArgsConstructor
 public class AuthenticationService {
 
-    @Autowired
-    private EmployeeRepository employeeRepository;
+    private final EmployeeRepository employeeRepository;
+    private final TokenRepository tokenRepository;
+    private final AuthenticationMapper authenticationMapper;
+    private final JavaMailSender mailSender;
+    private final BCryptPasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    @Autowired
-    private TokenRepository tokenRepository;
-
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
-
-    @Autowired
-    private JwtService jwtService;
-
-    @Autowired
-    private AuthenticationMapper authenticationMapper;
+    private final Map<String, OtpInfo> otpStorage = new HashMap<>();
 
     @Value("${jwt.expiration}")
     private Long jwtExpiration;
 
+    // ---------------------- INTERNAL MODEL ----------------------
+    private static class OtpInfo {
+        private final String otp;
+        private final Instant expiry;
 
+        public OtpInfo(String otp, Instant expiry) {
+            this.otp = otp;
+            this.expiry = expiry;
+        }
+
+        public String getOtp() { return otp; }
+        public Instant getExpiry() { return expiry; }
+    }
+
+    // ------------------------------------------------------------
+    // Generate 6-digit OTP
+    public String generateOtp() {
+        return String.valueOf(100000 + new Random().nextInt(900000));
+    }
+
+    // ------------------------------------------------------------
+    // LOGIN
     @Transactional
-    public AuthenticationResponseDto login(LoginDto request)
-    {
-        // Find user by email
+    public AuthenticationResponseDto login(LoginDto request) {
+
+        // Missing fields
+        if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
+            throw new MissingFieldException("Email field is missing");
+        }
+        if (request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+            throw new MissingFieldException("Password field is missing");
+        }
+
+        // Find employee
         Employee employee = employeeRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Invalid credentials"
-                ));
+                .orElseThrow(() -> new ResourceNotFoundException("Invalid credentials"));
 
         // Validate password
         if (!passwordEncoder.matches(request.getPassword(), employee.getPassword())) {
             throw new BadCredentialsException("Invalid credentials");
         }
 
-        // Generate JWT token using User object
+        // Generate JWT
         String jwtToken = jwtService.generateToken(employee);
 
         // Save token
@@ -64,31 +91,93 @@ public class AuthenticationService {
         token.setTokenType("Bearer");
         token.setEmployee(employee);
         token.setExpireAt(LocalDateTime.now().plusSeconds(jwtExpiration / 1000));
-        // token.setRevoked(false);
         tokenRepository.save(token);
 
-        // Map employee to response
-        AuthenticationResponseDto response=authenticationMapper.toAuthenticationResponse(employee);
-
-        // Set token details
+        // Map employee -> response
+        AuthenticationResponseDto response = authenticationMapper.toAuthenticationResponse(employee);
         response.setAccessToken(jwtToken);
         response.setExpiresIn(jwtExpiration / 1000);
 
         return response;
     }
 
+    // ------------------------------------------------------------
+    // SEND OTP
+    public void sendOtpToEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new MissingFieldException("Email is required");
+        }
+
+        // Check if email exists
+        employeeRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Email not registered"));
+
+        // Generate OTP
+        String otp = generateOtp();
+
+        // Store for 5 minutes
+        otpStorage.put(email, new OtpInfo(otp, Instant.now().plus(5, ChronoUnit.MINUTES)));
+
+        // Send email
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(email);
+        message.setSubject("Your OTP Code");
+        message.setText("Your OTP is: " + otp + "\nValid for 5 minutes.");
+
+        mailSender.send(message);
+    }
+
+    // ------------------------------------------------------------
+    // VERIFY OTP
+    public void verifyOtp(String email, String otp) {
+
+        // Missing fields
+        if (email == null || email.trim().isEmpty()) {
+            throw new MissingFieldException("Email is required");
+        }
+        if (otp == null || otp.trim().isEmpty()) {
+            throw new MissingFieldException("OTP is required");
+        }
+
+        // Check email exists
+        employeeRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Email not registered"));
+
+        OtpInfo info = otpStorage.get(email);
+
+        if (info == null) {
+            throw new UnauthorizedException("No OTP found. Please request OTP again.");
+        }
+
+        // Expired?
+        if (Instant.now().isAfter(info.getExpiry())) {
+            otpStorage.remove(email);
+            throw new TokenExpiredException("OTP expired. Request new OTP.");
+        }
+
+        // Wrong OTP?
+        if (!info.getOtp().equals(otp)) {
+            throw new UnauthorizedException("Invalid OTP. Try again.");
+        }
+
+        // OTP verified
+        otpStorage.remove(email);
+    }
+
+    // ------------------------------------------------------------
+    // LOGOUT
     @Transactional
     public void logout(String jwtToken) {
+
         Token token = tokenRepository.findByToken(jwtToken)
                 .orElseThrow(() -> new TokenInvalidException("Invalid token"));
 
         if (token.is_revoked()) {
-            throw new TokenAlreadyRevokedException("Token Already Revoked");
+            throw new TokenAlreadyRevokedException("Token already revoked");
         }
 
         token.set_revoked(true);
         token.setRevokeAt(LocalDateTime.now());
         tokenRepository.save(token);
-
     }
 }
