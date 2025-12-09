@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class EmployeeController {
     private final EmployeeService employeeService;
 
-    @GetMapping("/{companyId}/roles/{roleId}/employees")
+    @GetMapping(EndpointBundle.EMPLOYEE_CREATE)
     public ResponseEntity<ResponseWrapper<Page<EmployeeResponseDto>>>getAllEmployees(
             @PathVariable Long companyId,
             @PathVariable Long roleId,
