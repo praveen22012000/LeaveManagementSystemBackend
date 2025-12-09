@@ -17,7 +17,8 @@ public class ValidationMessage {
     // Exception Handler
     public static final String FOREIGN_KEY_CONSTRAINT = "Unable to Delete: This Record is linked to another record";
     public static final String DUPLICATE_ENTRY = "Duplicate Entry: This data already exists in the database";
-    public static final String WRONG_API_CALL = "Wrong API method: Please ensure that your API method is correct";
+    public static final String WRONG_API_METHOD = "Wrong API method: Please ensure that your API method is correct";
+    public static final String WRONG_ENDPOINT = "Wrong API path: Please ensure that your API path is correct";
     public static final String WRONG_JSON = "JSON is not in a valid format";
     public static final String MIN_REQUIREMENT = "At least one attribute must be present";
     public static final String EXIST = "Already Exist";
@@ -45,10 +46,10 @@ public class ValidationMessage {
     // OTP / Verification
     public static final String OTP_NOT_FOUND = "OTP not found";
     public static final String INVALID_OTP = "Invalid OTP";
-    public static final String MISSING_PARAMETER = "Missing required parameter";
+    public static final String MISSING_PARAMETER = "Missing or invalid parameter";
 
     // URL / Endpoint Errors
-    public static final String INVALID_URL = "Invalid URL endpoint";
+    public static final String INVALID_URL = "Invalid Endpoint";
     public static final String BAD_REQUEST = "Missing required values";
 
     // Email
@@ -61,4 +62,24 @@ public class ValidationMessage {
     public static final String TOKEN_EXPIRED = "Token expired";
     public static final String TOKEN_INVALID = "Token is invalid";
     public static final String TOKEN_MISSING = "Token missing";
+
+    public static final String INTERNAL_SERVER_ERROR = "Internal Server Error";
+
+    //Employee - Tharsiga
+    //Get All Company Employee
+    public static final String COMPANY_ID_MISS = "Missing required parameter 'companyId' must be included";
+    public static final String COMPANY_ID_NOT_EXIST = "The provided company_id does not exist";
+    public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE = "The company exists, but no employees are available";
+    public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE = "The company exists, but no employees are available for this page";
+
+    //Invalid Page Size Exception - Tharsiga
+    public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
+    public static final String INVALID_PAGE_INDEX_MSG = "Page index must not be less than 0.";
+
+    public static final String COMPANY_EXIST = "Company already exists";
+    public static final String EMAIL_EXIST = "Email already exists";
+    public static final String COMPANY_NAME_INVALID = "Company name must be letters";
+    public static final String PHONE_NUMBER_EXIST = "Phone number already exists";
 }
+
+
