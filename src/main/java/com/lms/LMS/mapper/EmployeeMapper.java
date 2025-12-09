@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 public interface EmployeeMapper {
    Employee toEntity(EmployeeRequestDto dto);
 
-   @Mapping(target = "employeeId", source = "id")
+   @Mapping(target = "id", source = "id")
    @Mapping(target = "companyId", source = "company.id")
    @Mapping(target = "departmentId", source = "department.id")
    @Mapping(target = "designationId", source = "designation.id")
