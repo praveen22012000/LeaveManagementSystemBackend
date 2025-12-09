@@ -20,6 +20,6 @@ public class CompanyRequestDto {
 
     @NotNull(message = ValidationMessage.MISSING_PARAMETER)
     @Min(value = 100000000, message = ValidationMessage.INVALID_INPUT)
-    private Integer phoneNumber;
+    private Long phoneNumber;
 
 }
