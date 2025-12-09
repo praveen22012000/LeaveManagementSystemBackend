@@ -1,26 +1,4 @@
-//package com.lms.LMS.services;
-//
-//import com.lms.LMS.dto.response.CompanyResponseDto;
-//import com.lms.LMS.mapper.CompanyMapper;
-//import com.lms.LMS.repositories.CompanyRepository;
-//import lombok.RequiredArgsConstructor;
-//import org.springframework.data.domain.Page;
-//import org.springframework.data.domain.Pageable;
-//import org.springframework.stereotype.Service;
-//
-//@Service
-//@RequiredArgsConstructor
-//public class CompanyServiceImpl implements ComapanyService {
-//
-//    private final CompanyRepository companyRepository;
-//    private final CompanyMapper companyMapper;
-//
-//    @Override
-//    public Page<CompanyResponseDto> getAllCompanies(Pageable pageable) {
-//        return companyRepository.findAll(pageable)
-//                .map(companyMapper::toDto);
-//    }
-//}
+
 package com.lms.LMS.services;
 
 import com.lms.LMS.dto.response.CompanyResponseDto;
