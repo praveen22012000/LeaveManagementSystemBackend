@@ -399,16 +399,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // -------------------- NOT FOUND --------------------
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ResponseWrapper<?>> handleResourceNotFound(ResourceNotFoundException ex) {
-        ErrorDetails d = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getNotFound());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ResponseWrapper<>(
-                RestApiResponseStatusCode.NOT_FOUND.getCode(),
-                RestApiResponseStatusCode.NOT_FOUND.getMessage(),
-                Collections.singletonList(d)
-        ));
-    }
+
     // -------------------- Custom Bad Request --------------------
     @ExceptionHandler(CustomBadRequestException.class)
     public ResponseEntity<ResponseWrapper<?>> handleCustomBadRequest(CustomBadRequestException ex) {
@@ -428,23 +419,15 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    // -------------------- Resource Not Found --------------------
+    // -------------------- NOT FOUND --------------------
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ResponseWrapper<?>> handleResourceNotFound(ResourceNotFoundException ex) {
-
-        ErrorDetails detail = new ErrorDetails(
-                new Date(),
-                ex.getMessage(),
-                errorCodes.getNotFound()
-        );
-
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(new ResponseWrapper<>(
-                        RestApiResponseStatusCode.NOT_FOUND.getCode(),
-                        ValidationMessage.NOT_FOUND,
-                        Collections.singletonList(detail)
-                ));
+        ErrorDetails d = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getNotFound());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ResponseWrapper<>(
+                RestApiResponseStatusCode.NOT_FOUND.getCode(),
+                RestApiResponseStatusCode.NOT_FOUND.getMessage(),
+                Collections.singletonList(d)
+        ));
     }
 
 
