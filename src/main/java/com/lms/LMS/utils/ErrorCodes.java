@@ -57,3 +57,4 @@ public class ErrorCodes {
 
     @Value("${validation.invalidInput}")
     private String invalidInput;
+}
