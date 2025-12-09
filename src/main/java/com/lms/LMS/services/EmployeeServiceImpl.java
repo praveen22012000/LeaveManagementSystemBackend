@@ -7,12 +7,14 @@ import com.lms.LMS.exceptionHandlers.InvalidParameterException;
 import com.lms.LMS.mapper.EmployeeMapper;
 import com.lms.LMS.repositories.CompanyRepository;
 import com.lms.LMS.repositories.EmployeeRepository;
+import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -43,11 +45,8 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public void deleteEmployee(Long id) {
-        if (id == null || id <= 0) {
-            throw new InvalidParameterException("Invalid employee id");
-        }
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new InvalidFieldException("Employee Id Not Found"));
+                .orElseThrow(() -> new NoSuchElementException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
         employeeRepository.delete(employee);
     }
 }
