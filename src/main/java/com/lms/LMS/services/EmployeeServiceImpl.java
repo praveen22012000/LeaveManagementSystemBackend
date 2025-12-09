@@ -53,6 +53,11 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (employeeRepository.existsByEmail(employeeRequestDto.getEmail())) {
             throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
         }
+        if (companyId == null) throw new MissingParameterException(ValidationMessage.COMPANY_ID_REQUIRED);
+        if (departmentId == null) throw new MissingParameterException(ValidationMessage.DEPARTMENT_ID_REQUIRED);
+        if (designationId == null) throw new MissingParameterException(ValidationMessage.DESIGNATION_ID_REQUIRED);
+        if (roleId == null) throw new MissingParameterException(ValidationMessage.ROLE_ID_REQUIRED);
+
         Company company = companyRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND));
 
