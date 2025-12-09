@@ -8,19 +8,34 @@ import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(EndpointBundle.COMPANY)
 public class CompanyController {
     @Autowired
     private ComapanyService comapanyService;
+
+    @GetMapping
+    public ResponseEntity<ResponseWrapper<Page<CompanyResponseDto>>> getAllCompanies(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "1000") int size
+    ) {
+
+        Page<CompanyResponseDto> companyPage = comapanyService.getAllCompanies(page, size);
+
+        ResponseWrapper<Page<CompanyResponseDto>> response =
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        companyPage
+                );
+
+        return ResponseEntity.ok(response);
+    }
 
 //    @GetMapping(EndpointBundle.ID)
 //    public ResponseEntity<ResponseWrapper<CompanyResponseDto>> getCompanyById(@PathVariable Long id) {
@@ -35,9 +50,9 @@ public class CompanyController {
 //        );
 //    }
 
-    //http://localhost:8081/api/v1/settings/company?id=1
-    @GetMapping
-    public ResponseEntity<ResponseWrapper<CompanyResponseDto>> getCompanyById(@RequestParam(required = false) Long id) {
+    //http://localhost:8081/api/v1/settings/company/1
+    @GetMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<CompanyResponseDto>> getCompanyById(@PathVariable Long id) {
         if (id == null) {
             throw new MissingParameterException(ValidationMessage.COMPANY_ID_MISSING);
         }
