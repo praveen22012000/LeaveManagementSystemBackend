@@ -16,6 +16,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     List<Employee>findByDesignationId(Long designationId);
     List<Employee>findByRoleId(Long roleId);
     List<Employee>findByCompanyIdAndDepartmentIdAndRoleId(Long companyId, Long departmentId, Long designationId,Long roleId);
+
     // Paginated
     Page<Employee> findByCompanyId(Long companyId, Pageable pageable);
 
