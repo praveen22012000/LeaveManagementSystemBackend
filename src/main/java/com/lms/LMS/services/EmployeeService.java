@@ -1,6 +1,6 @@
 package com.lms.LMS.services;
 
-import com.lms.LMS.dto.request.EmployeeRequestDto;
+//import com.lms.LMS.dto.request.EmployeeRequestDto;
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface EmployeeService {
-    EmployeeResponseDto addEmployee(Long companyId,Long departmentId,Long designationId,Long roleId, @Valid EmployeeRequestDto employeeRequestDto);
+    EmployeeResponseDto addEmployee(Long companyId,Long departmentId,Long designationId,Long roleId, @Valid EmployeeResponseDto employeeResponseDto);
     boolean companyExists(Long companyId);
 
     // Paginated
