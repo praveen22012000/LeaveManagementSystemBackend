@@ -30,19 +30,13 @@ public class EmployeeController {
 
         EmployeeResponseDto addedEmployee = employeeService.addEmployee(companyId, departmentId, designationId, roleId, employeeRequestDto);
 
-        if(addedEmployee != null) {
             return ResponseEntity.status(HttpStatus.CREATED).body(new ResponseWrapper<>(
                     RestApiResponseStatusCode.CREATED.getCode(),
                     ValidationMessage.SUCCESSFUL,
                     addedEmployee
             ));
-        }else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ResponseWrapper<>(
-                    RestApiResponseStatusCode.NO_CONTENT.getCode(),
-                    ValidationMessage.SAVE_FAILED,
-                    null
-            ));
+
         }
     }
-}
+
 
