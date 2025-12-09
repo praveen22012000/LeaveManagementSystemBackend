@@ -14,7 +14,7 @@ import java.util.Optional;
 @Repository
 public interface CompanyRepository extends JpaRepository<Company, Long> {
     Optional<Company> findByName(String name);
-    Optional<Company> findByPhoneNumber(Integer phoneNumber);
+    Optional<Company> findByPhoneNumber(Long phoneNumber);
     boolean existsByEmail(String email);
 
     boolean existsByEmailAndIdNot(@NotBlank(message = ValidationMessage.EMAIL_NOT_EMPTY) @Email(message = ValidationMessage.INVALID_EMAIL) String email, Long id);
