@@ -414,4 +414,22 @@ public class GlobalExceptionHandler {
         ));
     }
 
+
+    @ExceptionHandler(TokenAlreadyRevokedException.class)
+    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenAlreadyRevoked(TokenAlreadyRevokedException ex) {
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                "Token Already Revoked",
+                errorCodes.getAccessRevoked() // assume you have this error code; if not → create it
+        );
+
+        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
+                RestApiResponseStatusCode.BAD_REQUEST.getCode(), // 4000
+                ValidationMessage.ACCESS_REVOKED,
+                Collections.singletonList(detail)
+        );
+
+        return ResponseEntity.badRequest().body(wrapper);
+    }
+
 }
