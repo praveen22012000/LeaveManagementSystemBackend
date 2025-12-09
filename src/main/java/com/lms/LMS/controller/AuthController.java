@@ -7,6 +7,7 @@ import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ErrorDetails;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,7 +37,8 @@ public class AuthController {
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),
                         RestApiResponseStatusCode.SUCCESS.getMessage(),
-                        Map.of("email", request.getEmail())
+                        Map.of("message", ValidationMessage.EMAIL_NOT_EMPTY,
+                                "email", request.getEmail())
                 )
         );
     }
@@ -52,7 +54,10 @@ public class AuthController {
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),
                         RestApiResponseStatusCode.SUCCESS.getMessage(),
-                        Map.of("OTP Verified", true)
+                        Map.of(
+                                "message", ValidationMessage.SUCCESSFUL,
+                                "verified", true
+                        )
                 )
         );
     }
