@@ -10,6 +10,11 @@ import com.lms.LMS.utils.ValidationMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(EndpointBundle.COMPANY)
@@ -43,6 +48,18 @@ public class CompanyController {
                         RestApiResponseStatusCode.SUCCESS.getCode(),
                         ValidationMessage.RETRIEVED,
                         company
+                )
+        );
+    }
+
+    @DeleteMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<Object>> deleteCompany(@PathVariable Long id) {
+        comapanyService.deleteCompany(id);
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.DELETE_SUCCESS,
+                        null
                 )
         );
     }
