@@ -92,7 +92,9 @@ public class CompanyServiceImpl implements CompanyService {
     // -------------------- Get All --------------------
     @Override
     public Page<CompanyResponseDto> getAllCompanies(int page, int size) {
-
+if(size<=0 & page<0){
+    throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_AND_SIZE);
+}
         if (size <= 0) {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_MSG);
         }

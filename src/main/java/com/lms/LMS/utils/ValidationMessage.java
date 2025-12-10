@@ -65,23 +65,17 @@ public class ValidationMessage {
 
     public static final String INTERNAL_SERVER_ERROR = "Internal Server Error";
 
-    //Company - Tharsiga
-    //Get By ID
-    public static final String COMPANY_ID_MISSING = "Company ID is required but missing or invalid parameter";
-    public static final String COMPANY_NOT_FOUND = "Company not found with id: ";
-    public static final String COMPANY_NOT_FIND = "Company not found";
-
     //Employee - Tharsiga
     //Get All Company Employee
     public static final String COMPANY_ID_MISS = "Missing required parameter 'companyId' must be included";
     public static final String COMPANY_ID_NOT_EXIST = "The provided company_id does not exist";
     public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE = "The company exists, but no employees are available";
     public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE = "The company exists, but no employees are available for this page";
+    public static final String EMPLOYEE_ID_NOT_FOUND = "Employee Id Not Found";
 
     //Invalid Page Size Exception - Tharsiga
     public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
     public static final String INVALID_PAGE_INDEX_MSG = "Page index must not be less than 0.";
-    public static final String INVALID_PAGE_SIZE_INDEX_MSG =  "Page number cannot be negative &Page size must be greater than 0";
 
     //Global Exception - Tharsiga
     public static final String FOREIGN_KEY = "Foreign key constraint fails";
@@ -89,6 +83,36 @@ public class ValidationMessage {
     public static final String UNKNOWN_FIELD = "Unknown Field";
     public static final String INVALID_VALUE = "Invalid value for ";
     public static final String VALIDATION_FAILED = "Validation Failed: One or more fields are invalid";
+
+    //suruththika-add employee
+    public static final String EMAIL_ALREADY_EXISTS = "Email already exists";
+    public static final String COMPANY_NOT_FOUND = "Company not found";
+    public static final String DEPARTMENT_NOT_FOUND = "Department not found";
+    public static final String DESIGNATION_NOT_FOUND = "Designation not found";
+    public static final String ROLE_NOT_FOUND = "Role not found";
+    public static final String PASSWORD_TOO_SHORT = "Password must be at least 8 characters long";
+    public static final String NAME_CANNOT_BE_EMPTY = "Name cannot be empty";
+    public static final String FIRST_NAME_INVALID = "First name must be alphabetic characters only";
+    public static final String LAST_NAME_INVALID = "Last name must be alphabetic characters only";
+    public static final String FIELD_MISSING = "Required field is missing";
+    public static final String COMPANY_ID_REQUIRED = "Company ID is required and must be a valid number";
+    public static final String DEPARTMENT_ID_REQUIRED = "Department ID is required and must be a valid number";
+    public static final String DESIGNATION_ID_REQUIRED = "Designation ID is required and must be a valid number";
+    public static final String ROLE_ID_REQUIRED = "Role ID is required and must be a valid number";
+
+    //suruththika-Get All role employee with pagination
+    public static final String PAGE_AND_SIZE_REQUIRED = "Both 'page' and 'size' parameters must be provided together.";
+    public static final String ROLE_ID_MISS ="Missing required parameter 'roleId' must be included";
+    public static final String ROLE_HAS_NO_EMPLOYEE = "This role exists, but no employees are assigned to it.";
+    public static final String ROLE_HAS_NO_EMPLOYEE_FOR_PAGE = "This role exists, but no employees are available for this page.";
+    public static final String COMPANY_AND_ROLE_ID_REQUIRED = "Company ID and Role ID are required";
+    public static final String INVALID_PAGE_AND_SIZE = "Invalid page number or size. Page must be 0 or greater, and size must be greater than 0.";
+
+
+    //Company - Tharsiga
+    //Get By ID
+    public static final String COMPANY_ID_MISSING = "Company ID is required but missing or invalid parameter";
+    public static final String COMPANY_NOT_FIND = "Company not found";
 
 
     public static final String COMPANY_EXIST = "Company already exists";
