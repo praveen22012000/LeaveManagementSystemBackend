@@ -13,44 +13,54 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
+import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.util.*;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
+
     @Autowired
     private ErrorCodes errorCodes;
 
     // -------------------- Validation Errors --------------------
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<List<ErrorDetails>> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        List<ErrorDetails> errors = new ArrayList<>();
+    public ResponseEntity<ResponseWrapper<?>> handleValidationExceptions(MethodArgumentNotValidException ex) {
 
-        ex.getBindingResult().getAllErrors().forEach(error -> {
-            String fieldName = error instanceof org.springframework.validation.FieldError
-                    ? ((org.springframework.validation.FieldError) error).getField()
-                    : "Unknown Field";
+        List<ErrorDetails> details = new ArrayList<>();
 
-            String message = error.getDefaultMessage();
-            errors.add(new ErrorDetails(
+        ex.getBindingResult().getFieldErrors().forEach(error -> {
+            details.add(new ErrorDetails(
                     new Date(),
-                    "Invalid value for " + fieldName + ": " + message,
+                    error.getDefaultMessage(),
                     errorCodes.getInputNotValid()
             ));
         });
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+        // Get the main error message (from validation annotation) safely
+        String mainMessage = "Validation failed";
+        if (!ex.getBindingResult().getFieldErrors().isEmpty()) {
+            mainMessage = ex.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
+        }
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        mainMessage,
+                        details
+                ));
     }
 
-    // -------------------- Data Integrity (Foreign key Issue)--------------------
+    // -------------------- Data Integrity (Foreign key Issue) --------------------
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ResponseWrapper<?>> handleDataIntegrityViolationExceptions(DataIntegrityViolationException ex) {
 
-        if (ex.getMessage().contains("foreign key constraint fails")) {
+        String message = ex.getMessage() == null ? "Data integrity violation" : ex.getMessage();
+
+        if (message.contains("foreign key") || message.contains("foreign key constraint")) {
             return ResponseEntity.badRequest().body(
                     new ResponseWrapper<>(RestApiResponseStatusCode.BAD_REQUEST.getCode(),
                             ValidationMessage.FOREIGN_KEY_CONSTRAINT,
@@ -58,18 +68,18 @@ public class GlobalExceptionHandler {
             );
         }
 
-        int start = ex.getMessage().indexOf("[") + 1;
-        int end = ex.getMessage().indexOf("]", start);
-        String extracted = (start > 0 && end > start) ? ex.getMessage().substring(start, end) : "Unknown Error";
+        int start = message.indexOf("[") + 1;
+        int end = message.indexOf("]", start);
+        String extracted = (start > 0 && end > start) ? message.substring(start, end) : "Unknown Error";
 
         return ResponseEntity.badRequest().body(
                 new ResponseWrapper<>(RestApiResponseStatusCode.BAD_REQUEST.getCode(),
                         extracted,
-                        ex.getMessage())
+                        message)
         );
     }
 
-    // -------------------- NotFound --------------------
+    // -------------------- Not Found (NoSuchElement) --------------------
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<ResponseWrapper<?>> handleNoSuchElement(NoSuchElementException ex) {
 
@@ -88,8 +98,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    //--------------------------AlreadyExit----------------------------------------------------
+    // -------------------- Already Exists --------------------
     @ExceptionHandler(AlreadyExistsException.class)
     public ResponseEntity<ResponseWrapper<?>> handleAlreadyExistsException(AlreadyExistsException ex) {
 
@@ -108,7 +117,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    //-----------------------------invalidParameter---------------------------------------
+    // -------------------- Invalid Parameter --------------------
     @ExceptionHandler(InvalidParameterException.class)
     public ResponseEntity<ResponseWrapper<?>> handleInvalidParameterException(InvalidParameterException ex) {
 
@@ -127,7 +136,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    //----------------------------------------MissingFieldException--------------------------------
+    // -------------------- Missing Field --------------------
     @ExceptionHandler(MissingFieldException.class)
     public ResponseEntity<ResponseWrapper<?>> handleMissingFieldException(MissingFieldException ex) {
 
@@ -146,8 +155,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-
-    //-----------------------------------InvalidFieldException---------------------------------------
+    // -------------------- Invalid Field --------------------
     @ExceptionHandler(InvalidFieldException.class)
     public ResponseEntity<ResponseWrapper<?>> handleInvalidFieldException(InvalidFieldException ex) {
 
@@ -166,7 +174,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    //----------------------------------MissingParameterException--------------------------------------------------
+    // -------------------- Missing Parameter --------------------
     @ExceptionHandler(MissingParameterException.class)
     public ResponseEntity<ResponseWrapper<?>> handleMissingParameterException(MissingParameterException ex) {
 
@@ -185,7 +193,7 @@ public class GlobalExceptionHandler {
                 ));
     }
 
-    ///-------------------------------InvalidEndpointException----------------------------------
+    // -------------------- Invalid Endpoint --------------------
     @ExceptionHandler(InvalidEndpointException.class)
     public ResponseEntity<ResponseWrapper<?>> handleInvalidEndpoint(InvalidEndpointException ex) {
 
@@ -204,7 +212,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    //----------------------------------------HttpRequestMethodNotSupportedException--------------------------------
+    // -------------------- HTTP Method Not Supported --------------------
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ResponseWrapper<?>> handleInvalidHttpMethod(HttpRequestMethodNotSupportedException ex) {
 
@@ -217,12 +225,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(new ResponseWrapper<>(
                         RestApiResponseStatusCode.METHOD_NOT_ALLOWED.getCode(),
-                        ValidationMessage.WRONG_API_CALL,
+                        ValidationMessage.WRONG_API_METHOD,
                         Collections.singletonList(detail)
                 ));
     }
 
-    //---------------------------------UnauthorizedException----------------------------------
+    // -------------------- Unauthorized --------------------
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ResponseWrapper<?>> handleUnauthorized(UnauthorizedException ex) {
 
@@ -237,11 +245,10 @@ public class GlobalExceptionHandler {
                         RestApiResponseStatusCode.UNAUTHORIZED.getCode(),
                         ValidationMessage.UNAUTHORIZED,
                         Collections.singletonList(detail)
-                )
-        );
+                ));
     }
 
-    //----------------------------TokenExpiredException----------------------------------------
+    // -------------------- Token Expired --------------------
     @ExceptionHandler(TokenExpiredException.class)
     public ResponseEntity<ResponseWrapper<?>> handleTokenExpired(TokenExpiredException ex) {
 
@@ -256,11 +263,10 @@ public class GlobalExceptionHandler {
                         RestApiResponseStatusCode.UNAUTHORIZED.getCode(),
                         ValidationMessage.TOKEN_EXPIRED,
                         Collections.singletonList(detail)
-                )
-        );
+                ));
     }
 
-    //--------------------------------------TokenInvalidException---------------------------------
+    // -------------------- Token Invalid --------------------
     @ExceptionHandler(TokenInvalidException.class)
     public ResponseEntity<ResponseWrapper<?>> handleTokenInvalid(TokenInvalidException ex) {
 
@@ -275,11 +281,10 @@ public class GlobalExceptionHandler {
                         RestApiResponseStatusCode.UNAUTHORIZED.getCode(),
                         ValidationMessage.TOKEN_INVALID,
                         Collections.singletonList(detail)
-                )
-        );
+                ));
     }
 
-    //---------------------------------------TokenMissingException-------------------------------
+    // -------------------- Token Missing --------------------
     @ExceptionHandler(TokenMissingException.class)
     public ResponseEntity<ResponseWrapper<?>> handleTokenMissing(TokenMissingException ex) {
 
@@ -294,13 +299,10 @@ public class GlobalExceptionHandler {
                         RestApiResponseStatusCode.UNAUTHORIZED.getCode(),
                         ValidationMessage.TOKEN_MISSING,
                         Collections.singletonList(detail)
-                )
-        );
+                ));
     }
 
-    // ------------------------------------------------------------------------
-    // (8) HTTP Related Exceptions
-    // ------------------------------------------------------------------------
+    // -------------------- Unreadable Payload (Malformed JSON) --------------------
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ResponseWrapper<?>> handleUnreadablePayload(HttpMessageNotReadableException ex) {
 
@@ -319,34 +321,21 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    // -------------------- Method Argument Type Mismatch --------------------
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ResponseWrapper<?>> handleArgumentMismatch(MethodArgumentTypeMismatchException ex) {
 
         ErrorDetails detail = new ErrorDetails(
                 new Date(),
                 ex.getMessage(),
-                errorCodes.getInvalidParameter()
+                errorCodes.getInvalidEndpoint()
         );
 
-        return ResponseEntity
-                .badRequest()
-                .body(new ResponseWrapper<>(
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new ResponseWrapper<>(
                         RestApiResponseStatusCode.BAD_REQUEST.getCode(),
-                        ValidationMessage.MISMATCH_INPUT,
+                        ValidationMessage.INVALID_URL,
                         Collections.singletonList(detail)
-                ));
-    }
-
-    // ------------------------------------------------------------------------
-    // (9) Catch-All Fallback Exception
-    // ------------------------------------------------------------------------
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ResponseWrapper<?>> handleGeneralException(Exception ex) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ResponseWrapper<>(
-                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
-                        ex.getMessage(),
-                        ex.toString()
                 ));
     }
 
@@ -357,31 +346,99 @@ public class GlobalExceptionHandler {
         ErrorDetails detail = new ErrorDetails(
                 new Date(),
                 ex.getMessage(),
-                errorCodes.getUnauthorized()
+                errorCodes.getWrongPath()
         );
 
-        return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)
-                .body(new ResponseWrapper<>(
-                        RestApiResponseStatusCode.INVALID_CREDENTIALS.getCode(),
-                        ValidationMessage.INVALID_CREDENTIAL,
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.NOT_FOUND.getCode(),
+                        ValidationMessage.WRONG_ENDPOINT,
                         Collections.singletonList(detail)
                 ));
     }
 
-//    // -------------------- Invalid Path (404) --------------------
-//    @ExceptionHandler(NoResourceFoundException.class)
-//    public ResponseEntity<ResponseWrapper<?>> handleInvalidPath(NoResourceFoundException ex) {
-//
-//        ErrorDetails detail = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getInvalidPath());
-//
-//        return ResponseEntity.badRequest().body(
-//                new ResponseWrapper<>(
-//                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
-//                        ValidationMessage.WRONG_API_CALL,
-//                        Collections.singletonList(detail)
-//                )
-//        );
-//    }
+    // -------------------- Invalid Path (No Handler Found) --------------------
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<ResponseWrapper<?>> handleNoHandlerFound(NoHandlerFoundException ex) {
 
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                ex.getMessage(),
+                errorCodes.getWrongPath()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.NOT_FOUND.getCode(),
+                        ValidationMessage.WRONG_ENDPOINT,
+                        Collections.singletonList(detail)
+                ));
+    }
+
+    // -------------------- Custom Bad Request --------------------
+    @ExceptionHandler(CustomBadRequestException.class)
+    public ResponseEntity<ResponseWrapper<?>> handleCustomBadRequest(CustomBadRequestException ex) {
+
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                ex.getMessage(),
+                errorCodes.getInvalidInput()
+        );
+
+        return ResponseEntity
+                .badRequest()
+                .body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        ValidationMessage.INVALID_INPUT,
+                        Collections.singletonList(detail)
+                ));
+    }
+
+    // -------------------- Resource Not Found --------------------
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ResponseWrapper<?>> handleResourceNotFound(ResourceNotFoundException ex) {
+        ErrorDetails d = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getNotFound());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ResponseWrapper<>(
+                RestApiResponseStatusCode.NOT_FOUND.getCode(),
+                RestApiResponseStatusCode.NOT_FOUND.getMessage(),
+                Collections.singletonList(d)
+        ));
+    }
+
+    // -------------------- Token Already Revoked --------------------
+    @ExceptionHandler(TokenAlreadyRevokedException.class)
+    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenAlreadyRevoked(TokenAlreadyRevokedException ex) {
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                "Token Already Revoked",
+                errorCodes.getAccessRevoked()
+        );
+
+        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
+                RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                ValidationMessage.ACCESS_REVOKED,
+                Collections.singletonList(detail)
+        );
+
+        return ResponseEntity.badRequest().body(wrapper);
+    }
+
+    // -------------------- Catch-All Fallback Exception --------------------
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ResponseWrapper<?>> handleGeneralException(Exception ex) {
+
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
+                ex.getMessage(),
+                errorCodes.getInternalServerError()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.INTERNAL_SERVER_ERROR.getCode(),
+                        ValidationMessage.INTERNAL_SERVER_ERROR,
+                        Collections.singletonList(detail)
+                ));
+    }
 }
