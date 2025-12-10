@@ -18,4 +18,6 @@ public interface EmployeeService {
 
     void deleteEmployee(Long id);
     Page<EmployeeResponseDto> getEmployeesByRole(Long companyId,Long roleId, Pageable pageable);
+
+    EmployeeResponseDto getUserById(Long id);
 }

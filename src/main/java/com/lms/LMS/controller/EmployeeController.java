@@ -18,12 +18,31 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.NoSuchElementException;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(EndpointBundle.EMPLOYEES)
 public class EmployeeController {
+
     private final EmployeeService employeeService;
+
+    @GetMapping(EndpointBundle.EMPLOYEE_GETBYID)
+    public ResponseEntity<ResponseWrapper<EmployeeResponseDto>>getUserById(@PathVariable Long id){
+
+        EmployeeResponseDto dto=employeeService.getUserById(id);
+
+        ResponseWrapper<EmployeeResponseDto> response = new ResponseWrapper<>(
+                RestApiResponseStatusCode.SUCCESS.getCode(),
+                RestApiResponseStatusCode.SUCCESS.getMessage(),
+                dto
+        );
+
+        return ResponseEntity.ok(response);
+    }
 
     @PostMapping(EndpointBundle.EMPLOYEE_CREATE)
     public ResponseEntity<ResponseWrapper<EmployeeResponseDto>> addEmployee(
@@ -32,8 +51,6 @@ public class EmployeeController {
             @PathVariable Long designationId,
             @PathVariable Long roleId,
             @RequestBody EmployeeResponseDto employeeResponseDto){
-
-        //System.out.println("Received EmployeeRequestDto: " + employeeRequestDto);
 
         EmployeeResponseDto addedEmployee = employeeService.addEmployee(companyId, departmentId, designationId, roleId, employeeResponseDto);
 

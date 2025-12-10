@@ -17,6 +17,7 @@ import com.lms.LMS.entities.Role;
 import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import org.springframework.data.domain.PageImpl;
+import com.lms.LMS.repositories.EmployeeRepository;
 import org.springframework.stereotype.Service;
 import java.util.Collections;
 
@@ -162,5 +163,12 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .toList();
 
         return new PageImpl<>(employeeDto, pageable, allEmployees.size());
+    }
+
+    @Override
+    public EmployeeResponseDto getUserById(Long id) {
+        Employee employee=employeeRepository.findById(id).orElseThrow(()-> new NoSuchElementException("Emplopyee not found "));
+
+        return employeeMapper.toResponseDto(employee);
     }
 }
