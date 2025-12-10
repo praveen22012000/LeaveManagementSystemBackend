@@ -54,8 +54,6 @@ public class AuthenticationService {
         public Instant getExpiry() { return expiry; }
     }
 
-    // ------------------------------------------------------------
-    // Generate 6-digit OTP
     public String generateOtp() {
         return String.valueOf(100000 + new Random().nextInt(900000));
     }
