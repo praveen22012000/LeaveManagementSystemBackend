@@ -7,6 +7,7 @@ import com.lms.LMS.services.EmployeeService;
 import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -170,24 +171,25 @@ public class EmployeeController {
 
     @PutMapping
     public ResponseEntity<ResponseWrapper<Object>> updateEmployeeWithoutId() {
-        throw new MissingParameterException(ValidationMessage.MISSING_PARAMETER_MSG);
+        throw new MissingParameterException(ValidationMessage.MISSING_PARAMETER);
     }
 
 
-    @PutMapping(EndpointBundle.ID)
+    @PutMapping(EndpointBundle.EMPLOYEE_PUT)
     public ResponseEntity<ResponseWrapper<EmployeeResponseDto>> updateEmployee(
             @PathVariable Long id,
-            @Valid @RequestBody EmployeeRequestDto employeeRequestDto) {
+            @Valid @RequestBody EmployeeResponseDto employeeResponseDto) {
 
-        EmployeeResponseDto employeeResponse = employeeService.updateEmployee(id, employeeRequestDto);
+        EmployeeResponseDto employeeResponse = employeeService.updateEmployee(id, employeeResponseDto);
 
-        ResponseWrapper<EmployeeResponseDto> wrapper =
-                new ResponseWrapper<>(
+        return ResponseEntity.status(HttpStatus.OK).body(new ResponseWrapper<>(
                         RestApiResponseStatusCode.UPDATED.getCode(),  // or whatever int value it represents
                         ValidationMessage.UPDATED_SUCCESSFULLY,
-                        employeeResponse);
+                employeeResponse
+                ));
 
-        return ResponseEntity.ok(wrapper);
+
+
     }
 
 }
