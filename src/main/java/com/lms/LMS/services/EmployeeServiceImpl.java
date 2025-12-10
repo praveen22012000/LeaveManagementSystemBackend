@@ -6,6 +6,7 @@ import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.mapper.EmployeeMapper;
 import com.lms.LMS.repositories.*;
 import com.lms.LMS.utils.ValidationMessage;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,29 +19,20 @@ import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import org.springframework.data.domain.PageImpl;
 import com.lms.LMS.repositories.EmployeeRepository;
-import com.lms.LMS.dto.request.EmployeeRequestDto;
-import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.entities.*;
 import com.lms.LMS.exceptionHandlers.*;
-import com.lms.LMS.mapper.EmployeeMapper;
 import com.lms.LMS.repositories.*;
-import com.lms.LMS.utils.ValidationMessage;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.Collections;
 
 import java.util.List;
 import java.util.NoSuchElementException;
-
 import java.util.ArrayList;
-
-
-import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final CompanyRepository companyRepository;
@@ -183,146 +175,82 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         return employeeMapper.toResponseDto(employee);
     }
-}
-@Override
-public EmployeeResponseDto updateEmployee(Long id, EmployeeRequestDto employeeRequestDto) {
+
+    @Override
+    public EmployeeResponseDto updateEmployee(Long id, EmployeeResponseDto dto) {
+
+        if (id == null) throw new MissingParameterException(ValidationMessage.MISSING_PARAMETER);
+        if (dto == null) throw new MissingParameterException(ValidationMessage.FIELD_MISSING);
+
+        Employee existing = employeeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
 
 
-    if (id == null) {
-        throw new MissingParameterException(ValidationMessage.MISSING_PARAMETER_MSG);
-    }
+        if (dto.getFirstName() == null || dto.getFirstName().isBlank())
+            throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
 
-    if (employeeRequestDto == null) {
-        throw new MissingParameterException(ValidationMessage.FIELD_MISSING);
-    }
+        if (!dto.getFirstName().matches("[a-zA-Z]+"))
+            throw new InvalidFieldException(ValidationMessage.FIRST_NAME_INVALID);
 
+        if (dto.getLastName() == null || dto.getLastName().isBlank())
+            throw new MissingFieldException(ValidationMessage.LAST_NAME_INVALID);
 
-    Employee existingEmployee = employeeRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_ID_EXIST_NOT_EMPLOYEE));
+        if (!dto.getLastName().matches("[a-zA-Z]+"))
+            throw new InvalidFieldException(ValidationMessage.LAST_NAME_INVALID);
 
+        if (dto.getEmail() == null || dto.getEmail().isBlank())
+            throw new MissingFieldException(ValidationMessage.EMAIL_NOT_EMPTY);
 
-    if (employeeRepository.existsByEmail(employeeRequestDto.getEmail()) &&
-            !existingEmployee.getEmail().equals(employeeRequestDto.getEmail())) {
-        throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
-    }
+        if (!dto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$"))
+            throw new InvalidParameterException(ValidationMessage.INVALID_EMAIL);
 
-    existingEmployee.setFirstName(employeeRequestDto.getFirstName());
-    existingEmployee.setLastName(employeeRequestDto.getLastName());
-    existingEmployee.setEmail(employeeRequestDto.getEmail());
-    existingEmployee.setJoinDate(employeeRequestDto.getJoinDate());
-    existingEmployee.setPreviousExperience(employeeRequestDto.getPreviousExperience());
+        if (employeeRepository.existsByEmail(dto.getEmail())
+                && !existing.getEmail().equals(dto.getEmail()))
+            throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
 
-    // Update password only if provided
-    if (employeeRequestDto.getPassword() != null && !employeeRequestDto.getPassword().isBlank()) {
-        existingEmployee.setPassword(employeeRequestDto.getPassword());
-    }
+        existing.setFirstName(dto.getFirstName());
+        existing.setLastName(dto.getLastName());
+        existing.setEmail(dto.getEmail());
+        existing.setJoinDate(dto.getJoinDate());
+        existing.setPreviousExperience(dto.getPreviousExperience());
 
-    //  Update Relationships
-    if (employeeRequestDto.getCompanyId() != null) {
-        Company company = companyRepository.findById(employeeRequestDto.getCompanyId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND + employeeRequestDto.getCompanyId()));
-        existingEmployee.setCompany(company);
-    }
-
-    if (employeeRequestDto.getDepartmentId() != null) {
-        Department department = departmentRepository.findById(employeeRequestDto.getDepartmentId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(ValidationMessage.DEPARTMENT_NOT_FOUND + employeeRequestDto.getDepartmentId()));
-        existingEmployee.setDepartment(department);
-    }
-
-    if (employeeRequestDto.getDesignationId() != null) {
-        Designation designation = designationRepository.findById(employeeRequestDto.getDesignationId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND + employeeRequestDto.getDesignationId()));
-        existingEmployee.setDesignation(designation);
-    }
-
-    if (employeeRequestDto.getRoleIds() != null && !employeeRequestDto.getRoleIds().isEmpty()) {
-        List<Role> roles = employeeRequestDto.getRoleIds().stream()
-                .map(roleId -> roleRepository.findById(roleId)
-                        .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.ROLE_NOT_FOUND)))
-                .collect(Collectors.toList());
-        existingEmployee.setRole(roles);
-    }
-    if (employeeRequestDto.getFirstName() == null || employeeRequestDto.getFirstName().isBlank()) {
-        throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
-    }
-
-    if (employeeRequestDto.getLastName() == null || employeeRequestDto.getLastName().isBlank()) {
-        throw new MissingFieldException(ValidationMessage.LAST_NAME_INVALID);
-    }
-
-    if (!employeeRequestDto.getLastName().matches("[a-zA-Z]+")) {
-        throw new MissingFieldException(ValidationMessage.LAST_NAME_INVALID);
-    }
-
-    if (employeeRequestDto.getEmail() == null || employeeRequestDto.getEmail().isBlank()) {
-        throw new MissingFieldException(ValidationMessage.EMAIL_NOT_EMPTY);
-    }
-
-    if (!employeeRequestDto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
-        throw new InvalidParameterException(ValidationMessage.INVALID_EMAIL);
-    }
-
-    // Check if no changes detected (already updated)
-    if (checkIfNoChanges(existingEmployee, employeeRequestDto)) {
-        throw new AlreadyUpdatedException(ValidationMessage.ALREADY_UPDATED);
-    }
-
-    //  Save Updated Employee
-
-    Employee updatedEmployee = employeeRepository.save(existingEmployee);
-    return employeeMapper.toResponseDto(updatedEmployee);
-}
-
-private boolean checkIfNoChanges(Employee existing, EmployeeRequestDto dto) {
-    // Compare basic fields
-    if (!existing.getFirstName().equals(dto.getFirstName())) return false;
-    if (!existing.getLastName().equals(dto.getLastName())) return false;
-    if (!existing.getEmail().equals(dto.getEmail())) return false;
-
-    // Compare nullable fields
-    if (!java.util.Objects.equals(existing.getJoinDate(), dto.getJoinDate())) return false;
-    if (!java.util.Objects.equals(existing.getPreviousExperience(), dto.getPreviousExperience())) return false;
-
-    if (dto.getCompanyId() != null) {
-        if (existing.getCompany() == null || !existing.getCompany().getId().equals(dto.getCompanyId())) {
-            return false;
-        }
-    }
-
-    if (dto.getDepartmentId() != null) {
-        if (existing.getDepartment() == null || !existing.getDepartment().getId().equals(dto.getDepartmentId())) {
-            return false;
-        }
-    }
-
-    if (dto.getDesignationId() != null) {
-        if (existing.getDesignation() == null || !existing.getDesignation().getId().equals(dto.getDesignationId())) {
-            return false;
-        }
-    }
-
-    // Compare roles (as a set of IDs)
-    if (dto.getRoleIds() != null && !dto.getRoleIds().isEmpty()) {
-        if (existing.getRole() == null || existing.getRole().isEmpty()) {
-            return false;
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            existing.setPassword(passwordEncoder.encode(dto.getPassword()));
         }
 
-        java.util.Set<Long> existingRoleIds = existing.getRole().stream()
-                .map(Role::getId)
-                .collect(java.util.stream.Collectors.toSet());
-
-        java.util.Set<Long> incomingRoleIds = new java.util.HashSet<>(dto.getRoleIds());
-
-        if (!existingRoleIds.equals(incomingRoleIds)) {
-            return false;
+        if (dto.getCompanyId() != null) {
+            Company comp = companyRepository.findById(dto.getCompanyId())
+                    .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND));
+            existing.setCompany(comp);
         }
+
+        if (dto.getDepartmentId() != null) {
+            Department dept = departmentRepository.findById(dto.getDepartmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DEPARTMENT_NOT_FOUND));
+            existing.setDepartment(dept);
+        }
+
+        if (dto.getDesignationId() != null) {
+            Designation desig = designationRepository.findById(dto.getDesignationId())
+                    .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND));
+            existing.setDesignation(desig);
+        }
+
+        if (dto.getRoleIds() != null && !dto.getRoleIds().isEmpty()) {
+            List<Role> roles = dto.getRoleIds().stream()
+                    .map(r -> roleRepository.findById(r)
+                            .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.ROLE_NOT_FOUND)))
+                    .collect(Collectors.toList());
+
+            existing.getRole().clear();
+            existing.getRole().addAll(roles);
+        }
+
+        Employee updated = employeeRepository.save(existing);
+        return employeeMapper.toResponseDto(updated);
     }
 
-    // All fields are identical
-    return true;
-}
+
+
+
 }
