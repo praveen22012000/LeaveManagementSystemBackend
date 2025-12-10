@@ -13,8 +13,6 @@ public final class EndpointBundle {
     public static final String LOGOUT = "/logout";
 
     public static final String UPDATE="/update";
-    public static final String AUTH = BASE_URL+"/auth";
-    public static final String LOGIN = "/login";
     public static final String OTP = "/otp";
     public static final String OTP_VERIFY = OTP + "/verify";
 
