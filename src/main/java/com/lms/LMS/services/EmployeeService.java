@@ -1,6 +1,7 @@
 package com.lms.LMS.services;
 
 import com.lms.LMS.dto.response.EmployeeResponseDto;
+import com.lms.LMS.entities.Employee;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,5 +21,6 @@ public interface EmployeeService {
     Page<EmployeeResponseDto> getEmployeesByRole(Long companyId,Long roleId, Pageable pageable);
 
     EmployeeResponseDto getUserById(Long id);
-    EmployeeResponseDto updateEmployee(Long id, EmployeeRequestDto employeeRequestDto);
+    EmployeeResponseDto updateEmployee(Long id, EmployeeResponseDto employeeResponseDto);
+
 }
