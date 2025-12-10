@@ -13,4 +13,14 @@ public final class EndpointBundle {
     public static final String EMPLOYEE = BASE_URL+SETTINGS+"/employees";
     public static final String COMPANY = BASE_URL+SETTINGS+"/company";
 
+    //------------------Add employee-----------------------
+    public static final String EMPLOYEE_CREATE = "/employees/{companyId}/{departmentId}/{designationId}/{roleId}/add";
+
+    //------------------GET all Role Employee-----------------------
+    public static final String EMPLOYEES = BASE_URL+SETTINGS;
+    public static final String EMPLOYEE_GET_ALL = "/employees";
+    public static final String EMPLOYEE_DELETE= "/employees/{id}";
+    public static final String EMPLOYEE_GETBYID= "/employees/{id}";
+    public static final String EMPLOYEE_GET = "/company/{companyId}/roles/{roleId}/employees";
+
 }

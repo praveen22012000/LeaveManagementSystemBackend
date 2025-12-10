@@ -1,4 +1,4 @@
 package com.lms.LMS.mapper;
 
-public class CompanyMapper {
+public interface CompanyMapper {
 }
