@@ -21,6 +21,7 @@ public final class EndpointBundle {
     public static final String EMPLOYEE_GET_ALL = "/employees";
     public static final String EMPLOYEE_DELETE= "/employees/{id}";
     public static final String EMPLOYEE_GETBYID= "/employees/{id}";
+    public static final String EMPLOYEE_PUT= "/employees/{id}";
     public static final String EMPLOYEE_GET = "/company/{companyId}/roles/{roleId}/employees";
 
 }
