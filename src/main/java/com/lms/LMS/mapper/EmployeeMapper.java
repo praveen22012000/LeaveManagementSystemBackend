@@ -12,18 +12,21 @@ import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring")
 public interface EmployeeMapper {
+   Employee toEntity(EmployeeResponseDto dto);
 
-    @Mapping(target = "companyId", source = "company.id")
-    @Mapping(target = "departmentId", source = "department.id")
-    @Mapping(target = "designationId", source = "designation.id")
-    @Mapping(target = "roleIds", source = "role", qualifiedByName = "rolesToIds")
-    EmployeeResponseDto toDto(Employee employee);
+   @Mapping(target = "companyId", source = "company.id")
+   @Mapping(target = "departmentId", source = "department.id")
+   @Mapping(target = "designationId", source = "designation.id")
+   @Mapping(target = "roleIds", source = "role", qualifiedByName = "rolesToIds")
+   @Mapping(target = "joinDate", source = "joinDate", dateFormat = "yyyy-MM-dd")
+   EmployeeResponseDto toResponseDto(Employee employee);
 
-    List<EmployeeResponseDto> toDtoList(List<Employee> employees);
+   List<EmployeeResponseDto> toResponseDtoList(List<Employee> employees);
 
-    @Named("rolesToIds")
-    default List<Long> rolesToIds(List<Role> roles) {
-        if (roles == null) return null;
-        return roles.stream().map(Role::getId).collect(Collectors.toList());
-    }
+   @Named("rolesToIds")
+   default List<Long> rolesToIds(List<Role> roles) {
+      if (roles == null) return null;
+      return roles.stream().map(Role::getId).collect(Collectors.toList());
+   }
+
 }

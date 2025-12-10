@@ -11,16 +11,15 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EmployeeResponseDto {
-    private Long id;
-    private String firstName;
-    private String lastName;
-    private String email;
-    private LocalDate joinDate;
-    private Integer previousExperience;
-
-    private Long companyId;
-    private Long departmentId;
-    private Long designationId;
-    private List<Long> roleIds;
-
+  private Long id;
+  private String firstName;
+  private String lastName;
+  private String email;
+  private String password;
+  private LocalDate joinDate;
+  private Integer previousExperience;
+  private Long companyId;
+  private Long departmentId;
+  private Long designationId;
+  private List<Long> roleIds;
 }
