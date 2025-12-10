@@ -107,4 +107,37 @@ public class ValidationMessage {
     public static final String ROLE_HAS_NO_EMPLOYEE_FOR_PAGE = "This role exists, but no employees are available for this page.";
     public static final String COMPANY_AND_ROLE_ID_REQUIRED = "Company ID and Role ID are required";
     public static final String INVALID_PAGE_AND_SIZE = "Invalid page number or size. Page must be 0 or greater, and size must be greater than 0.";
+
+    public static final String INTERNAL_SERVER_ERROR = "Internal Server Error";
+
+    //Company - Tharsiga
+    //Get By ID
+    public static final String COMPANY_ID_MISSING = "Company ID is required but missing or invalid parameter";
+    public static final String COMPANY_NOT_FOUND = "Company not found with id: ";
+    public static final String COMPANY_NOT_FIND = "Company not found";
+
+    //Employee - Tharsiga
+    //Get All Company Employee
+    public static final String COMPANY_ID_MISS = "Missing required parameter 'companyId' must be included";
+    public static final String COMPANY_ID_NOT_EXIST = "The provided company_id does not exist";
+    public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE = "The company exists, but no employees are available";
+    public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE = "The company exists, but no employees are available for this page";
+
+    //Invalid Page Size Exception - Tharsiga
+    public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
+    public static final String INVALID_PAGE_INDEX_MSG = "Page index must not be less than 0.";
+    public static final String INVALID_PAGE_SIZE_INDEX_MSG =  "Page number cannot be negative &Page size must be greater than 0";
+
+    //Global Exception - Tharsiga
+    public static final String FOREIGN_KEY = "Foreign key constraint fails";
+    public static final String UNKNOWN_ERROR = "Unknown Error";
+    public static final String UNKNOWN_FIELD = "Unknown Field";
+    public static final String INVALID_VALUE = "Invalid value for ";
+    public static final String VALIDATION_FAILED = "Validation Failed: One or more fields are invalid";
+
+
+    public static final String COMPANY_EXIST = "Company already exists";
+    public static final String EMAIL_EXIST = "Email already exists";
+    public static final String COMPANY_NAME_INVALID = "Company name must be letters";
+    public static final String PHONE_NUMBER_EXIST = "Phone number already exists";
 }

@@ -29,5 +29,4 @@ public interface EmployeeMapper {
         if (roles == null) return null;
         return roles.stream().map(Role::getId).collect(Collectors.toList());
     }
-
 }

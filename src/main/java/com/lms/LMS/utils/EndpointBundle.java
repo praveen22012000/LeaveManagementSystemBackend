@@ -24,4 +24,7 @@ public final class EndpointBundle {
     public static final String EMPLOYEE_PUT= "/employees/{id}";
     public static final String EMPLOYEE_GET = "/company/{companyId}/roles/{roleId}/employees";
 
+    //------------------Company---------------------------
+    public static final String ADD = "/add";
+
 }
