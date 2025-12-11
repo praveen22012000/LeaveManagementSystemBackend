@@ -209,7 +209,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(
                 new ResponseWrapper<>(
-                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        RestApiResponseStatusCode.BAD_GATEWAY.getCode(),
                         ValidationMessage.INVALID_URL,
                         Collections.singletonList(detail)
                 ));
@@ -246,64 +246,18 @@ public class GlobalExceptionHandler {
     // -------------------- Token Already Revoked --------------------
     @ExceptionHandler(TokenAlreadyRevokedException.class)
     public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenAlreadyRevoked(TokenAlreadyRevokedException ex) {
-
-        ErrorDetails detail = new ErrorDetails(
-                new Date(), ex.getMessage(), errorCodes.getAccessRevoked()  // e.g., "10015"
-        );
-
-        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                RestApiResponseStatusCode.ACCESS_REVOKED.getCode(),
-                ValidationMessage.BAD_REQUEST,
-                Collections.singletonList(detail)
-        );
-
-        return ResponseEntity.badRequest().body(wrapper);
-    }
-
-    @ExceptionHandler(TokenInvalidException.class)
-    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenInvalid(TokenInvalidException ex) {
-
         ErrorDetails detail = new ErrorDetails(
                 new Date(),
-                ex.getMessage(),                // "Invalid token"
-                errorCodes.getAccessRevoked()   // same or a different code
+                "Token Already Revoked",
+                errorCodes.getAccessRevoked()
         );
 
         ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                RestApiResponseStatusCode.ACCESS_REVOKED.getCode(),
-                ValidationMessage.BAD_REQUEST,
+                RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                ValidationMessage.ACCESS_REVOKED,
                 Collections.singletonList(detail)
         );
 
         return ResponseEntity.badRequest().body(wrapper);
     }
-
-    @ExceptionHandler(TokenExpiredException.class)
-    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenExpired(TokenExpiredException ex) {
-
-        ErrorDetails detail = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getAccessRevoked());
-
-        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                RestApiResponseStatusCode.ACCESS_REVOKED.getCode(),
-                ValidationMessage.BAD_REQUEST,
-                Collections.singletonList(detail)
-        );
-
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(wrapper);
-    }
-
-    @ExceptionHandler(JwtAuthenticationFailedException.class)
-    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleJwtAuthFailed(JwtAuthenticationFailedException ex) {
-
-        ErrorDetails detail = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getAccessRevoked());
-
-        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                RestApiResponseStatusCode.ACCESS_REVOKED.getCode(),
-                ValidationMessage.BAD_REQUEST,
-                Collections.singletonList(detail)
-        );
-
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(wrapper);
-    }
-
 }
