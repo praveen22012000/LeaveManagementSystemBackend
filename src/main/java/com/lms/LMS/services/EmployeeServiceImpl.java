@@ -1,5 +1,16 @@
 package com.lms.LMS.services;
 
+import com.lms.LMS.entities.Employee;
+import com.lms.LMS.exceptionHandlers.AlreadyExistsException;
+import com.lms.LMS.exceptionHandlers.CustomBadRequestException;
+import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
+import com.lms.LMS.repositories.EmployeeRepository;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.config.ConfigDataResourceNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.lms.LMS.dto.response.EmployeeResponseDto;
 import com.lms.LMS.entities.*;
 import com.lms.LMS.exceptionHandlers.*;
@@ -22,17 +33,6 @@ import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.entities.*;
 import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.repositories.*;
-import com.lms.LMS.entities.Employee;
-import com.lms.LMS.exceptionHandlers.AlreadyExistsException;
-import com.lms.LMS.exceptionHandlers.CustomBadRequestException;
-import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
-import com.lms.LMS.repositories.EmployeeRepository;
-import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.config.ConfigDataResourceNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.util.Collections;
 
@@ -47,7 +47,11 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     private final EmployeeRepository employeeRepository;
     private final BCryptPasswordEncoder passwordEncoder;
-
+    private final CompanyRepository companyRepository;
+    private final DepartmentRepository departmentRepository;
+    private final DesignationRepository designationRepository;
+    private final RoleRepository roleRepository;
+    private final EmployeeMapper employeeMapper;
 
     @Override
     public void updatePassword(String email,String newPassword,String confirmPassword){
@@ -66,18 +70,6 @@ public class EmployeeServiceImpl implements EmployeeService{
         employee.setPassword(passwordEncoder.encode(newPassword));
         employeeRepository.save(employee);
     }
-@RequiredArgsConstructor
-@Transactional
-public class EmployeeServiceImpl implements EmployeeService {
-
-    private final CompanyRepository companyRepository;
-    private final DepartmentRepository departmentRepository;
-    private final DesignationRepository designationRepository;
-    private final RoleRepository roleRepository;
-    private final EmployeeRepository employeeRepository;
-    private final EmployeeMapper employeeMapper;
-    private final PasswordEncoder passwordEncoder;
-
     @Override
     public EmployeeResponseDto addEmployee(Long companyId, Long departmentId, Long designationId, Long roleId,
                                            EmployeeResponseDto employeeResponseDto) {
@@ -284,8 +276,5 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee updated = employeeRepository.save(existing);
         return employeeMapper.toResponseDto(updated);
     }
-
-
-
 
 }
