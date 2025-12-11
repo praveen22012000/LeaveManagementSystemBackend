@@ -248,14 +248,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenAlreadyRevoked(TokenAlreadyRevokedException ex) {
 
         ErrorDetails detail = new ErrorDetails(
-                new Date(),
-                ex.getMessage(),                // "Token already revoked"
-                errorCodes.getAccessRevoked()   // e.g., "10015"
+                new Date(), ex.getMessage(), errorCodes.getAccessRevoked()  // e.g., "10015"
         );
 
         ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                4001,                                     // custom status code
-                ex.getMessage(), // custom status message
+                RestApiResponseStatusCode.ACCESS_REVOKED.getCode(),
+                ValidationMessage.BAD_REQUEST,
                 Collections.singletonList(detail)
         );
 
@@ -272,11 +270,40 @@ public class GlobalExceptionHandler {
         );
 
         ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                4001,                             // same status code
-                ex.getMessage(), // custom message
+                RestApiResponseStatusCode.ACCESS_REVOKED.getCode(),
+                ValidationMessage.BAD_REQUEST,
                 Collections.singletonList(detail)
         );
 
         return ResponseEntity.badRequest().body(wrapper);
     }
+
+    @ExceptionHandler(TokenExpiredException.class)
+    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenExpired(TokenExpiredException ex) {
+
+        ErrorDetails detail = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getAccessRevoked());
+
+        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
+                RestApiResponseStatusCode.ACCESS_REVOKED.getCode(),
+                ValidationMessage.BAD_REQUEST,
+                Collections.singletonList(detail)
+        );
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(wrapper);
+    }
+
+    @ExceptionHandler(JwtAuthenticationFailedException.class)
+    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleJwtAuthFailed(JwtAuthenticationFailedException ex) {
+
+        ErrorDetails detail = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getAccessRevoked());
+
+        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
+                RestApiResponseStatusCode.ACCESS_REVOKED.getCode(),
+                ValidationMessage.BAD_REQUEST,
+                Collections.singletonList(detail)
+        );
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(wrapper);
+    }
+
 }
