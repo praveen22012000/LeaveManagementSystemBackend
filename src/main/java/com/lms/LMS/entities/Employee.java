@@ -26,6 +26,7 @@ public class Employee extends DateAudit {
     private LocalDate joinDate;
     private Integer previousExperience;
 
+
     @ManyToOne
     @JoinColumn(name = "companyId")
     private Company company;

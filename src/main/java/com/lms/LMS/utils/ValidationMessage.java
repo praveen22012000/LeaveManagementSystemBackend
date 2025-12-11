@@ -119,4 +119,7 @@ public class ValidationMessage {
     public static final String EMAIL_EXIST = "Email already exists";
     public static final String COMPANY_NAME_INVALID = "Company name must be letters";
     public static final String PHONE_NUMBER_EXIST = "Phone number already exists";
+
+    public static final String INTERNAL_SERVER_ERROR = "Internal Server Error";
+    public static final String ACCESS_REVOKED = "Access Revoked";
 }
