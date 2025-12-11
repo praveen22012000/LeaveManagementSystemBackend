@@ -56,7 +56,7 @@ public class SecurityConfig
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(employeeDetailsService);
-       // authProvider.setEmployeeDetailService(employeeDetailsService);
+        // authProvider.setEmployeeDetailService(employeeDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }
@@ -65,5 +65,4 @@ public class SecurityConfig
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
-public class SecurityConfig {
 }
