@@ -1,5 +1,6 @@
 package com.lms.LMS.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.lms.LMS.utils.DateAudit;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -38,7 +39,7 @@ public class Employee extends DateAudit {
     @JoinColumn(name = "designationId")
     private Designation designation;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
     @JoinTable(
             name = "employee_role",
             joinColumns = @JoinColumn(name = "employee_id"),
