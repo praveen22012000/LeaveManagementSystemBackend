@@ -1,6 +1,10 @@
 package com.lms.LMS.config;
 
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.exceptionHandlers.JwtAuthenticationFailedException;
+import com.lms.LMS.exceptionHandlers.TokenAlreadyRevokedException;
+import com.lms.LMS.exceptionHandlers.TokenExpiredException;
+import com.lms.LMS.exceptionHandlers.TokenInvalidException;
 import com.lms.LMS.utils.ErrorCodes;
 import com.lms.LMS.utils.ResponseWrapper;
 import jakarta.servlet.ServletException;
@@ -21,60 +25,29 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-@RestControllerAdvice
-public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
-{
-
-    @Autowired
-    private ErrorCodes errorCodes;
+public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
-                         AuthenticationException authException) throws IOException {
-
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                         AuthenticationException authException) {
 
         String exceptionAttr = (String) request.getAttribute("exception");
-        String errorMessage = "Unauthorized";
-        int statusCode = 4001; // default for token issues
 
         if (exceptionAttr != null) {
             switch (exceptionAttr) {
                 case "TOKEN_EXPIRED":
-                    errorMessage = "Token has expired. Login required.";
-                    break;
+                    throw new TokenExpiredException("Token has expired. Login required.");
                 case "INVALID_SIGNATURE":
-                    errorMessage = "Invalid JWT signature";
-                    break;
+                    throw new TokenInvalidException("Invalid JWT signature");
                 case "JWT_AUTH_FAILED":
-                    errorMessage = "JWT authentication failed";
-                    break;
+                    throw new JwtAuthenticationFailedException("JWT authentication failed");
                 case "TOKEN_REVOKED":
-                    errorMessage = "Token already revoked. Login required.";
-                    break;
+                    throw new TokenAlreadyRevokedException("Token already revoked. Login required.");
                 default:
-                    errorMessage = authException.getMessage();
+                    throw new TokenInvalidException(authException.getMessage());
             }
         } else {
-            errorMessage = authException.getMessage();
+            throw new TokenInvalidException(authException.getMessage());
         }
-
-        // Build same ResponseWrapper format as GlobalExceptionHandler
-        ResponseWrapper<List<?>> responseWrapper = new ResponseWrapper<>(
-                statusCode,
-                errorMessage,
-                Collections.singletonList(
-                        Map.of(
-                                "timestamp", new Date(),
-                                "message", errorMessage,
-                                "errorCode", errorCodes.getMissingField()
-                        )
-                )
-        );
-
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.writeValue(response.getOutputStream(), responseWrapper);
     }
-
 }
