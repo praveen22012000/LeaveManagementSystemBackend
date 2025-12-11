@@ -5,6 +5,7 @@ import com.lms.LMS.exceptionHandlers.AlreadyExistsException;
 import com.lms.LMS.exceptionHandlers.CustomBadRequestException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.repositories.EmployeeRepository;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,65 +71,75 @@ public class EmployeeServiceImpl implements EmployeeService{
         employee.setPassword(passwordEncoder.encode(newPassword));
         employeeRepository.save(employee);
     }
+
     @Override
-    public EmployeeResponseDto addEmployee(Long companyId, Long departmentId, Long designationId, Long roleId,
-                                           EmployeeResponseDto employeeResponseDto) {
+    public EmployeeResponseDto addEmployee(@Valid EmployeeResponseDto dto) {
 
-        if (employeeResponseDto.getFirstName() == null || employeeResponseDto.getFirstName().isEmpty()) {
+        // ---------- BASIC VALIDATION ----------
+        if (dto.getFirstName() == null || dto.getFirstName().isBlank())
             throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
-        }
-        if (!employeeResponseDto.getFirstName().matches("[a-zA-Z]+")) {
+        if (!dto.getFirstName().matches("[a-zA-Z]+"))
             throw new InvalidFieldException(ValidationMessage.FIRST_NAME_INVALID);
-        }
 
-        if (employeeResponseDto.getLastName() == null || employeeResponseDto.getLastName().isEmpty()) {
+        if (dto.getLastName() == null || dto.getLastName().isBlank())
             throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
-        }
-        if (!employeeResponseDto.getLastName().matches("[a-zA-Z]+")) {
+        if (!dto.getLastName().matches("[a-zA-Z]+"))
             throw new InvalidFieldException(ValidationMessage.LAST_NAME_INVALID);
-        }
 
-        if (employeeResponseDto.getEmail() == null || employeeResponseDto.getEmail().isEmpty()) {
+        if (dto.getEmail() == null || dto.getEmail().isBlank())
             throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
-        }
-        if (!employeeResponseDto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+        if (!dto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$"))
             throw new InvalidFieldException(ValidationMessage.INVALID_EMAIL);
-        }
-        if (employeeRepository.existsByEmail(employeeResponseDto.getEmail())) {
+        if (employeeRepository.existsByEmail(dto.getEmail()))
             throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
-        }
-        if (companyId == null) throw new MissingParameterException(ValidationMessage.COMPANY_ID_REQUIRED);
-        if (departmentId == null) throw new MissingParameterException(ValidationMessage.DEPARTMENT_ID_REQUIRED);
-        if (designationId == null) throw new MissingParameterException(ValidationMessage.DESIGNATION_ID_REQUIRED);
-        if (roleId == null) throw new MissingParameterException(ValidationMessage.ROLE_ID_REQUIRED);
 
-        Company company = companyRepository.findById(companyId)
+        if (dto.getPassword() == null || dto.getPassword().length() < 8)
+            throw new InvalidFieldException(ValidationMessage.PASSWORD_TOO_SHORT);
+
+        // ---------- VALIDATE REQUIRED IDs ----------
+        if (dto.getCompanyId() == null)
+            throw new MissingParameterException(ValidationMessage.COMPANY_ID_REQUIRED);
+        if (dto.getDepartmentId() == null)
+            throw new MissingParameterException(ValidationMessage.DEPARTMENT_ID_REQUIRED);
+        if (dto.getDesignationId() == null)
+            throw new MissingParameterException(ValidationMessage.DESIGNATION_ID_REQUIRED);
+        if (dto.getRoleIds() == null || dto.getRoleIds().isEmpty())
+            throw new MissingParameterException(ValidationMessage.ROLE_ID_REQUIRED);
+
+        // ---------- FETCH FK ENTITIES ----------
+        Company company = companyRepository.findById(dto.getCompanyId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND));
 
-        Department department = departmentRepository.findById(departmentId)
+        Department department = departmentRepository.findById(dto.getDepartmentId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DEPARTMENT_NOT_FOUND));
 
-        Designation designation = designationRepository.findById(designationId)
+        Designation designation = designationRepository.findById(dto.getDesignationId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND));
 
-        Role role = roleRepository.findById(roleId)
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.ROLE_NOT_FOUND));
+        // Fetch all roles
+        List<Role> roles = dto.getRoleIds().stream()
+                .map(id -> roleRepository.findById(id)
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Role not found with ID: " + id)))
+                .collect(Collectors.toList());
 
-        String password = employeeResponseDto.getPassword();
-        if (password == null || password.length() < 8) {
-            throw new InvalidFieldException(ValidationMessage.PASSWORD_TOO_SHORT);
-        }
-
-        Employee employee = employeeMapper.toEntity(employeeResponseDto);
+        // ---------- MAP DTO → ENTITY ----------
+        Employee employee = employeeMapper.toEntity(dto);
         employee.setCompany(company);
         employee.setDepartment(department);
         employee.setDesignation(designation);
-        employee.setRole(Collections.singletonList(role));
-        employee.setPassword(passwordEncoder.encode(password));
+        employee.setRole(roles);
+        employee.setPassword(passwordEncoder.encode(dto.getPassword()));
 
-        Employee savedEmployee = employeeRepository.save(employee);
-        return employeeMapper.toResponseDto(savedEmployee);
+        // ---------- SAVE ----------
+        Employee saved = employeeRepository.save(employee);
+
+        // ---------- RETURN ----------
+        return employeeMapper.toResponseDto(saved);
     }
+
+
+
 
     @Override
     public boolean companyExists(Long companyId) {
