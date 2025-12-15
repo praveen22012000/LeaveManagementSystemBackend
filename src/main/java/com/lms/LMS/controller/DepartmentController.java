@@ -30,10 +30,7 @@ public class DepartmentController
             @RequestParam(defaultValue = "1000") int size
     )
     {
-        if(companyId==null)
-        {
-            throw new MissingParameterException("companyId can not be null");
-        }
+
 
         Page<DepartmentResponseDto> departmentPage= departmentService.getDepartmentsByCompanyId(companyId,page,size);
 
