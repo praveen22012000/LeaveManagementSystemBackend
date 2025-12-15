@@ -10,7 +10,7 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface RoleMapper {
-
+    RoleResponseDto toResponseDto(Role role);
     RoleResponseDto toDto(Role role);
 
 
