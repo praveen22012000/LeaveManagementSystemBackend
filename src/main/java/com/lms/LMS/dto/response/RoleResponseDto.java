@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RoleResponseDto {
-    private  Long id;
-    private  String name;
+    private Long id;
+    private String name;
 }
