@@ -26,7 +26,4 @@ public class Designation  extends DateAudit{
     @OneToMany(mappedBy = "designation", cascade = CascadeType.ALL)
     private List<Employee> employee;
 
-    @OneToMany(mappedBy = "designation",cascade = CascadeType.ALL)
-    private List<Role> role;
-
 }
