@@ -1,8 +1,11 @@
 package com.lms.LMS.controller;
 
+import com.lms.LMS.dto.request.CompanyRequestDto;
 import com.lms.LMS.dto.request.DepartmentRequestDto;
+import com.lms.LMS.dto.response.CompanyResponseDto;
 import com.lms.LMS.dto.response.DepartmentResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.services.CompanyService;
 import com.lms.LMS.exceptionHandlers.InvalidParameterException;
 import com.lms.LMS.exceptionHandlers.MissingParameterException;
 import com.lms.LMS.services.DepartmentService;
@@ -13,6 +16,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.catalina.filters.AddDefaultCharsetFilter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -20,10 +27,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping(EndpointBundle.DEPARTMENT)
+@RequiredArgsConstructor
 public class DepartmentController {
-    private final DepartmentService departmentService;
+    @Autowired
+    private DepartmentService departmentService;
 
     @PutMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<?>>updateDepartment(@PathVariable Long id, @Valid @RequestBody DepartmentRequestDto departmentRequestDto) {
@@ -36,6 +44,7 @@ public class DepartmentController {
                 updateDepartment
         ));
     }
+
     @GetMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<DepartmentResponseDto>>getDepartmentById(@PathVariable Long id) {
         if (id ==null) {
@@ -84,4 +93,17 @@ public class DepartmentController {
                 )
         );
     }
+
+    @PostMapping(EndpointBundle.ADD)
+    public ResponseWrapper<DepartmentResponseDto> addCompany(@Valid @RequestBody DepartmentRequestDto departmentRequestDto) {
+
+        DepartmentResponseDto savedDepartment = departmentService.createDepartment(departmentRequestDto);
+
+        return new ResponseWrapper<>(
+                RestApiResponseStatusCode.CREATED.getCode(),
+                ValidationMessage.SAVED_SUCCESSFUL,
+                savedDepartment
+        );
+    }
+
 }

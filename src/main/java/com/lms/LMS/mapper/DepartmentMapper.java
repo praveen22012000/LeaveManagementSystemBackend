@@ -6,10 +6,11 @@ import com.lms.LMS.entities.Department;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
-public interface DepartmentMapper {
+@Mapper(componentModel ="spring")
+public interface DepartmentMapper
+{
     Department toEntity(DepartmentRequestDto requestDto);
 
     @Mapping(source = "company.id", target = "company_id")
     DepartmentResponseDto toDto(Department department);
-    }
+}
