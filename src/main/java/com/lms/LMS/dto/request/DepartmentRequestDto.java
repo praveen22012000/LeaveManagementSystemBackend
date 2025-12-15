@@ -16,6 +16,7 @@ public class DepartmentRequestDto {
     )
     private String name;
 
+    @NotNull(message = "Company Id is required")
     @NotNull(message = ValidationMessage.COMPANY_ID_MISSING)
     @Positive(message = ValidationMessage.CAMPANY_NEGATIVE)
     private Long company_id;
