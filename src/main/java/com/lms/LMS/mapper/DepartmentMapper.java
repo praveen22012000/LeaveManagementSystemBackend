@@ -13,4 +13,3 @@ public interface DepartmentMapper {
     @Mapping(source = "company.id", target = "company_id")
     DepartmentResponseDto toDto(Department department);
     }
-

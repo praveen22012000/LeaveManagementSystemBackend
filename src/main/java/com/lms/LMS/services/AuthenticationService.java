@@ -178,4 +178,22 @@ public class AuthenticationService {
         token.setRevokeAt(LocalDateTime.now());
         tokenRepository.save(token);
     }
+
+
+    public void updatePassword(String email,String newPassword,String confirmPassword){
+        if(!newPassword.equals(confirmPassword)){
+            throw new CustomBadRequestException("Passwords do not match");
+        }
+        if(newPassword.length()<6){
+            throw new CustomBadRequestException("Password length less than 6");
+        }
+        Employee employee = employeeRepository.findByEmail (email)
+                .orElseThrow(()->new ResourceNotFoundException("No Account found for email : "+ email));
+
+        if (passwordEncoder.matches(newPassword, employee.getPassword())) {
+            throw new AlreadyExistsException("This password is already used for this account");
+        }
+        employee.setPassword(passwordEncoder.encode(newPassword));
+        employeeRepository.save(employee);
+    }
 }

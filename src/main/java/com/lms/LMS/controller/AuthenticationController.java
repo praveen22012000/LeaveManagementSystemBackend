@@ -75,7 +75,7 @@ public class AuthenticationController
     public ResponseEntity<ResponseWrapper<Object>> updatePassword(
             @Valid @RequestBody NewPasswordRequestDto newPasswordRequestDto)
             throws HttpRequestMethodNotSupportedException {
-        employeeService.updatePassword(
+        authenticationService.updatePassword(
                 newPasswordRequestDto.getEmail(),
                 newPasswordRequestDto.getNewPassword(),
                 newPasswordRequestDto.getConfirmPassword()

@@ -113,6 +113,7 @@ public class ValidationMessage {
     //Get By ID
     public static final String COMPANY_ID_MISSING = "Company ID is required but missing or invalid parameter";
     public static final String COMPANY_NOT_FIND = "Company not found";
+//    public static final String COMPANY_NOT_FOUND = "Company not found with id";
 
 
     public static final String COMPANY_EXIST = "Company already exists";
@@ -124,5 +125,9 @@ public class ValidationMessage {
 
     //Update Department
     public static final String DEPARTMENT_EXISTS= "DEPARTMENT_ALREADY_EXISTS";
+
+
+    //getDepartmentById
+    public static final String DEPARTMENT_ID_MISSING = "Department ID is required but missing or invalid parameter";
 
 }
