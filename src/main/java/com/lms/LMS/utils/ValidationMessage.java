@@ -122,4 +122,8 @@ public class ValidationMessage {
     public static final String PHONE_NUMBER_EXIST = "Phone number already exists";
 
     public static final String ACCESS_REVOKED = "Access Revoked";
+
+    //getDepartmentById
+    public static final String DEPARTMENT_ID_MISSING = "Department ID is required but missing or invalid parameter";
+
 }

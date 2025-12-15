@@ -7,22 +7,35 @@ import com.lms.LMS.services.DepartmentService;
 import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping(EndpointBundle.DEPARTMENT)
-public class DepartmentController
-{
-    @Autowired
-    public DepartmentService departmentService;
+public class DepartmentController {
+    private final DepartmentService departmentService;
 
+    @GetMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<DepartmentResponseDto>>getDepartmentById(@PathVariable Long id) {
+        if (id ==null) {
+            throw new MissingParameterException(ValidationMessage.DEPARTMENT_ID_MISSING);
+        }
+
+        DepartmentResponseDto dto=departmentService.departmentGetById(id);
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        dto
+                )
+        );
+
+    }
     @GetMapping
     public ResponseEntity<ResponseWrapper<Page<DepartmentResponseDto>>> getAllDepartmentByCompanyId(
             @RequestParam Long companyId,
@@ -40,3 +53,4 @@ public class DepartmentController
                         departmentPage));
     }
 }
+
