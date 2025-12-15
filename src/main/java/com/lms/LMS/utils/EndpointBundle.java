@@ -34,4 +34,6 @@ public final class EndpointBundle {
     //------------------Company---------------------------
     public static final String ADD = "/add";
 
+    public static final String DEPARTMENT= BASE_URL + SETTINGS+"/department";
+
 }
