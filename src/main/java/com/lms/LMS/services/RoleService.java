@@ -9,5 +9,5 @@ public interface RoleService {
     RoleResponseDto updateRole(Long id, RoleRequestDto roleRequestDto);
     RoleResponseDto addRole(RoleRequestDto roleRequestDto);
     RoleResponseDto getRoleById(Long id);
-
+    void deleteRole(Long id);
 }
