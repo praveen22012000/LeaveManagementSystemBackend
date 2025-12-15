@@ -121,4 +121,8 @@ public class ValidationMessage {
     public static final String PHONE_NUMBER_EXIST = "Phone number already exists";
 
     public static final String ACCESS_REVOKED = "Access Revoked";
+
+    //Update Department
+    public static final String DEPARTMENT_EXISTS= "DEPARTMENT_ALREADY_EXISTS";
+
 }
