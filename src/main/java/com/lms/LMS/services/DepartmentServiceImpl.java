@@ -3,6 +3,7 @@ package com.lms.LMS.services;
 import com.lms.LMS.dto.response.DepartmentResponseDto;
 import com.lms.LMS.entities.Department;
 import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
+import com.lms.LMS.exceptionHandlers.MissingParameterException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.mapper.DepartmentMapper;
 import com.lms.LMS.repositories.CompanyRepository;
@@ -29,6 +30,11 @@ public class DepartmentServiceImpl implements DepartmentService
     @Override
     public Page<DepartmentResponseDto> getDepartmentsByCompanyId(Long companyId, int page, int size)
     {
+        if(companyId==null)
+        {
+            throw new MissingParameterException("companyId can not be null");
+        }
+
         if(size<=0 && page <0 )
         {
             throw new InvalidPageSizeException("Invalid values for the page and size");
