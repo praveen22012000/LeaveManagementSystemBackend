@@ -1,6 +1,5 @@
 package com.lms.LMS.controller;
 
-
 import com.lms.LMS.dto.request.RoleRequestDto;
 import com.lms.LMS.dto.response.RoleResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
@@ -9,6 +8,7 @@ import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +18,20 @@ import org.springframework.web.bind.annotation.*;
 public class RoleController {
     private final RoleService roleService;
 
+    @PostMapping(EndpointBundle.ADD)
+    public ResponseEntity<ResponseWrapper<RoleResponseDto>> addRole(
+            @RequestBody RoleRequestDto roleRequestDto) {
+
+        RoleResponseDto roleResponseDto = roleService.addRole(roleRequestDto);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.CREATED.getCode(),
+                        ValidationMessage.SUCCESSFUL,
+                        roleResponseDto
+                )
+        );
+    }
 
     @PutMapping(EndpointBundle.ROLE_PUT)
     public ResponseEntity<ResponseWrapper<RoleResponseDto>> updateRole(

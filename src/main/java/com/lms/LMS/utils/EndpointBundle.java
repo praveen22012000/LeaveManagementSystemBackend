@@ -20,8 +20,9 @@ public final class EndpointBundle {
     public static final String EMPLOYEE = BASE_URL+SETTINGS+"/employees";
     public static final String COMPANY = BASE_URL+SETTINGS+"/company";
     public static final String ROLE = BASE_URL+SETTINGS+"/roles";
+
     //------------------Add employee-----------------------
-    public static final String EMPLOYEE_CREATE = "/employees/{companyId}/{departmentId}/{designationId}/{roleId}/add";
+    public static final String EMPLOYEE_CREATE = "/employees/add";
 
     //------------------GET all Role Employee-----------------------
     public static final String EMPLOYEES = BASE_URL+SETTINGS;
@@ -34,7 +35,8 @@ public final class EndpointBundle {
     //------------------Company---------------------------
     public static final String ADD = "/add";
 
-    //---------------Role------------------------
+    //------------------Role Actions---------------------------
+    public static final String ROLE_ADD = "/add";
     public static final String ROLE_PUT= "/{id}";
 
 }
