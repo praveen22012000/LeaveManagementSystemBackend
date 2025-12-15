@@ -10,9 +10,8 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface EmployeeService {
-     void updatePassword(String email, String newPassword, String confirmPassword) throws HttpRequestMethodNotSupportedException;
 
-    EmployeeResponseDto addEmployee(Long companyId,Long departmentId,Long designationId,Long roleId, @Valid EmployeeResponseDto employeeResponseDto);
+    EmployeeResponseDto addEmployee(@Valid EmployeeResponseDto employeeResponseDto);
     boolean companyExists(Long companyId);
 
     // Paginated

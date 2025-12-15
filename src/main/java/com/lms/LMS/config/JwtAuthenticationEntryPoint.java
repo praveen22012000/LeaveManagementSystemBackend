@@ -1,8 +1,11 @@
 package com.lms.LMS.config;
 
 import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.utils.ErrorCodes;
+import com.lms.LMS.utils.ErrorDetails;
 import com.lms.LMS.utils.ResponseWrapper;
+import com.lms.LMS.utils.ValidationMessage;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,60 +24,62 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-@RestControllerAdvice
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
 {
-
     @Autowired
     private ErrorCodes errorCodes;
 
     @Override
-    public void commence(HttpServletRequest request, HttpServletResponse response,
+    public void commence(HttpServletRequest request,
+                         HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
 
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-
         String exceptionAttr = (String) request.getAttribute("exception");
-        String errorMessage = "Unauthorized";
-        int statusCode = 4001; // default for token issues
 
+        // Default values
+        int statusCode = RestApiResponseStatusCode.UNAUTHORIZED.getCode(); // e.g., 4001
+        String statusMessage = ValidationMessage.BAD_REQUEST;
+        String errorMessage = authException.getMessage();
+        String errorCode = errorCodes.getUnauthorized(); // Replace with your actual code for unauthorized
+
+        // Customize messages based on exception attribute
         if (exceptionAttr != null) {
             switch (exceptionAttr) {
-                case "TOKEN_EXPIRED":
-                    errorMessage = "Token has expired. Login required.";
-                    break;
-                case "INVALID_SIGNATURE":
-                    errorMessage = "Invalid JWT signature";
-                    break;
-                case "JWT_AUTH_FAILED":
-                    errorMessage = "JWT authentication failed";
-                    break;
-                case "TOKEN_REVOKED":
-                    errorMessage = "Token already revoked. Login required.";
-                    break;
-                default:
-                    errorMessage = authException.getMessage();
+                case "TOKEN_EXPIRED" -> {
+                    errorMessage = ValidationMessage.TOKEN_EXPIRED;
+                    errorCode = errorCodes.getAccessRevoked();
+                }
+                case "INVALID_SIGNATURE" -> {
+                    errorMessage = ValidationMessage.TOKEN_INVALID;
+                    errorCode = errorCodes.getAccessRevoked();
+                }
+                case "TOKEN_MISSING" -> {
+                    errorMessage = ValidationMessage.TOKEN_MISSING;
+                    errorCode = errorCodes.getUnauthorized();
+                }
             }
-        } else {
-            errorMessage = authException.getMessage();
         }
 
-        // Build same ResponseWrapper format as GlobalExceptionHandler
-        ResponseWrapper<List<?>> responseWrapper = new ResponseWrapper<>(
-                statusCode,
+        // Build ErrorDetails
+        ErrorDetails detail = new ErrorDetails(
+                new Date(),
                 errorMessage,
-                Collections.singletonList(
-                        Map.of(
-                                "timestamp", new Date(),
-                                "message", errorMessage,
-                                "errorCode", errorCodes.getMissingField()
-                        )
-                )
+                errorCode
         );
 
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.writeValue(response.getOutputStream(), responseWrapper);
+        // Build ResponseWrapper
+        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
+                statusCode,
+                statusMessage,
+                Collections.singletonList(detail)
+        );
+
+        // Set response
+        response.setContentType("application/json");
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        new ObjectMapper().writeValue(response.getOutputStream(), wrapper);
     }
+
+
 
 }

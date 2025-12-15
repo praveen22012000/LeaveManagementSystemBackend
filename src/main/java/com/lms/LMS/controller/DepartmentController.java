@@ -8,11 +8,11 @@ import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -36,4 +36,21 @@ public class DepartmentController {
         );
 
     }
+    @GetMapping
+    public ResponseEntity<ResponseWrapper<Page<DepartmentResponseDto>>> getAllDepartmentByCompanyId(
+            @RequestParam Long companyId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "1000") int size
+    )
+    {
+
+
+        Page<DepartmentResponseDto> departmentPage= departmentService.getDepartmentsByCompanyId(companyId,page,size);
+
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ResponseWrapper<>(RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        departmentPage));
+    }
 }
+
