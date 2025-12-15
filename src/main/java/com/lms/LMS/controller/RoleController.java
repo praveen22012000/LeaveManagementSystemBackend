@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping(EndpointBundle.ROLE)
 public class RoleController {
-
     private final RoleService roleService;
 
     @PostMapping(EndpointBundle.ADD)
@@ -34,5 +33,20 @@ public class RoleController {
         );
     }
 
+    @PutMapping(EndpointBundle.ROLE_PUT)
+    public ResponseEntity<ResponseWrapper<RoleResponseDto>> updateRole(
+            @PathVariable Long id,
+            @RequestBody RoleRequestDto roleRequestDto) {
+
+        RoleResponseDto roleResponseDto = roleService.updateRole(id, roleRequestDto);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.SUCCESSFUL,
+                        roleResponseDto
+                )
+        );
+    }
 
 }

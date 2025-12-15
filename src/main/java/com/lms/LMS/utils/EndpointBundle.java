@@ -37,5 +37,6 @@ public final class EndpointBundle {
 
     //------------------Role Actions---------------------------
     public static final String ROLE_ADD = "/add";
+    public static final String ROLE_PUT= "/{id}";
 
 }
