@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DepartmentResponseDto {
- Long id;
- String name;
- Long company_id;
+    private Long id;
+    private String name;
+    private Long company_id;
 }

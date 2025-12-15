@@ -50,7 +50,7 @@ public class ValidationMessage {
 
     // URL / Endpoint Errors
     public static final String INVALID_URL = "Invalid Endpoint";
-    public static final String BAD_REQUEST = "Bad Request"; // chnaged
+    public static final String BAD_REQUEST = "Missing required values";
 
     // Email
     public static final String EMAIL_NOT_EMPTY = "Please enter an email address";
@@ -122,6 +122,10 @@ public class ValidationMessage {
     public static final String PHONE_NUMBER_EXIST = "Phone number already exists";
 
     public static final String ACCESS_REVOKED = "Access Revoked";
+
+    //Update Department
+    public static final String DEPARTMENT_EXISTS= "DEPARTMENT_ALREADY_EXISTS";
+
 
     //getDepartmentById
     public static final String DEPARTMENT_ID_MISSING = "Department ID is required but missing or invalid parameter";

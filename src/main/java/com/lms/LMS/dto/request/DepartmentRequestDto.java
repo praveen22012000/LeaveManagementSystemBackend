@@ -4,8 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class DepartmentRequestDto
-{
+public class DepartmentRequestDto {
     private String name;
 
     @NotNull(message = "Company Id is required")
