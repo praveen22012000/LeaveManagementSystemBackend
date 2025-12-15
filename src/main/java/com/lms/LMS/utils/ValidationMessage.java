@@ -50,7 +50,7 @@ public class ValidationMessage {
 
     // URL / Endpoint Errors
     public static final String INVALID_URL = "Invalid Endpoint";
-    public static final String BAD_REQUEST = "Missing required values";
+    public static final String BAD_REQUEST = "Bad Request"; // chnaged
 
     // Email
     public static final String EMAIL_NOT_EMPTY = "Please enter an email address";
@@ -113,6 +113,7 @@ public class ValidationMessage {
     //Get By ID
     public static final String COMPANY_ID_MISSING = "Company ID is required but missing or invalid parameter";
     public static final String COMPANY_NOT_FIND = "Company not found";
+//    public static final String COMPANY_NOT_FOUND = "Company not found with id";
 
 
     public static final String COMPANY_EXIST = "Company already exists";

@@ -209,7 +209,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(
                 new ResponseWrapper<>(
-                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        RestApiResponseStatusCode.BAD_GATEWAY.getCode(),
                         ValidationMessage.INVALID_URL,
                         Collections.singletonList(detail)
                 ));
@@ -246,34 +246,15 @@ public class GlobalExceptionHandler {
     // -------------------- Token Already Revoked --------------------
     @ExceptionHandler(TokenAlreadyRevokedException.class)
     public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenAlreadyRevoked(TokenAlreadyRevokedException ex) {
-
         ErrorDetails detail = new ErrorDetails(
                 new Date(),
-                ex.getMessage(),                // "Token already revoked"
-                errorCodes.getAccessRevoked()   // e.g., "10015"
+                "Token Already Revoked",
+                errorCodes.getAccessRevoked()
         );
 
         ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                4001,                                     // custom status code
-                ex.getMessage(), // custom status message
-                Collections.singletonList(detail)
-        );
-
-        return ResponseEntity.badRequest().body(wrapper);
-    }
-
-    @ExceptionHandler(TokenInvalidException.class)
-    public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenInvalid(TokenInvalidException ex) {
-
-        ErrorDetails detail = new ErrorDetails(
-                new Date(),
-                ex.getMessage(),                // "Invalid token"
-                errorCodes.getAccessRevoked()   // same or a different code
-        );
-
-        ResponseWrapper<List<ErrorDetails>> wrapper = new ResponseWrapper<>(
-                4001,                             // same status code
-                ex.getMessage(), // custom message
+                RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                ValidationMessage.ACCESS_REVOKED,
                 Collections.singletonList(detail)
         );
 

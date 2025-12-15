@@ -47,23 +47,21 @@ public class EmployeeController {
 
     @PostMapping(EndpointBundle.EMPLOYEE_CREATE)
     public ResponseEntity<ResponseWrapper<EmployeeResponseDto>> addEmployee(
-            @PathVariable Long companyId,
-            @PathVariable Long departmentId,
-            @PathVariable Long designationId,
-            @PathVariable Long roleId,
-            @RequestBody EmployeeResponseDto employeeResponseDto){
+            @Valid @RequestBody EmployeeResponseDto employeeResponseDto) {
 
-        EmployeeResponseDto addedEmployee = employeeService.addEmployee(companyId, departmentId, designationId, roleId, employeeResponseDto);
+        EmployeeResponseDto addedEmployee = employeeService.addEmployee(employeeResponseDto);
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(new ResponseWrapper<>(
-                    RestApiResponseStatusCode.CREATED.getCode(),
-                    ValidationMessage.SUCCESSFUL,
-                    addedEmployee
-            ));
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.CREATED.getCode(),
+                        ValidationMessage.SUCCESSFUL,
+                        addedEmployee
+                )
+        );
+    }
 
-        }
 
-//    /api/v1/settings/employees?companyId=1
+    //    /api/v1/settings/employees?companyId=1
 //    /api/v1/settings/employees?companyId=1&page=0&size=10
     @GetMapping(EndpointBundle.EMPLOYEE_GET_ALL)
     public ResponseEntity<?> getEmployees(
