@@ -1,4 +1,11 @@
 package com.lms.LMS.dto.request;
 
-public class DepartmentRequestDto {
+import lombok.Data;
+
+@Data
+public class DepartmentRequestDto
+{
+    private String name;
+
+    private Long company_id;
 }
