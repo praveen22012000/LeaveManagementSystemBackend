@@ -4,6 +4,7 @@ import com.lms.LMS.dto.request.DepartmentRequestDto;
 import com.lms.LMS.dto.response.DepartmentResponseDto;
 import com.lms.LMS.entities.Company;
 import com.lms.LMS.entities.Department;
+import com.lms.LMS.exceptionHandlers.InvalidParameterException;
 import com.lms.LMS.exceptionHandlers.AlreadyExistsException;
 import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
 import com.lms.LMS.exceptionHandlers.MissingParameterException;
@@ -17,8 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-
-import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -116,5 +115,16 @@ public class DepartmentServiceImpl implements DepartmentService{
 
         return departmentMapper.toDto(department);
     }
+    @Override
+    public void deleteDepartment(Long id){
+        if (id <= 0) {
+            throw new InvalidParameterException(
+                    ValidationMessage.DEPARTMENT_ID_INVALID
+            );
+        }
 
+        Department department= departmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DEPARTMENT_NOT_FOUND+ id));
+        departmentRepository.delete(department);
+    }
 }

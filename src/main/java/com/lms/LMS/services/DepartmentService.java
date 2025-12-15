@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public interface DepartmentService {
+    void deleteDepartment(Long id);
     DepartmentResponseDto updateDepartment(Long departmentId, DepartmentRequestDto requestDto);
     public Page<DepartmentResponseDto> getDepartmentsByCompanyId(Long companyId, int page, int size);
     DepartmentResponseDto departmentGetById(Long id);

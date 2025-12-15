@@ -123,6 +123,9 @@ public class ValidationMessage {
 
     public static final String ACCESS_REVOKED = "Access Revoked";
 
+    //Department
+    public static final String DEPARTMENT_ID_INVALID="Department id can't be negative";
+
     //Update Department
     public static final String DEPARTMENT_EXISTS= "DEPARTMENT_ALREADY_EXISTS";
 
