@@ -61,6 +61,7 @@ public class DepartmentController {
         );
 
     }
+
     @GetMapping
     public ResponseEntity<ResponseWrapper<Page<DepartmentResponseDto>>> getAllDepartmentByCompanyId(
             @RequestParam Long companyId,

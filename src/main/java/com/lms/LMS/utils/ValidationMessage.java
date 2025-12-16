@@ -50,7 +50,7 @@ public class ValidationMessage {
 
     // URL / Endpoint Errors
     public static final String INVALID_URL = "Invalid Endpoint";
-    public static final String BAD_REQUEST = "Missing required values";
+    public static final String BAD_REQUEST = "Bad Request"; // chnaged
 
     // Email
     public static final String EMAIL_NOT_EMPTY = "Please enter an email address";
