@@ -120,9 +120,22 @@ public class ValidationMessage {
     public static final String EMAIL_EXIST = "Email already exists";
     public static final String COMPANY_NAME_INVALID = "Company name must be letters";
     public static final String PHONE_NUMBER_EXIST = "Phone number already exists";
+    public static final String CAMPANY_NEGATIVE = "CompanyId can't be negative";
 
     public static final String ACCESS_REVOKED = "Access Revoked";
 
     //Department
-    public static final String DEPARTMENT_ID_INVALID = "Department id can't be negative";
+    public static final String DEPARTMENT_ID_INVALID="Department id can't be negative";
+
+    //Update Department
+    public static final String DEPARTMENT_EXISTS= "DEPARTMENT_ALREADY_EXISTS";
+
+
+    //getDepartmentById
+    public static final String DEPARTMENT_ID_MISSING = "Department ID is required but missing or invalid parameter";
+
+
+    //Department
+    public static final String DEPARTMENT_NAME = "Department Name is Required";
+    public static final String NAME = "Name must contain only letters";
 }

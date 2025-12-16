@@ -22,5 +22,8 @@ public class Role extends DateAudit{
     @ManyToMany(mappedBy = "role")
     private List<Employee> employee;
 
-
+    @ManyToOne
+    @JoinColumn(name = "designationId")
+    private Designation designation;
 }
+
