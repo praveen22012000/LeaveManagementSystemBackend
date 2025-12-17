@@ -83,8 +83,8 @@ public class EmployeeServiceImpl implements EmployeeService{
             throw new MissingParameterException(ValidationMessage.COMPANY_ID_REQUIRED);
         if (dto.getDepartmentId() == null)
             throw new MissingParameterException(ValidationMessage.DEPARTMENT_ID_REQUIRED);
-        if (dto.getDesignationId() == null)
-            throw new MissingParameterException(ValidationMessage.DESIGNATION_ID_REQUIRED);
+//        if (dto.getDesignationId() == null)
+//            throw new MissingParameterException(ValidationMessage.DESIGNATION_ID_REQUIRED);
         if (dto.getRoleIds() == null || dto.getRoleIds().isEmpty())
             throw new MissingParameterException(ValidationMessage.ROLE_ID_REQUIRED);
 
@@ -95,8 +95,8 @@ public class EmployeeServiceImpl implements EmployeeService{
         Department department = departmentRepository.findById(dto.getDepartmentId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DEPARTMENT_NOT_FOUND));
 
-        Designation designation = designationRepository.findById(dto.getDesignationId())
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND));
+//        Designation designation = designationRepository.findById(dto.getDesignationId())
+//                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND));
 
         // Fetch all roles
         List<Role> roles = dto.getRoleIds().stream()
@@ -109,7 +109,7 @@ public class EmployeeServiceImpl implements EmployeeService{
         Employee employee = employeeMapper.toEntity(dto);
         employee.setCompany(company);
         employee.setDepartment(department);
-        employee.setDesignation(designation);
+//        employee.setDesignation(designation);
         employee.setRole(roles);
         employee.setPassword(passwordEncoder.encode(dto.getPassword()));
 
