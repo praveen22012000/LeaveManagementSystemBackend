@@ -114,7 +114,7 @@ public class AuthenticationService {
         String otp = generateOtp();
 
         // Store for 5 minutes
-        otpStorage.put(email, new OtpInfo(otp, Instant.now().plus(5, ChronoUnit.MINUTES)));
+        otpStorage.put(email, new OtpInfo(otp, Instant.now().plus(30, ChronoUnit.MINUTES)));
 
         // Send email
         SimpleMailMessage message = new SimpleMailMessage();

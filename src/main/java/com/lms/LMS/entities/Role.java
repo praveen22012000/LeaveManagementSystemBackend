@@ -26,3 +26,4 @@ public class Role extends DateAudit{
     @JoinColumn(name = "designationId")
     private Designation designation;
 }
+

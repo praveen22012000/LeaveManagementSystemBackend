@@ -248,7 +248,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ResponseWrapper<List<ErrorDetails>>> handleTokenAlreadyRevoked(TokenAlreadyRevokedException ex) {
         ErrorDetails detail = new ErrorDetails(
                 new Date(),
-                "Token Already Revoked",
+                ex.getMessage(),
                 errorCodes.getAccessRevoked()
         );
 
