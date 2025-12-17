@@ -57,9 +57,8 @@ public class RoleServiceImpl implements RoleService {
         int page = pageable.getPageNumber();
         int size = pageable.getPageSize();
 
-        if (size <= 0 || page < 0) {
-            System.out.println("Test "+page+size);
-            throw new InvalidPageSizeException("Invalid pagination parameters: size must be >0 and page must be >=0");
+        if (page < 0 || size <= 0) {
+            throw new InvalidPageSizeException("Invalid pagination parameters");
         }
 
 
