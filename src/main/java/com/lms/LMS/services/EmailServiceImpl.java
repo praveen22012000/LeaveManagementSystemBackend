@@ -104,4 +104,16 @@ public class EmailServiceImpl implements EmailService{
         List<Email> emailList = emailRepository.findAll();
         return emailMapper.toResponseDtoList(emailList);
     }
+
+    @Override
+    public EmailResponseDto getEmailById(Long id) {
+        Email email = emailRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                ValidationMessage.EMAIL_CONFIGURE_NOT_FOUND + id
+                        )
+                );
+        return emailMapper.toResponseDto(email);
+    }
+
 }
