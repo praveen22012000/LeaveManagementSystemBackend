@@ -1,4 +1,37 @@
 package com.lms.LMS.services;
 
-public class DesignationServiceImpl {
+import com.lms.LMS.dto.request.DesignationRequestDto;
+import com.lms.LMS.dto.response.DesignationResponseDto;
+import com.lms.LMS.entities.Department;
+import com.lms.LMS.entities.Designation;
+import com.lms.LMS.mapper.DesignationMapper;
+import com.lms.LMS.repositories.DepartmentRepository;
+import com.lms.LMS.repositories.DesignationRepository;
+import com.lms.LMS.utils.ValidationMessage;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class DesignationServiceImpl implements DesignationService {
+
+    private final DesignationRepository designationRepository;
+    private final DepartmentRepository departmentRepository;
+    private final DesignationMapper designationMapper;
+
+    @Override
+    public DesignationResponseDto addDesignation(DesignationRequestDto dto) {
+        Department department = departmentRepository.findById(dto.getDepartmentId())
+                .orElseThrow(() -> new RuntimeException(ValidationMessage.DEPARTMENT_NOT_FOUND));
+
+        if (designationRepository.existsByDepartmentIdAndName(dto.getDepartmentId(), dto.getName())) {
+            throw new RuntimeException(ValidationMessage.DESIGNATION_ALREADT_EXIST);
+        }
+
+        Designation designation = designationMapper.toEntity(dto);
+        designation.setDepartment(department);
+
+        Designation saved = designationRepository.save(designation);
+        return designationMapper.toDto(saved);
+    }
 }
