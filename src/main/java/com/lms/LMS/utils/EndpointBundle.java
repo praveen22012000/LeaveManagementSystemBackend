@@ -21,6 +21,7 @@ public final class EndpointBundle {
     public static final String COMPANY = BASE_URL+SETTINGS+"/company";
     public static final String ROLE = BASE_URL+SETTINGS+"/roles";
     public static final String DEPARTMENT= BASE_URL + SETTINGS+"/department";
+    public static final String DESIGNATION = BASE_URL+SETTINGS+"/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
 
     //------------------Add employee-----------------------
@@ -41,4 +42,7 @@ public final class EndpointBundle {
     public static final String ROLE_ADD = "/add";
     public static final String ROLE_PUT= "/{id}";
     public static final String ROLE_GET= "/get";
+
+    //------------------Designation-------------------------
+    public static final String DESIGNATION_ADD= "/add";
 }
