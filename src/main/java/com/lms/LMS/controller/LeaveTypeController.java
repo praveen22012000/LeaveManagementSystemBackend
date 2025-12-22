@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping(EndpointBundle.LEAVETYPE)
+@RequestMapping(EndpointBundle.LEAVE_TYPE)
 @RequiredArgsConstructor
 public class LeaveTypeController {
     @Autowired
@@ -43,21 +43,36 @@ public class LeaveTypeController {
         );
     }
 
+    @DeleteMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<Void>> deleteLeaveType(@PathVariable Long id) {
+
+        leaveTypeService.deleteLeaveType(id);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.DELETE_SUCCESS,
+                        null
+                )
+        );
+    }
+
+
 
 
 
     @PutMapping(EndpointBundle.ID)
-public ResponseEntity<ResponseWrapper<?>> updateLeaveType(
-        @PathVariable Long id,
-        @Valid @RequestBody LeaveTypeRequestDto leaveTypeDto) {
+    public ResponseEntity<ResponseWrapper<?>> updateLeaveType(
+            @PathVariable Long id,
+            @Valid @RequestBody LeaveTypeRequestDto leaveTypeDto) {
 
-    LeaveTypeResponseDto updatedLeaveType =
-            leaveTypeService.updateLeaveType(id, leaveTypeDto);
+        LeaveTypeResponseDto updatedLeaveType =
+                leaveTypeService.updateLeaveType(id, leaveTypeDto);
 
-    return ResponseEntity.status(HttpStatus.OK)
-            .body(new ResponseWrapper<>(
-                    RestApiResponseStatusCode.UPDATED.getCode(),
-                    ValidationMessage.UPDATED_SUCCESSFULLY,
-                    Map.of("leaveType", updatedLeaveType)
-            ));
-}}
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.UPDATED.getCode(),
+                        ValidationMessage.UPDATED_SUCCESSFULLY,
+                        Map.of("leaveType", updatedLeaveType)
+                ));
+    }}
