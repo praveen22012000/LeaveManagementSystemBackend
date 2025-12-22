@@ -9,7 +9,6 @@ import lombok.Data;
 
 @Data
 public class LeaveTypeRequestDto {
-
     @NotBlank(message = ValidationMessage.MISSING_PARAMETER)
     @Pattern(
             regexp = "^[A-Za-z ]+$",

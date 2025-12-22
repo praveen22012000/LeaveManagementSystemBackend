@@ -43,7 +43,8 @@ public final class EndpointBundle {
     public static final String ROLE_GET= "/get";
 
     //------------------LeaveType------------------------------
-    public static final String LEAVETYPE = BASE_URL + LEAVEMANAGEMENT + "/leavetype";
+    public static final String LEAVE_TYPE = BASE_URL+LEAVEMANAGEMENT+"/leavetype";
+    public static final String LEAVE_TYPE_GETALL = "/get";
     public static final String CREATE_LEAVETYPE = "/add";
 
 

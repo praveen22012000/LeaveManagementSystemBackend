@@ -11,6 +11,7 @@ import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,17 +20,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
 @RestController
-@RequestMapping(EndpointBundle.LEAVETYPE)
+@RequestMapping(EndpointBundle.LEAVE_TYPE)
 @RequiredArgsConstructor
 public class LeaveTypeController {
-    @Autowired
-    private LeaveTypeService leaveTypeService;
+    private final LeaveTypeService leaveTypeService;
+
 
     @PostMapping(EndpointBundle.CREATE_LEAVETYPE)
     public ResponseEntity<LeaveTypeResponseDto> addLeaveType(
@@ -43,7 +45,6 @@ public class LeaveTypeController {
     @GetMapping("/{id}")
     public ResponseEntity<ResponseWrapper<LeaveTypeResponseDto>>
     getLeaveTypeByID(@PathVariable Long id) {
-
         LeaveTypeResponseDto dto = leaveTypeService.getLeaveTypeByid(id);
 
         return ResponseEntity.ok(
@@ -54,6 +55,19 @@ public class LeaveTypeController {
                 )
         );
     }
+
+     @GetMapping(EndpointBundle.LEAVE_TYPE_GETALL)
+    public ResponseEntity<Page<LeaveTypeResponseDto>> getAllLeaveTypes(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+     ){
+         Page<LeaveTypeResponseDto> response=leaveTypeService.getAllLeaveTypes(page, size);
+
+         return ResponseEntity.ok(response);
+     }
+
+
+
 
     @DeleteMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<Void>> deleteLeaveType(@PathVariable Long id) {
@@ -87,4 +101,5 @@ public class LeaveTypeController {
                         ValidationMessage.UPDATED_SUCCESSFULLY,
                         Map.of("leaveType", updatedLeaveType)
                 ));
-    }}
+    }
+}
