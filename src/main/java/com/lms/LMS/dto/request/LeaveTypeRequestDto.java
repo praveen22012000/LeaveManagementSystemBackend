@@ -12,7 +12,7 @@ public class LeaveTypeRequestDto {
     @NotBlank(message = ValidationMessage.MISSING_PARAMETER)
     @Pattern(
             regexp = "^[A-Za-z ]+$",
-            message = "Leave type must contain only letters"
+            message = ValidationMessage.LEAVE_TYPE_LETTERS
     )
     private String leaveType;
 }
