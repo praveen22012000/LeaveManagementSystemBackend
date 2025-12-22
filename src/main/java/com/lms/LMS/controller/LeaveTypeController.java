@@ -16,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
@@ -23,11 +25,21 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping(EndpointBundle.LEAVE_TYPE)
+@RequestMapping(EndpointBundle.LEAVETYPE)
 @RequiredArgsConstructor
 public class LeaveTypeController {
     @Autowired
     private LeaveTypeService leaveTypeService;
+
+    @PostMapping(EndpointBundle.CREATE_LEAVETYPE)
+    public ResponseEntity<LeaveTypeResponseDto> addLeaveType(
+            @Valid @RequestBody LeaveTypeRequestDto requestDto) {
+
+        LeaveTypeResponseDto response = leaveTypeService.addLeaveType(requestDto);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+
     @GetMapping("/{id}")
     public ResponseEntity<ResponseWrapper<LeaveTypeResponseDto>>
     getLeaveTypeByID(@PathVariable Long id) {

@@ -12,6 +12,7 @@ import com.lms.LMS.mapper.LeaveTypeMapper;
 import com.lms.LMS.repositories.LeaveTypeRepository;
 import com.lms.LMS.services.LeaveTypeService;
 import com.lms.LMS.utils.ValidationMessage;
+import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,8 +21,27 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class LeaveTypeServiceImpl implements LeaveTypeService {
+
     private final LeaveTypeRepository leaveTypeRepository;
     private final LeaveTypeMapper leaveTypeMapper;
+
+    @Override
+    public LeaveTypeResponseDto addLeaveType(LeaveTypeRequestDto requestDto) {
+
+        // Check duplicate leave type
+        if (leaveTypeRepository.existsByLeaveType(requestDto.getLeaveType())) {
+            throw new RuntimeException("Leave type already exists");
+        }
+
+        // Convert DTO → Entity
+        LeaveType leaveType = leaveTypeMapper.toEntity(requestDto);
+
+        // Save entity
+        LeaveType savedLeaveType = leaveTypeRepository.save(leaveType);
+
+        // Convert Entity → Response DTO
+        return leaveTypeMapper.toResponseDto(savedLeaveType);
+    }
 
     @Override
     public void deleteLeaveType(Long id) {
