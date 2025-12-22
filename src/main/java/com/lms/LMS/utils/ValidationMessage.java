@@ -143,4 +143,16 @@ public class ValidationMessage {
     //Designation
     public static final String DESIGNATION_ALREADT_EXIST = "Designation already exists in this department";
     public static final String DESIGNATION_NAME_EMPTY = "Designation name cannot be empty";
+
+    //Email-Tharsiga
+    //Email Configuration Validation
+    public static final String DISPLAY_NAME_REQUIRED = "Display name is required";
+    public static final String INVALID_NAME_VALID = "Name can contain only alphabetic characters (A-Z, a-z).";
+    public static final String HOST_NAME_REQUIRED = "Host name is required";
+    public static final String PORT_REQUIRED = "Port is required";
+    public static final String INVALID_PORT = "Port number must be between 1 and 65535";
+    public static final String PROTOCOL_REQUIRED = "Protocol is required";
+    public static final String EMAIL_CONFIGURATION_ALREADY_EXIST = "Email configuration already exists. You cannot add more than one.";
+    public static final String HOSTNAME_ALREADY_EXISTS = "Hostname already exist";
+    public static final String EMAIL_CONFIGURE_NOT_FOUND= "Email configuration not found with id: ";
 }
