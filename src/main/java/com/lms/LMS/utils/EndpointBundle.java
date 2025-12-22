@@ -4,6 +4,7 @@ public final class EndpointBundle {
     public static final String BASE_URL = "/api/v1";
     private static final String SEARCH = "/search";
     public static final String SETTINGS = "/settings";
+    public static final String LEAVEMANAGEMENT = "/leavemanagement";
     public static final String ID = "/{id}";
 
     public static final String AUTH = BASE_URL + "/auth";
@@ -41,4 +42,5 @@ public final class EndpointBundle {
     public static final String ROLE_PUT= "/{id}";
     public static final String ROLE_GET= "/get";
 
+    public static final String LEAVETYPE = BASE_URL+LEAVEMANAGEMENT+"/leavetype";       //EndpointBundle
 }
