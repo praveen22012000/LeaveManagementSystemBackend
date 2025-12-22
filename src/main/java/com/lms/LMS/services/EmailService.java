@@ -9,4 +9,5 @@ public interface EmailService {
     EmailResponseDto createEmail(EmailRequestDto emailRequestDto);
     EmailResponseDto updateEmail(Long id, EmailRequestDto emailRequestDto);
     List<EmailResponseDto> getAllEmails();
+    EmailResponseDto getEmailById(Long id);
 }
