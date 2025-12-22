@@ -66,4 +66,19 @@ public class EmailController {
                 )
         );
     }
+
+    @GetMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<EmailResponseDto>> getEmailById(
+            @PathVariable Long id) {
+        EmailResponseDto email = emailService.getEmailById(id);
+
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        email
+                )
+        );
+    }
+
 }
