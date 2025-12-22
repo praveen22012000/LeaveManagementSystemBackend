@@ -14,7 +14,6 @@ public class Email extends DateAudit {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     private String displayName;
     private String sentEmail;
     private String hostName;
