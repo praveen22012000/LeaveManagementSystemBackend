@@ -6,4 +6,5 @@ import org.springframework.stereotype.Service;
 @Service
 public interface DesignationService {
     DesignationResponseDto designationGetById(Long id);
+    void deleteDesignation(Long id);
 }

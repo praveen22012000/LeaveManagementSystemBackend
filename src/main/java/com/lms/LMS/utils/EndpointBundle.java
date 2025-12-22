@@ -42,6 +42,4 @@ public final class EndpointBundle {
     public static final String ROLE_PUT= "/{id}";
     public static final String ROLE_GET= "/get";
 
-
-
 }
