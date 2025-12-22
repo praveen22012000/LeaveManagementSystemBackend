@@ -1,3 +1,4 @@
+// Updated DesignationServiceImpl.java
 package com.lms.LMS.services;
 
 import com.lms.LMS.dto.request.DesignationRequestDto;
@@ -11,7 +12,8 @@ import com.lms.LMS.repositories.DepartmentRepository;
 import com.lms.LMS.repositories.DesignationRepository;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.BadRequestException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -36,6 +38,12 @@ public class DesignationServiceImpl implements DesignationService {
 
         Designation saved = designationRepository.save(designation);
         return designationMapper.toDto(saved);
+    }
+
+    @Override
+    public Page<DesignationResponseDto> getAllDesignations(Pageable pageable) {
+        Page<Designation> designations = designationRepository.findAll(pageable);
+        return designations.map(designationMapper::toDto);
     }
 
     @Override
@@ -71,5 +79,3 @@ public class DesignationServiceImpl implements DesignationService {
         designationRepository.delete(designation);
     }
 }
-
-

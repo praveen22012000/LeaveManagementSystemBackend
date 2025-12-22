@@ -1,4 +1,6 @@
+// Updated DesignationController.java
 package com.lms.LMS.controller;
+
 import com.lms.LMS.dto.request.DesignationRequestDto;
 import com.lms.LMS.dto.response.DesignationResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
@@ -8,6 +10,9 @@ import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -37,6 +42,29 @@ public class DesignationController {
                 savedDesignation
         );
     }
+
+    @GetMapping
+    public ResponseWrapper<Page<DesignationResponseDto>> getAllDesignations(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        if (page < 0) {
+            throw new RuntimeException(ValidationMessage.INVALID_PAGE_INDEX_MSG);
+        }
+        if (size <= 0) {
+            throw new RuntimeException(ValidationMessage.INVALID_PAGE_SIZE_MSG);
+        }
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<DesignationResponseDto> designations = designationService.getAllDesignations(pageable);
+
+        return new ResponseWrapper<>(
+                RestApiResponseStatusCode.SUCCESS.getCode(),
+                ValidationMessage.RETRIEVED,
+                designations
+        );
+    }
+
     @GetMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<DesignationResponseDto>>getDesignationById(@PathVariable Long id) {
         if (id ==null) {
@@ -64,4 +92,3 @@ public class DesignationController {
         );
     }
 }
-
