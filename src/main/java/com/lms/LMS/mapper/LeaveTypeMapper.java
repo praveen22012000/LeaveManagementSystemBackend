@@ -27,4 +27,3 @@ public interface LeaveTypeMapper {
     @Mapping(target = "updatedAt", ignore = true)
     void updateFromDto(LeaveTypeRequestDto dto, @MappingTarget LeaveType entity);
 }
-///LeaveTypeMapper
