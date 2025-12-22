@@ -1,4 +1,3 @@
-// Updated DesignationController.java
 package com.lms.LMS.controller;
 
 import com.lms.LMS.dto.request.DesignationRequestDto;
@@ -15,8 +14,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +32,20 @@ public class DesignationController {
 
     private final DesignationService designationService;
 
+    @PutMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<?>> updateDesignation(
+            @PathVariable Long id,
+            @Valid @RequestBody DesignationRequestDto designationRequestDto) {
+
+        // Call service with the correct request DTO
+        DesignationResponseDto updateDesignation = designationService.updateDesignation(id, designationRequestDto);
+
+        return ResponseEntity.status(HttpStatus.OK).body(new ResponseWrapper<>(
+                RestApiResponseStatusCode.SUCCESS.getCode(),
+                ValidationMessage.UPDATED_SUCCESSFULLY,
+                updateDesignation
+        ));
+    }
     @PostMapping(EndpointBundle.DESIGNATION_ADD)
     public ResponseWrapper<DesignationResponseDto> addDesignation(
             @Valid @RequestBody DesignationRequestDto designationRequestDto) {
@@ -91,4 +107,5 @@ public class DesignationController {
                 )
         );
     }
+
 }

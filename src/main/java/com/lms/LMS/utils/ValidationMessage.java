@@ -139,6 +139,7 @@ public class ValidationMessage {
     public static final String DEPARTMENT_NAME = "Department Name is Required";
     public static final String NAME = "Name must contain only letters";
 
+
     //Designation
     public static final String DESIGNATION_ALREADT_EXIST = "Designation already exists in this department";
     public static final String DESIGNATION_NAME_EMPTY = "Designation name cannot be empty";

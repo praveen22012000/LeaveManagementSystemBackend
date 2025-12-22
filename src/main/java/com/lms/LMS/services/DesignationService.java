@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public interface DesignationService {
+    DesignationResponseDto updateDesignation(Long id, DesignationRequestDto designationRequestDto);
+
     DesignationResponseDto addDesignation(DesignationRequestDto dto);
 
     Page<DesignationResponseDto> getAllDesignations(Pageable pageable);
