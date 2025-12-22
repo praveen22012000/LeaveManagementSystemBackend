@@ -8,4 +8,6 @@ import org.springframework.stereotype.Service;
 public interface DesignationService {
     DesignationResponseDto addDesignation(DesignationRequestDto dto);
 
+    DesignationResponseDto designationGetById(Long id);
+    void deleteDesignation(Long id);
 }
