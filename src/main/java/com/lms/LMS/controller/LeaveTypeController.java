@@ -42,22 +42,21 @@ public class LeaveTypeController {
                 )
         );
     }
+
     @DeleteMapping(EndpointBundle.ID)
-    public ResponseEntity<ResponseWrapper<?>> deleteLeaveType(@PathVariable Long id) {
+    public ResponseEntity<ResponseWrapper<Void>> deleteLeaveType(@PathVariable Long id) {
 
         leaveTypeService.deleteLeaveType(id);
-        LeaveTypeResponseDto dto = leaveTypeService.getLeaveTypeByid(id);
 
         return ResponseEntity.ok(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),
-                        ValidationMessage.RETRIEVED,
-                        dto
-                        RestApiResponseStatusCode.SUCCESS.getMessage(),
+                        ValidationMessage.DELETE_SUCCESS,
                         null
                 )
         );
     }
+
 
 
 
