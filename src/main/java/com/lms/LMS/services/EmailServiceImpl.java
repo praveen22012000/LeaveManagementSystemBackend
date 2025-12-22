@@ -8,18 +8,26 @@ import com.lms.LMS.mapper.EmailMapper;
 import com.lms.LMS.repositories.EmailRepository;
 import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service
-@RequiredArgsConstructor
-public class EmailServiceImpl implements EmailService {
+import java.util.List;
+import java.util.NoSuchElementException;
 
-    private final EmailRepository emailRepository;
-    private final EmailMapper emailMapper;
-    private final BCryptPasswordEncoder passwordEncoder;
+@Service
+public class EmailServiceImpl implements EmailService{
+
+    @Autowired
+    private EmailRepository emailRepository;
+
+    @Autowired
+    private EmailMapper emailMapper;
+
+    @Autowired
+    private BCryptPasswordEncoder passwordEncoder;
+
 
     // -------------------- Add Email --------------------
     @Override
@@ -91,10 +99,9 @@ public class EmailServiceImpl implements EmailService {
         return emailMapper.toResponseDto(updatedEmail);
     }
 
+    @Override
+    public List<EmailResponseDto> getAllEmails() {
+        List<Email> emailList = emailRepository.findAll();
+        return emailMapper.toResponseDtoList(emailList);
+    }
 }
-
-
-
-
-
-
