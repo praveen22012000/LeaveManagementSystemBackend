@@ -145,4 +145,8 @@ public class ValidationMessage {
     public static final String LEAVE_TYPE_ALREADY_EXISTS = "Leave Type Already Exists";
 
     public static final String LEAVE_TYPE_ID_MISSING="Please mention the LeaveTypeID";
+
+
+    //LeaveTypeUpdate-Yvonne
+    public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
 }

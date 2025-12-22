@@ -9,4 +9,3 @@ public class LeaveTypeResponseDto {
     private long id;
     private String leaveType;
 }
-//LeaveTypeResponseDto

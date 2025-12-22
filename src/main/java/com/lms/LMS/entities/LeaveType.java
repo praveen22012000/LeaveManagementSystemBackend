@@ -19,5 +19,4 @@ public class LeaveType extends DateAudit {
     private long id;
 
     private String leaveType;
-
-}//LeaveTypeEntity
+}

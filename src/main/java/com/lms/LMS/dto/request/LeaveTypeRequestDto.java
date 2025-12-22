@@ -6,4 +6,3 @@ import lombok.Data;
 public class LeaveTypeRequestDto {
     private String leaveType;
 }
-//LeaveTypeRequestDto
