@@ -1,9 +1,11 @@
 package com.lms.LMS.services;
 
+import com.lms.LMS.dto.request.LeaveTypeRequestDto;
 import com.lms.LMS.dto.response.LeaveTypeResponseDto;
 import com.lms.LMS.entities.LeaveType;
 import com.lms.LMS.exceptionHandlers.AlreadyExistsException;
 import com.lms.LMS.exceptionHandlers.MissingFieldException;
+import com.lms.LMS.exceptionHandlers.MissingParameterException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.mapper.LeaveTypeMapper;
 import com.lms.LMS.repositories.LeaveTypeRepository;
@@ -17,24 +19,32 @@ import org.springframework.stereotype.Service;
 public class LeaveTypeServiceImpl implements LeaveTypeService {
     private final LeaveTypeRepository leaveTypeRepository;
     private final LeaveTypeMapper leaveTypeMapper;
+
     @Override
     public LeaveTypeResponseDto getLeaveTypeByid(Long id){
-    public LeaveTypeResponseDto updateLeaveType(Long id, LeaveTypeRequestDto dto) {
 
-        if (dto.getLeaveType() == null || dto.getLeaveType().isBlank()) {
-            throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
-        }
-
-        LeaveType leaveType=leaveTypeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.LEAVE_TYPE_NOT_FOUND));
-        return leaveTypeMapper.toResponseDto(leaveType);
         LeaveType leaveType = leaveTypeRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 ValidationMessage.LEAVE_TYPE_NOT_FOUND
                         ));
 
+        return leaveTypeMapper.toResponseDto(leaveType);
     }
+
+    @Override
+    public LeaveTypeResponseDto updateLeaveType(Long id, LeaveTypeRequestDto dto) {
+
+        if (dto.getLeaveType() == null || dto.getLeaveType().isBlank()) {
+            throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
+        }
+
+        LeaveType leaveType = leaveTypeRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                ValidationMessage.LEAVE_TYPE_NOT_FOUND
+                        ));
+
         String trimmedLeaveType = dto.getLeaveType().trim();
 
         if (!trimmedLeaveType.equalsIgnoreCase(leaveType.getLeaveType())
@@ -50,3 +60,5 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
 
         return leaveTypeMapper.toResponseDto(updatedLeaveType);
     }}
+
+
