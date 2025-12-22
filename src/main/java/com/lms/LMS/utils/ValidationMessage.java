@@ -155,4 +155,15 @@ public class ValidationMessage {
     public static final String EMAIL_CONFIGURATION_ALREADY_EXIST = "Email configuration already exists. You cannot add more than one.";
     public static final String HOSTNAME_ALREADY_EXISTS = "Hostname already exist";
     public static final String EMAIL_CONFIGURE_NOT_FOUND= "Email configuration not found with id: ";
+
+    //LeaveType
+    public static final String LEAVE_TYPE_NOT_FOUND = "Leave Type Not Found";
+
+    public static final String LEAVE_TYPE_ALREADY_EXISTS = "Leave Type Already Exists";
+
+    public static final String LEAVE_TYPE_ID_MISSING="Please mention the LeaveTypeID";
+    public static final String LEAVE_TYPE_LETTERS = "Leave type must contain only letters";
+
+    //LeaveTypeUpdate-Yvonne
+    public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
 }

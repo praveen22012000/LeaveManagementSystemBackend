@@ -22,6 +22,3 @@ public class Email extends DateAudit {
     private String password;
     private String ccMailAddress;
 }
-
-
-
