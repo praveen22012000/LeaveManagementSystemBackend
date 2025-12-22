@@ -11,4 +11,6 @@ public interface DesignationService {
     DesignationResponseDto addDesignation(DesignationRequestDto dto);
 
     Page<DesignationResponseDto> getAllDesignations(Pageable pageable);
+    DesignationResponseDto designationGetById(Long id);
+    void deleteDesignation(Long id);
 }

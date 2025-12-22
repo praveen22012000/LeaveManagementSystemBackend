@@ -14,6 +14,5 @@ public interface DesignationMapper {
     Designation toEntity(DesignationRequestDto dto);
 
     @Mapping(target = "departmentId", source = "department.id")
-    @Mapping(target = "departmentName", source = "department.name")
     DesignationResponseDto toDto(Designation designation);
 }

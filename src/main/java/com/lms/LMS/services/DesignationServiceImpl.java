@@ -5,6 +5,10 @@ import com.lms.LMS.dto.request.DesignationRequestDto;
 import com.lms.LMS.dto.response.DesignationResponseDto;
 import com.lms.LMS.entities.Department;
 import com.lms.LMS.entities.Designation;
+import com.lms.LMS.exceptionHandlers.InvalidParameterException;
+import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
+import com.lms.LMS.exceptionHandlers.InvalidParameterException;
+import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.mapper.DesignationMapper;
 import com.lms.LMS.repositories.DepartmentRepository;
 import com.lms.LMS.repositories.DesignationRepository;
@@ -12,6 +16,7 @@ import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -42,5 +47,38 @@ public class DesignationServiceImpl implements DesignationService {
     public Page<DesignationResponseDto> getAllDesignations(Pageable pageable) {
         Page<Designation> designations = designationRepository.findAll(pageable);
         return designations.map(designationMapper::toDto);
+    }
+
+    @Override
+    public DesignationResponseDto designationGetById(Long id) {
+        Designation designation = designationRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND));
+
+        return designationMapper.toDto(designation);
+    }
+
+    @Override
+    public void deleteDesignation(Long id) {
+        if (id == null || id <= 0) {
+            throw new InvalidParameterException(
+                    ValidationMessage.INVALID_ID
+            );
+        }
+
+        Designation designation = designationRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                ValidationMessage.DESIGNATION_NOT_FOUND
+                        ));
+
+        if (designation.getEmployee() != null && !designation.getEmployee().isEmpty()) {
+            throw new InvalidParameterException(
+                    ValidationMessage.FOREIGN_KEY_CONSTRAINT
+            );
+        }
+
+
+        designationRepository.delete(designation);
     }
 }
