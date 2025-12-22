@@ -138,4 +138,12 @@ public class ValidationMessage {
     //Department
     public static final String DEPARTMENT_NAME = "Department Name is Required";
     public static final String NAME = "Name must contain only letters";
+
+
+    //LeaveTypeUpdate-Yvonne
+    public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
+
+    public static final String LEAVE_TYPE_NOT_FOUND = "Leave Type Not Found";
+
+    public static final String LEAVE_TYPE_ALREADY_EXISTS = "Leave Type Already Exists";
 }
