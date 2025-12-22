@@ -4,6 +4,7 @@ public final class EndpointBundle {
     public static final String BASE_URL = "/api/v1";
     private static final String SEARCH = "/search";
     public static final String SETTINGS = "/settings";
+    public static final String LEAVEMANAGEMENT = "/leavemanagement";
     public static final String ID = "/{id}";
 
     public static final String AUTH = BASE_URL + "/auth";
@@ -21,7 +22,6 @@ public final class EndpointBundle {
     public static final String COMPANY = BASE_URL+SETTINGS+"/company";
     public static final String ROLE = BASE_URL+SETTINGS+"/roles";
     public static final String DEPARTMENT= BASE_URL + SETTINGS+"/department";
-    public static final String LEAVETYPE = BASE_URL+SETTINGS+"/leavetype";
 
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
@@ -42,6 +42,5 @@ public final class EndpointBundle {
     public static final String ROLE_PUT= "/{id}";
     public static final String ROLE_GET= "/get";
 
-
-
+    public static final String LEAVETYPE = BASE_URL+LEAVEMANAGEMENT+"/leavetype";       //EndpointBundle
 }
