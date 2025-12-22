@@ -1,0 +1,40 @@
+package com.lms.LMS.controller;
+
+import com.lms.LMS.dto.response.DesignationResponseDto;
+import com.lms.LMS.enums.RestApiResponseStatusCode;
+import com.lms.LMS.exceptionHandlers.MissingParameterException;
+import com.lms.LMS.services.DesignationService;
+import com.lms.LMS.utils.EndpointBundle;
+import com.lms.LMS.utils.ResponseWrapper;
+import com.lms.LMS.utils.ValidationMessage;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping(EndpointBundle.DESIGNATION)
+@RequiredArgsConstructor
+public class DesignationController {
+  @Autowired
+  private DesignationService designationService;
+
+  @GetMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<DesignationResponseDto>>getDesignationById(@PathVariable Long id) {
+      if (id ==null) {
+          throw new MissingParameterException(ValidationMessage.DESIGNATION_NOT_FOUND);
+      }
+
+      DesignationResponseDto dto=designationService.designationGetById(id);
+      return ResponseEntity.ok(
+              new ResponseWrapper<>(
+                      RestApiResponseStatusCode.SUCCESS.getCode(),
+                      ValidationMessage.RETRIEVED,
+                      dto
+              )
+      );
+  }
+}
