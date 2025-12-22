@@ -34,7 +34,7 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
         // Check if leave type exists
         LeaveType leaveType = leaveTypeRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(ValidationMessage.NOT_FOUND + id));
+                        new ResourceNotFoundException(ValidationMessage.LEAVE_TYPE_NOT_FOUND + id));
 
         // Optional: Check if this leave type is being used in leave requests
         // If you have a LeaveRequest entity that references LeaveType, add a check:
@@ -45,45 +45,47 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
 
         leaveTypeRepository.delete(leaveType);
     }
-        @Override
-        public LeaveTypeResponseDto getLeaveTypeByid(Long id){
 
-            LeaveType leaveType = leaveTypeRepository.findById(id)
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    ValidationMessage.LEAVE_TYPE_NOT_FOUND
-                            ));
+    @Override
+    public LeaveTypeResponseDto getLeaveTypeByid(Long id){
 
-            return leaveTypeMapper.toResponseDto(leaveType);
+        LeaveType leaveType = leaveTypeRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                ValidationMessage.LEAVE_TYPE_NOT_FOUND
+                        ));
+
+        return leaveTypeMapper.toResponseDto(leaveType);
+    }
+
+    @Override
+    public LeaveTypeResponseDto updateLeaveType(Long id, LeaveTypeRequestDto dto) {
+
+        if (dto.getLeaveType() == null || dto.getLeaveType().isBlank()) {
+            throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
         }
 
-        @Override
-        public LeaveTypeResponseDto updateLeaveType(Long id, LeaveTypeRequestDto dto) {
+        LeaveType leaveType = leaveTypeRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                ValidationMessage.LEAVE_TYPE_NOT_FOUND
+                        ));
 
-            if (dto.getLeaveType() == null || dto.getLeaveType().isBlank()) {
-                throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
-            }
+        String trimmedLeaveType = dto.getLeaveType().trim();
 
-            LeaveType leaveType = leaveTypeRepository.findById(id)
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    ValidationMessage.LEAVE_TYPE_NOT_FOUND
-                            ));
+        if (!trimmedLeaveType.equalsIgnoreCase(leaveType.getLeaveType())
+                && leaveTypeRepository.existsByLeaveType(trimmedLeaveType)) {
+            throw new AlreadyExistsException(
+                    ValidationMessage.LEAVE_TYPE_ALREADY_EXISTS
+            );
+        }
 
-            String trimmedLeaveType = dto.getLeaveType().trim();
+        leaveType.setLeaveType(trimmedLeaveType);
 
-            if (!trimmedLeaveType.equalsIgnoreCase(leaveType.getLeaveType())
-                    && leaveTypeRepository.existsByLeaveType(trimmedLeaveType)) {
-                throw new AlreadyExistsException(
-                        ValidationMessage.LEAVE_TYPE_ALREADY_EXISTS
-                );
-            }
+        LeaveType updatedLeaveType = leaveTypeRepository.save(leaveType);
 
-            leaveType.setLeaveType(trimmedLeaveType);
-
-            LeaveType updatedLeaveType = leaveTypeRepository.save(leaveType);
-
-            return leaveTypeMapper.toResponseDto(updatedLeaveType);
-        }}
+        return leaveTypeMapper.toResponseDto(updatedLeaveType);
+    }
 
 
+}
