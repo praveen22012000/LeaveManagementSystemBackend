@@ -45,7 +45,7 @@ public class DesignationServiceImpl implements DesignationService {
         Department department = departmentRepository.findById(designationRequestDto.getDepartmentId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DEPARTMENT_NOT_FOUND));
 
-        boolean alreadyExists = designationRepository.existsByNameAndDepartmentIdAndIdNot(
+        boolean alreadyExists = designationRepository.existsByNameAndDepartment_IdAndIdNot(
                 designationRequestDto.getName(),
                 designationRequestDto.getDepartmentId(),
                 id
