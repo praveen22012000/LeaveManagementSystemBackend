@@ -7,8 +7,6 @@ import com.lms.LMS.entities.Department;
 import com.lms.LMS.entities.Designation;
 import com.lms.LMS.exceptionHandlers.InvalidParameterException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
-import com.lms.LMS.exceptionHandlers.InvalidParameterException;
-import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.mapper.DesignationMapper;
 import com.lms.LMS.repositories.DepartmentRepository;
 import com.lms.LMS.repositories.DesignationRepository;
@@ -16,7 +14,6 @@ import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 
 @Service
