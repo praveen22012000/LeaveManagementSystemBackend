@@ -1,5 +1,5 @@
 package com.lms.LMS.controller;
-
+import com.lms.LMS.dto.request.DesignationRequestDto;
 import com.lms.LMS.dto.response.DesignationResponseDto;
 import com.lms.LMS.enums.RestApiResponseStatusCode;
 import com.lms.LMS.exceptionHandlers.MissingParameterException;
@@ -8,7 +8,8 @@ import com.lms.LMS.utils.EndpointBundle;
 import com.lms.LMS.utils.ResponseWrapper;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,24 +22,36 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(EndpointBundle.DESIGNATION)
 @RequiredArgsConstructor
 public class DesignationController {
-  @Autowired
-  private DesignationService designationService;
 
-  @GetMapping(EndpointBundle.ID)
+    private final DesignationService designationService;
+
+    @PostMapping(EndpointBundle.DESIGNATION_ADD)
+    public ResponseWrapper<DesignationResponseDto> addDesignation(
+            @Valid @RequestBody DesignationRequestDto designationRequestDto) {
+
+        DesignationResponseDto savedDesignation = designationService.addDesignation(designationRequestDto);
+
+        return new ResponseWrapper<>(
+                RestApiResponseStatusCode.CREATED.getCode(),
+                ValidationMessage.SAVED_SUCCESSFUL,
+                savedDesignation
+        );
+    }
+    @GetMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<DesignationResponseDto>>getDesignationById(@PathVariable Long id) {
-      if (id ==null) {
-          throw new MissingParameterException(ValidationMessage.DESIGNATION_NOT_FOUND);
-      }
+        if (id ==null) {
+            throw new MissingParameterException(ValidationMessage.DESIGNATION_NOT_FOUND);
+        }
 
-      DesignationResponseDto dto=designationService.designationGetById(id);
-      return ResponseEntity.ok(
-              new ResponseWrapper<>(
-                      RestApiResponseStatusCode.SUCCESS.getCode(),
-                      ValidationMessage.RETRIEVED,
-                      dto
-              )
-      );
-  }
+        DesignationResponseDto dto=designationService.designationGetById(id);
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        dto
+                )
+        );
+    }
     @DeleteMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<Object>> deleteDesignation(@PathVariable Long id) {
         designationService.deleteDesignation(id);
@@ -51,3 +64,4 @@ public class DesignationController {
         );
     }
 }
+
