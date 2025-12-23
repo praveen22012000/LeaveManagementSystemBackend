@@ -47,8 +47,8 @@ public class EmailServiceImpl implements EmailService{
         }
         // Map DTO → Entity
         Email email = emailMapper.toEntity(dto);
-        // 🔐 BCrypt encode password BEFORE saving
-        email.setPassword(passwordEncoder.encode(dto.getPassword()));
+        // Save password as plain text
+        email.setPassword(dto.getPassword());
         // Save entity
         Email savedEmail = emailRepository.save(email);
         // Map Entity → Response DTO
@@ -92,7 +92,7 @@ public class EmailServiceImpl implements EmailService{
 
         // -------------------- Password update rule --------------------
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
-            existingEmail.setPassword(passwordEncoder.encode(dto.getPassword()));
+            existingEmail.setPassword(dto.getPassword());
         }
 
         Email updatedEmail = emailRepository.save(existingEmail);
