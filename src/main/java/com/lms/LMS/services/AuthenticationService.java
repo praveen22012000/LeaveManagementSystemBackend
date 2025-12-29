@@ -2,10 +2,12 @@ package com.lms.LMS.services;
 
 import com.lms.LMS.dto.request.LoginDto;
 import com.lms.LMS.dto.response.AuthenticationResponseDto;
+import com.lms.LMS.entities.Email;
 import com.lms.LMS.entities.Employee;
 import com.lms.LMS.entities.Token;
 import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.mapper.AuthenticationMapper;
+import com.lms.LMS.repositories.EmailRepository;
 import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.repositories.TokenRepository;
 
@@ -24,6 +26,8 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+import static com.lms.LMS.config.EmailConfig.createMailSender;
+
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
@@ -34,6 +38,7 @@ public class AuthenticationService {
     private final JavaMailSender mailSender;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final EmailRepository emailRepository;
 
     private final Map<String, OtpInfo> otpStorage = new HashMap<>();
 
@@ -102,28 +107,42 @@ public class AuthenticationService {
     // ------------------------------------------------------------
     // SEND OTP
     public void sendOtpToEmail(String email) {
+
         if (email == null || email.trim().isEmpty()) {
             throw new MissingFieldException("Email is required");
         }
 
-        // Check if email exists
         employeeRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Email not registered"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Email not registered"));
 
         // Generate OTP
         String otp = generateOtp();
 
-        // Store for 5 minutes
-        otpStorage.put(email, new OtpInfo(otp, Instant.now().plus(30, ChronoUnit.MINUTES)));
+        otpStorage.put(email,
+                new OtpInfo(otp, Instant.now().plus(5, ChronoUnit.MINUTES)));
 
-        // Send email
+        // 🔹 Fetch email configuration from DB
+        Email emailConfig = emailRepository.findAll()
+                .stream()
+                .findFirst()
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Email configuration not found"));
+
+        // 🔹 Create MailSender dynamically
+        JavaMailSender dynamicMailSender = createMailSender(emailConfig);
+
+        // 🔹 Prepare email
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(email);
+        message.setFrom(emailConfig.getSentEmail());
         message.setSubject("Your OTP Code");
         message.setText("Your OTP is: " + otp + "\nValid for 5 minutes.");
 
-        mailSender.send(message);
+        // 🔹 Send
+        dynamicMailSender.send(message);
     }
+
 
     // ------------------------------------------------------------
     // VERIFY OTP
