@@ -10,6 +10,7 @@ public class ValidationMessage {
     public static final String DELETE_SUCCESS = "Delete successfully";
     public static final String DELETE_FAILED = "Delete Failed";
     public static final String RETRIEVED = "Retrieved Successfully";
+    public static final String RETRIEVED_SUCCESSFUL = "Retrieved Successfully";
     public static final String RETRIEVED_FAILED = "Retrieve Failed";
     public static final String NOT_FOUND = "Not found";
     public static final String NO_RECORD_FOUND = "Role does not exist..!";

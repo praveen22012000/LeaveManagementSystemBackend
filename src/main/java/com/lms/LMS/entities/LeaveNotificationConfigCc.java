@@ -1,6 +1,7 @@
 package com.lms.LMS.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.lms.LMS.utils.DateAudit;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "leave_notification_config_cc")
-public class LeaveNotificationConfigCc
+public class LeaveNotificationConfigCc extends DateAudit
 {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,3 +31,4 @@ public class LeaveNotificationConfigCc
     @JoinColumn(name = "cc_role_id", nullable = false)
     private Role ccRole; // The role that will receive CC emails
 }
+

@@ -1,0 +1,249 @@
+package com.lms.LMS.services;
+
+import com.lms.LMS.dto.request.LeaveRequestDto;
+import com.lms.LMS.dto.response.LeaveRequestResponseDto;
+import com.lms.LMS.entities.*;
+import com.lms.LMS.enums.LeaveStatus;
+import com.lms.LMS.exceptionHandlers.InvalidParameterException;
+import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
+import com.lms.LMS.mapper.LeaveRequestMapper;
+import com.lms.LMS.repositories.*;
+import com.lms.LMS.utils.ValidationMessage;
+import lombok.RequiredArgsConstructor;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class LeaveRequestServiceImpl implements LeaveRequestService {
+    private final LeaveRequestRepository leaveRequestRepository;
+    private final LeaveRequestCcRepository leaveRequestCcRepository;
+    private final LeaveTypeRepository leaveTypeRepository;
+    private final EmployeeRepository employeeRepository;
+    private final LeaveRequestMapper leaveRequestMapper;
+    private final JavaMailSender mailSender;
+    private final EmailRepository emailRepository;
+    private final LeaveNotificationConfigRepository notificationConfigRepository;
+
+    @Override
+    @Transactional
+    public LeaveRequestResponseDto createLeaveRequest(LeaveRequestDto dto, String userEmail) {
+        // Validate date range
+        if (dto.getStartDate().isAfter(dto.getEndDate())) {
+            throw new InvalidParameterException(ValidationMessage.INVALID_DATE_RANGE);
+        }
+
+        // Validate half-day type
+        if (dto.getHalfDay() && dto.getHalfDayType() == null) {
+            throw new InvalidParameterException(ValidationMessage.HALF_DAY_TYPE_REQUIRED);
+        }
+
+        // Validate leave type exists
+        LeaveType leaveType = leaveTypeRepository.findById(dto.getLeaveTypeId())
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.LEAVE_TYPE_NOT_FOUND));
+
+        // Fetch employee from authenticated user's email
+        Employee employee = employeeRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
+
+        // Lookup notification configuration for the employee's company
+        LeaveNotificationConfig config = notificationConfigRepository
+                .findByCompanyIdAndIsActiveTrue(employee.getCompany().getId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.NOTIFICATION_CONFIG_NOT_CONFIGURED));
+
+        // Validate to_email employee exists and has configured role
+        Employee toEmailEmployee = employeeRepository.findByEmail(dto.getToEmail())
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.INVALID_TO_EMAIL));
+
+        if (!hasRole(toEmailEmployee, config.getToRole().getName())) {
+            throw new InvalidParameterException(
+                    "To email must be an employee with " + config.getToRole().getName() + " role");
+        }
+
+        // Get list of allowed CC role names from configuration
+        List<String> allowedCcRoles = config.getCcRoles().stream()
+                .map(cc -> cc.getCcRole().getName())
+                .collect(Collectors.toList());
+
+        // Validate cc_email employees exist and have one of the configured roles
+        List<Employee> ccEmployees = new ArrayList<>();
+        for (String ccEmail : dto.getCcEmails()) {
+            Employee ccEmployee = employeeRepository.findByEmail(ccEmail)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            ValidationMessage.INVALID_CC_EMAIL + ": " + ccEmail));
+
+            boolean hasAllowedRole = ccEmployee.getRole().stream()
+                    .anyMatch(role -> allowedCcRoles.contains(role.getName()));
+
+            if (!hasAllowedRole) {
+                throw new InvalidParameterException(
+                        "CC email " + ccEmail + " must have one of these roles: "
+                                + String.join(", ", allowedCcRoles));
+            }
+            ccEmployees.add(ccEmployee);
+        }
+
+        // Create leave request entity
+        LeaveRequest leaveRequest = leaveRequestMapper.toEntity(dto);
+        leaveRequest.setLeaveType(leaveType);
+        leaveRequest.setEmployee(employee);
+        leaveRequest.setToEmail(toEmailEmployee);
+        leaveRequest.setStatus(LeaveStatus.PENDING);
+        leaveRequest.setIsDeleted(false);
+
+        // Calculate leave duration
+        Integer duration = calculateLeaveDuration(dto.getStartDate(), dto.getEndDate(), dto.getHalfDay());
+        leaveRequest.setLeaveDuration(duration);
+
+        // Save leave request
+        LeaveRequest savedLeaveRequest = leaveRequestRepository.save(leaveRequest);
+
+        // Create CC email entries
+        List<LeaveRequestCc> ccList = ccEmployees.stream()
+                .map(ccEmployee -> {
+                    LeaveRequestCc cc = new LeaveRequestCc();
+                    cc.setLeaveRequest(savedLeaveRequest);
+                    cc.setEmployee(ccEmployee);
+                    return cc;
+                })
+                .collect(Collectors.toList());
+
+        leaveRequestCcRepository.saveAll(ccList);
+        savedLeaveRequest.setCcEmails(ccList);
+
+        // Send email notifications
+        sendLeaveRequestEmail(savedLeaveRequest, toEmailEmployee, ccEmployees);
+
+        return leaveRequestMapper.toResponseDto(savedLeaveRequest);
+    }
+
+    @Override
+    public List<String> getCcEmails(String userEmail) {
+        // 1. Fetch employee from authenticated user's email
+        Employee employee = employeeRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
+
+        // 2. Lookup notification configuration for the employee's company
+        LeaveNotificationConfig config = notificationConfigRepository
+                .findByCompanyIdAndIsActiveTrue(employee.getCompany().getId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.NOTIFICATION_CONFIG_NOT_CONFIGURED));
+
+        // 3. Get the list of logged-in user's role IDs
+        List<Long> userRoleIds = employee.getRole().stream()
+                .map(Role::getId)
+                .collect(Collectors.toList());
+
+        // 4. Filter config for CC roles based on user's roles
+        List<Long> ccRoleIds = config.getCcRoles().stream()
+                .filter(ccConfig -> userRoleIds.contains(ccConfig.getForRole().getId()))
+                .map(ccConfig -> ccConfig.getCcRole().getId())
+                .collect(Collectors.toList());
+
+        if (ccRoleIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 5. Fetch employees with the determined CC roles in the same company
+        List<Employee> ccEmployees = employeeRepository.findDistinctByCompanyIdAndRoleIdIn(
+                employee.getCompany().getId(), ccRoleIds);
+
+        // 6. Extract emails
+        return ccEmployees.stream()
+                .map(Employee::getEmail)
+                .collect(Collectors.toList());
+    }
+
+    private boolean hasRole(Employee employee, String roleName) {
+        if (employee.getRole() == null) {
+            return false;
+        }
+        return employee.getRole().stream()
+                .anyMatch(role -> roleName.equals(role.getName()));
+    }
+
+    private Integer calculateLeaveDuration(LocalDate startDate, LocalDate endDate, Boolean halfDay) {
+        if (halfDay) {
+            return 1; // Half day is represented as 1 (0.5 days in display)
+        }
+
+        // Calculate days between dates (inclusive)
+        long daysBetween = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        return (int) daysBetween;
+    }
+
+    private void sendLeaveRequestEmail(LeaveRequest leaveRequest, Employee toEmployee, List<Employee> ccEmployees) {
+        try {
+            // Get email configuration
+            List<Email> emailConfigs = emailRepository.findAll();
+            if (emailConfigs.isEmpty()) {
+                throw new RuntimeException("Email configuration not found");
+            }
+
+            Email emailConfig = emailConfigs.get(0);
+
+            // Prepare email recipients
+            List<String> recipients = new ArrayList<>();
+            recipients.add(toEmployee.getEmail());
+            ccEmployees.forEach(emp -> recipients.add(emp.getEmail()));
+
+            // Create email message
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(emailConfig.getSentEmail());
+            message.setTo(toEmployee.getEmail());
+
+            if (!ccEmployees.isEmpty()) {
+                String[] ccEmails = ccEmployees.stream()
+                        .map(Employee::getEmail)
+                        .toArray(String[]::new);
+                message.setCc(ccEmails);
+            }
+
+            message.setSubject("New Leave Request - " + leaveRequest.getEmployee().getFirstName() + " " +
+                    leaveRequest.getEmployee().getLastName());
+
+            String emailBody = buildEmailBody(leaveRequest);
+            message.setText(emailBody);
+
+            // Send email
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            // Log error but don't fail the request creation
+            System.err.println("Failed to send email: " + e.getMessage());
+        }
+    }
+
+    private String buildEmailBody(LeaveRequest leaveRequest) {
+        StringBuilder body = new StringBuilder();
+        body.append("Dear HR,\n\n");
+        body.append("A new leave request has been submitted:\n\n");
+        body.append("Employee: ").append(leaveRequest.getEmployee().getFirstName())
+                .append(" ").append(leaveRequest.getEmployee().getLastName()).append("\n");
+        body.append("Email: ").append(leaveRequest.getEmployee().getEmail()).append("\n");
+        body.append("Leave Type: ").append(leaveRequest.getLeaveType().getLeaveType()).append("\n");
+        body.append("Start Date: ").append(leaveRequest.getStartDate()).append("\n");
+        body.append("End Date: ").append(leaveRequest.getEndDate()).append("\n");
+        body.append("Duration: ").append(leaveRequest.getLeaveDuration()).append(" day(s)\n");
+
+        if (leaveRequest.getHalfDay()) {
+            body.append("Half Day: Yes (").append(leaveRequest.getHalfDayType()).append(")\n");
+        }
+
+        body.append("Reason: ").append(leaveRequest.getReason()).append("\n\n");
+        body.append("Please review and take appropriate action.\n\n");
+        body.append("Best regards,\n");
+        body.append("LMS System");
+
+        return body.toString();
+    }
+}
