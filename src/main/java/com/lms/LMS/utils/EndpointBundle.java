@@ -50,6 +50,9 @@ public final class EndpointBundle {
     public static final String LEAVE_TYPE = BASE_URL+LEAVEMANAGEMENT+"/leavetype";
     public static final String LEAVE_TYPE_GETALL = "/get";
     public static final String CREATE_LEAVETYPE = "/add";
+    //------------------LeaveType------------------------------
+    public static final String LEAVE_POLICY=BASE_URL+SETTINGS+"/leavepolicy";
+
 
 
 }
