@@ -169,6 +169,14 @@ public class ValidationMessage {
 
     //LeavePolicy
     public static final String LEAVE_TYPE_ID_REQUIRED ="Leave type id required";
-    public static final String INVALID_DAYS_ALLOWED = "invalid days allowed";
+    public static final String INVALID_DAYS_ALLOWED = "Invalid days allowed";
     public static final String LEAVE_POLICY_NOT_FOUND_ANY = "Leave policy not found";
+
+    //Leave Request
+//    public static final String LEAVE_TYPE_ID_REQUIRED = "LEAVE_TYPE_ID_REQUIRED";
+//    public static final String INVALID_DAYS_ALLOWED = "INVALID_DAYS_ALLOWED";
+    public static final String LEAVE_POLICY_NOT_FOUND = "Leave policy not found with id";
+    public static final String MIN_EXPERIENCE_N0_NEGATIVE = "Minimum experience cannot be negative";
+    public static final String MAX_EXPERIENCE_N0_NEGATIVE = "Maximum experience cannot be negative";
+    public static final String MAX_CARRY_FORWARD_NO_NEGATIVE= "Max carry forward days cannot be negative";
 }
