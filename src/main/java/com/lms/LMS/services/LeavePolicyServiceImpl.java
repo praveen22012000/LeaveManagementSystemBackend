@@ -1,18 +1,26 @@
 package com.lms.LMS.services;
 
 import com.lms.LMS.dto.request.LeavePolicyRequestDto;
+import com.lms.LMS.dto.request.LeavePolicyRequestDto;
 import com.lms.LMS.dto.response.LeavePolicyResponseDto;
 import com.lms.LMS.entities.LeavePolicy;
 import com.lms.LMS.entities.LeaveType;
+import com.lms.LMS.entities.LeavePolicy;
+import com.lms.LMS.entities.LeaveType;
 import com.lms.LMS.exceptionHandlers.InvalidParameterException;
+import com.lms.LMS.exceptionHandlers.LeavePolicyAlreadyExistsException;
 import com.lms.LMS.exceptionHandlers.LeavePolicyAlreadyExistsException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.mapper.LeavePolicyMapper;
 import com.lms.LMS.repositories.LeavePolicyRepository;
 import com.lms.LMS.repositories.LeaveTypeRepository;
+import com.lms.LMS.repositories.LeaveTypeRepository;
 import com.lms.LMS.utils.ValidationMessage;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -23,15 +31,52 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
     private final LeavePolicyMapper leavePolicyMapper;
 
     @Override
+    public Page<LeavePolicyResponseDto> getAllLeavePolicies(int page, int size) {
+
+        // Validate page & size
+        if (size <= 0 && page < 0) {
+            throw new InvalidParameterException(
+                    ValidationMessage.INVALID_PAGE_AND_SIZE
+            );
+        }
+
+        if (size <= 0) {
+            throw new InvalidParameterException(
+                    ValidationMessage.INVALID_PAGE_SIZE_MSG
+            );
+        }
+
+        if (page < 0) {
+            throw new InvalidParameterException(
+                    ValidationMessage.INVALID_PAGE_INDEX_MSG
+            );
+        }
+
+        PageRequest pageable = PageRequest.of(page, size);
+
+        Page<LeavePolicyResponseDto> result =
+                leavePolicyRepository.findAll(pageable)
+                        .map(leavePolicyMapper::toResponseDto);
+
+        if (result.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    ValidationMessage.LEAVE_POLICY_NOT_FOUND_ANY
+            );
+        }
+
+        return result;
+    }
+
+    @Override
     public LeavePolicyResponseDto updateLeavePolicy(Long id, LeavePolicyRequestDto requestDto) {
 
         LeavePolicy leavePolicy = leavePolicyRepository.findByIdAndIsDeletedFalse(id).orElseThrow(() ->
-                new EntityNotFoundException(ValidationMessage.LEAVE_POLICY_NOT_FOUND)
-        );
+                        new EntityNotFoundException(ValidationMessage.LEAVE_POLICY_NOT_FOUND)
+                );
 
         LeaveType leaveType = leaveTypeRepository.findById(requestDto.getLeaveTypeId()).orElseThrow(() ->
-                new EntityNotFoundException("Leave type not found with id: " + requestDto.getLeaveTypeId())
-        );
+                        new EntityNotFoundException("Leave type not found with id: " + requestDto.getLeaveTypeId())
+                );
 
         leavePolicy.setLeaveType(leaveType);
         leavePolicy.setMinExperience(requestDto.getMinExperience());
@@ -85,7 +130,6 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 
     }
 
-
     @Override
     public LeavePolicyResponseDto addLeavePolicy(LeavePolicyRequestDto requestDto) {
 
@@ -126,5 +170,4 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 
         return leavePolicyMapper.toResponseDto(savedPolicy);
     }
-
 }
