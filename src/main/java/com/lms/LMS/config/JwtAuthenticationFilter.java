@@ -73,7 +73,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             // Block revoked tokens
             Token tokenEntity = tokenRepository.findByToken(jwt).orElse(null);
-            if (tokenEntity == null || tokenEntity.is_revoked()) {
+            if (tokenEntity == null || tokenEntity.getRevoked()) {
                 request.setAttribute("exception", "TOKEN_REVOKED");
                 filterChain.doFilter(request, response);
                 return;
