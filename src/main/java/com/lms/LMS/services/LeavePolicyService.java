@@ -7,4 +7,5 @@ import org.springframework.stereotype.Service;
 @Service
 public interface LeavePolicyService {
     LeavePolicyResponseDto getLeavePolicyById(Long id);
+    void deleteLeavePolicy(Long id);
 }

@@ -24,6 +24,7 @@ public final class EndpointBundle {
     public static final String DEPARTMENT= BASE_URL + SETTINGS+"/department";
     public static final String DESIGNATION = BASE_URL+SETTINGS+"/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
+    public static final String LEAVEPOLICY= BASE_URL+SETTINGS + "/leavepolicy";
 
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
