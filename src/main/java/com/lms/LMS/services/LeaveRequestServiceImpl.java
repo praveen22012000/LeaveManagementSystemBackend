@@ -1,6 +1,5 @@
 package com.lms.LMS.services;
 
-
 import com.lms.LMS.dto.request.LeaveRequestDto;
 import com.lms.LMS.dto.response.LeaveRequestResponseDto;
 import com.lms.LMS.entities.*;
@@ -24,8 +23,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class LeaveRequestServiceImpl implements LeaveRequestService
-{
+public class LeaveRequestServiceImpl implements LeaveRequestService {
     private final LeaveRequestRepository leaveRequestRepository;
     private final LeaveRequestCcRepository leaveRequestCcRepository;
     private final LeaveTypeRepository leaveTypeRepository;
@@ -128,7 +126,42 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
         return leaveRequestMapper.toResponseDto(savedLeaveRequest);
     }
 
+    @Override
+    public List<String> getCcEmails(String userEmail) {
+        // 1. Fetch employee from authenticated user's email
+        Employee employee = employeeRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
 
+        // 2. Lookup notification configuration for the employee's company
+        LeaveNotificationConfig config = notificationConfigRepository
+                .findByCompanyIdAndIsActiveTrue(employee.getCompany().getId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.NOTIFICATION_CONFIG_NOT_CONFIGURED));
+
+        // 3. Get the list of logged-in user's role IDs
+        List<Long> userRoleIds = employee.getRole().stream()
+                .map(Role::getId)
+                .collect(Collectors.toList());
+
+        // 4. Filter config for CC roles based on user's roles
+        List<Long> ccRoleIds = config.getCcRoles().stream()
+                .filter(ccConfig -> userRoleIds.contains(ccConfig.getForRole().getId()))
+                .map(ccConfig -> ccConfig.getCcRole().getId())
+                .collect(Collectors.toList());
+
+        if (ccRoleIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 5. Fetch employees with the determined CC roles in the same company
+        List<Employee> ccEmployees = employeeRepository.findDistinctByCompanyIdAndRoleIdIn(
+                employee.getCompany().getId(), ccRoleIds);
+
+        // 6. Extract emails
+        return ccEmployees.stream()
+                .map(Employee::getEmail)
+                .collect(Collectors.toList());
+    }
 
     private boolean hasRole(Employee employee, String roleName) {
         if (employee.getRole() == null) {
