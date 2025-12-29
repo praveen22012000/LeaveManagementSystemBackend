@@ -262,7 +262,7 @@ public class GlobalExceptionHandler {
     }
 
 
-
+//LeavePolicyAlreadyExistsException
     @ExceptionHandler(LeavePolicyAlreadyExistsException.class)
     public ResponseEntity<ResponseWrapper<?>> handleLeavePolicyAlreadyExists(LeavePolicyAlreadyExistsException ex) {
 
