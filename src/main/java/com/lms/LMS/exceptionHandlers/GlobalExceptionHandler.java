@@ -260,4 +260,20 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(wrapper);
     }
+
+
+
+    @ExceptionHandler(LeavePolicyAlreadyExistsException.class)
+    public ResponseEntity<ResponseWrapper<?>> handleLeavePolicyAlreadyExists(LeavePolicyAlreadyExistsException ex) {
+
+        ErrorDetails detail = new ErrorDetails(new Date(), ex.getMessage(), errorCodes.getAlreadyExists());
+
+        return ResponseEntity.badRequest().body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.BAD_REQUEST.getCode(),
+                        ValidationMessage.ALREADY_EXIST,
+                        Collections.singletonList(detail)
+                ));
+    }
+
 }
