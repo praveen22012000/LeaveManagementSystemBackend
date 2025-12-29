@@ -15,4 +15,7 @@ public interface LeaveRequestService {
 
     // Non-paginated
     List<LeaveRequestResponseDto> getAllLeaveRequests();
+    public void deleteLeaveRequest(Long leaveRequestId, String userEmail);
+
+    LeaveRequestResponseDto getLeaveRequestById(Long id);
 }

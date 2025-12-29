@@ -114,6 +114,7 @@ public class ValidationMessage {
     public static final String COMPANY_NOT_FIND = "Company not found";
     // public static final String COMPANY_NOT_FOUND = "Company not found with id";
 
+
     public static final String COMPANY_EXIST = "Company already exists";
     public static final String EMAIL_EXIST = "Email already exists";
     public static final String COMPANY_NAME_INVALID = "Company name must be letters";
@@ -188,4 +189,7 @@ public class ValidationMessage {
     public static final String TO_EMAIL_ROLE_MISMATCH = "To email must match configured role";
     public static final String CC_EMAIL_ROLE_MISMATCH = "CC emails must match configured roles";
     public static final String DUPLICATE_NOTIFICATION_CONFIG = "Notification configuration already exists for this company";
+
+
+
 }

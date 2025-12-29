@@ -9,7 +9,7 @@ public final class EndpointBundle {
 
     public static final String AUTH = BASE_URL + "/auth";
 
-    // ------------------Login-----------------------------
+    //------------------Login-----------------------------
     public static final String LOGIN = "/login";
     public static final String LOGOUT = "/logout";
 
@@ -25,7 +25,7 @@ public final class EndpointBundle {
     public static final String DESIGNATION = BASE_URL + SETTINGS + "/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
 
-    // ------------------Add employee-----------------------
+    //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
 
     // ------------------GET all Role Employee-----------------------
@@ -36,10 +36,10 @@ public final class EndpointBundle {
     public static final String EMPLOYEE_PUT = "/employees/{id}";
     public static final String EMPLOYEE_GET = "/company/{companyId}/roles/{roleId}/employees";
 
-    // ------------------Company---------------------------
+    //------------------Company---------------------------
     public static final String ADD = "/add";
 
-    // ------------------Role Actions---------------------------
+    //------------------Role Actions---------------------------
     public static final String ROLE_ADD = "/add";
     public static final String ROLE_PUT = "/{id}";
     public static final String ROLE_GET = "/get";
@@ -51,7 +51,11 @@ public final class EndpointBundle {
     public static final String LEAVE_TYPE_GETALL = "/get";
     public static final String CREATE_LEAVETYPE = "/add";
 
-    // ------------------LeaveRequest----------------------------
-    public static final String LEAVE_REQUEST = BASE_URL + LEAVEMANAGEMENT + "/leaverequests";
-    public static final String CREATE_LEAVE_REQUEST = "/create";
+    public static final String LEAVE_REQUEST = BASE_URL + LEAVEMANAGEMENT + "/leaverequest";
+    public static final String CREATE_LEAVE_REQUEST = "/add";
+
+    public static final String DELETE_LEAVE_REQUEST = "/{id}";
+
+    public static final String GET_LEAVE_REQUEST_BY_ID = "/{id}";
+    public static final String LEAVE_REQUEST_BY_ID = LEAVE_REQUEST + GET_LEAVE_REQUEST_BY_ID;
 }

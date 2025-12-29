@@ -8,7 +8,6 @@ import com.lms.LMS.mapper.EmailMapper;
 import com.lms.LMS.repositories.EmailRepository;
 import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.Valid;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,9 +23,6 @@ public class EmailServiceImpl implements EmailService{
 
     @Autowired
     private EmailMapper emailMapper;
-
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
 
 
     // -------------------- Add Email --------------------
