@@ -18,6 +18,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     @Query("SELECT e FROM Employee e LEFT JOIN FETCH e.role WHERE e.email = :email")
     Optional<Employee> findByEmail(@Param("email") String email);
 
+    @Query("SELECT e FROM Employee e JOIN e.role r WHERE r.name = :roleName AND e.company.id = :companyId")
+    List<Employee> findByRoleNameAndCompanyId(@Param("roleName") String roleName, @Param("companyId") Long companyId);
+
     boolean existsByEmail(String email);
 
     List<Employee> findByCompanyId(Long companyId);
