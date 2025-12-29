@@ -51,5 +51,6 @@ public final class EndpointBundle {
     public static final String LEAVE_TYPE_GETALL = "/get";
     public static final String CREATE_LEAVETYPE = "/add";
 
-
+    public static final String LEAVE_REQUEST = BASE_URL + LEAVEMANAGEMENT + "/leaverequest";
+    public static final String CREATE_LEAVE_REQUEST = "/add";
 }
