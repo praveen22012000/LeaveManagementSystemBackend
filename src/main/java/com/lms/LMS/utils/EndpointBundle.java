@@ -52,4 +52,11 @@ public final class EndpointBundle {
     public static final String CREATE_LEAVETYPE = "/add";
 
 
+    public static final String LEAVE_NOTIFICATION_CONFIG = BASE_URL + LEAVEMANAGEMENT + "/notification-config";
+
+    public static final String CREATE_LEAVE_NOTIFICATION_CONFIG = "/add";
+
+    public static final String ADD_CC_CONFIG_BY_ROLE = "/cc-config/role";
+
+
 }
