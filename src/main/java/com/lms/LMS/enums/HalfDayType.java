@@ -1,0 +1,4 @@
+package com.lms.LMS.enums;
+
+public enum HalfDayType {
+}
