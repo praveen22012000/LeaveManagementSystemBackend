@@ -1,4 +1,9 @@
 package com.lms.LMS.services;
 
-public interface LeaveRequestService {
+import com.lms.LMS.dto.request.LeaveRequestDto;
+import com.lms.LMS.dto.response.LeaveRequestResponseDto;
+
+public interface LeaveRequestService
+{
+    LeaveRequestResponseDto createLeaveRequest(LeaveRequestDto dto, String userEmail);
 }
