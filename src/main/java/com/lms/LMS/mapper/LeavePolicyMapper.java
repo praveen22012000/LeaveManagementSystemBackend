@@ -5,8 +5,8 @@ import com.lms.LMS.entities.LeavePolicy;
 import org.mapstruct.Mapper;
 import org.springframework.stereotype.Component;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = { LeaveTypeMapper.class })
 public interface LeavePolicyMapper {
     LeavePolicyResponseDto toResponseDto (LeavePolicy entity);
-   LeavePolicy toEntity (LeavePolicyResponseDto dto);
+    LeavePolicy toEntity (LeavePolicyResponseDto dto);
 }
