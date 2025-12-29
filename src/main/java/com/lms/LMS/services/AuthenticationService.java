@@ -188,11 +188,11 @@ public class AuthenticationService {
         Token token = tokenRepository.findByToken(jwtToken)
                 .orElseThrow(() -> new TokenInvalidException("Invalid token"));
 
-        if (token.isRevoked()) {
+        if (token.getRevoked()) {
             throw new TokenAlreadyRevokedException("Token already revoked");
         }
 
-        token.setRevoked(true);
+        token.setRevoked(false );
         token.setRevokeAt(LocalDateTime.now());
         tokenRepository.save(token);
     }
