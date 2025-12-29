@@ -15,8 +15,8 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class LeaveRequestDto {
-
+public class LeaveRequestDto
+{
     @NotNull(message = "Leave type ID is required")
     private Long leaveTypeId;
 

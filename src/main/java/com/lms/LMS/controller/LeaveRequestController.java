@@ -19,34 +19,39 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(EndpointBundle.LEAVE_REQUEST)
 @RequiredArgsConstructor
-public class LeaveRequestController
-{
+public class LeaveRequestController {
+
     private final LeaveRequestService leaveRequestService;
 
     @PostMapping(EndpointBundle.CREATE_LEAVE_REQUEST)
     public ResponseEntity<ResponseWrapper<LeaveRequestResponseDto>> createLeaveRequest(
             @Valid @RequestBody LeaveRequestDto requestDto) {
 
-        // Extract authenticated user's email from SecurityContext
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String userEmail = authentication.getName();
 
-        LeaveRequestResponseDto response = leaveRequestService.createLeaveRequest(requestDto, userEmail);
+        LeaveRequestResponseDto response =
+                leaveRequestService.createLeaveRequest(requestDto, userEmail);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ResponseWrapper<>(
                         RestApiResponseStatusCode.CREATED.getCode(),
                         ValidationMessage.SAVED_SUCCESSFUL,
-                        response));
+                        response
+                ));
     }
 
     @GetMapping(EndpointBundle.LEAVE_REQUEST_BY_ID)
-    public ResponseEntity<ResponseWrapper<LeaveRequestResponseDto>> getLeaveRequestById(@PathVariable Long id) {
-        LeaveRequestResponseDto response = leaveRequestService.getLeaveRequestById(id);
+    public ResponseEntity<ResponseWrapper<LeaveRequestResponseDto>> getLeaveRequestById(
+            @PathVariable Long id) {
+
+        LeaveRequestResponseDto response =
+                leaveRequestService.getLeaveRequestById(id);
 
         return ResponseEntity.ok(
                 new ResponseWrapper<>(
@@ -57,4 +62,23 @@ public class LeaveRequestController
         );
     }
 
+    @DeleteMapping(EndpointBundle.DELETE_LEAVE_REQUEST)
+    public ResponseEntity<ResponseWrapper<Void>> deleteLeaveRequest(
+            @PathVariable Long id) {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userEmail = authentication.getName();
+
+        leaveRequestService.deleteLeaveRequest(id, userEmail);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.DELETE_SUCCESS,
+                        null
+                )
+        );
+    }
 }
+
+
