@@ -28,3 +28,4 @@ public class Token extends DateAudit {
     @JoinColumn(name = "employeeId")
     private Employee employee;
 }
+

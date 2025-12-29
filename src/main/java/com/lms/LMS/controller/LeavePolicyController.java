@@ -24,9 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class LeavePolicyController {
     private final LeavePolicyService leavePolicyService;
-
-
-    //add Leave policy
     @PostMapping(EndpointBundle.CREATE_LEAVE_POLICY)
     public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> addLeavePolicy(
             @Valid @RequestBody LeavePolicyRequestDto requestDto) {
@@ -42,4 +39,51 @@ public class LeavePolicyController {
                 )
         );
     }
+
+    @PutMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> updateLeavePolicy(
+            @PathVariable Long id,
+            @Valid @RequestBody LeavePolicyRequestDto leavePolicyRequestDto) {
+
+        LeavePolicyResponseDto updatedLeavePolicy =
+                leavePolicyService.updateLeavePolicy(id, leavePolicyRequestDto);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.UPDATED.getCode(),
+                        ValidationMessage.UPDATED_SUCCESSFULLY,
+                        updatedLeavePolicy
+                ));
+    }
+
+    @GetMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> leavePolicyGetById(@PathVariable Long id){
+        LeavePolicyResponseDto dto=leavePolicyService.getLeavePolicyById(id);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        dto
+
+                )
+        );
+
+    }
+
+    @DeleteMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<Object>> deleteLeavePolicy(@PathVariable Long id) {
+
+        leavePolicyService.deleteLeavePolicy(id);
+
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.DELETED.getCode(),
+                        ValidationMessage.DELETE_SUCCESS,
+                        null
+                )
+        );
+    }
+
+
 }

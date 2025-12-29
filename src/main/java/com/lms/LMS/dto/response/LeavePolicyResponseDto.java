@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class LeavePolicyResponseDto {
-    //
+
     private Long id;
     private LeaveTypeResponseDto leaveType;
     private Integer minExperience;
