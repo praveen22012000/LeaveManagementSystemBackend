@@ -10,4 +10,5 @@ public interface LeavePolicyService {
     LeavePolicyResponseDto getLeavePolicyById(Long id);
     void deleteLeavePolicy(Long id);
     LeavePolicyResponseDto updateLeavePolicy(Long id, LeavePolicyRequestDto requestDto);
-}
+    LeavePolicyResponseDto addLeavePolicy(LeavePolicyRequestDto requestDto);
+    }

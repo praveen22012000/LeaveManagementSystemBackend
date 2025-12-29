@@ -24,6 +24,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class LeavePolicyController {
     private final LeavePolicyService leavePolicyService;
+    @PostMapping(EndpointBundle.CREATE_LEAVE_POLICY)
+    public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> addLeavePolicy(
+            @Valid @RequestBody LeavePolicyRequestDto requestDto) {
+
+        LeavePolicyResponseDto response =
+                leavePolicyService.addLeavePolicy(requestDto);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.CREATED.getCode(), // 2001
+                        ValidationMessage.SAVED_SUCCESSFUL,
+                        response
+                )
+        );
+    }
 
     @PutMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> updateLeavePolicy(
@@ -69,4 +84,6 @@ public class LeavePolicyController {
                 )
         );
     }
+
+
 }
