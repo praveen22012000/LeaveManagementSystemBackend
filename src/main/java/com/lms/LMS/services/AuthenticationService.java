@@ -14,6 +14,7 @@ import com.lms.LMS.repositories.TokenRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -35,6 +36,8 @@ public class AuthenticationService {
     private final EmployeeRepository employeeRepository;
     private final TokenRepository tokenRepository;
     private final AuthenticationMapper authenticationMapper;
+    @Autowired(required = false)
+    private JavaMailSender mailSender;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EmailRepository emailRepository;
@@ -192,7 +195,7 @@ public class AuthenticationService {
             throw new TokenAlreadyRevokedException("Token already revoked");
         }
 
-        token.setRevoked(false );
+        token.setRevoked(true);
         token.setRevokeAt(LocalDateTime.now());
         tokenRepository.save(token);
     }

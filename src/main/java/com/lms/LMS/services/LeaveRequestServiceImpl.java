@@ -215,14 +215,25 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
 
         return body.toString();
     }
+    @Override
+    public LeaveRequestResponseDto getLeaveRequestById(Long id) {
+
+        LeaveRequest leaveRequest = leaveRequestRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
+
+        return leaveRequestMapper.toResponseDto(leaveRequest);
+    }
 
     @Override
+    @Transactional
     public void deleteLeaveRequest(Long leaveRequestId, String userEmail) {
 
         LeaveRequest leaveRequest = leaveRequestRepository.findByIdAndIsDeletedFalse(leaveRequestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Leave request not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
 
-//        // Optional: allow only owner to delete
+        // Optional ownership check
 //        if (!leaveRequest.getEmployee().getEmail().equals(userEmail)) {
 //            throw new AccessDeniedException("You are not allowed to delete this leave request");
 //        }
