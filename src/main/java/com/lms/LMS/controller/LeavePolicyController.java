@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class LeavePolicyController {
     private final LeavePolicyService leavePolicyService;
 
+
+    //add Leave policy
     @PostMapping(EndpointBundle.CREATE_LEAVE_POLICY)
     public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> addLeavePolicy(
             @Valid @RequestBody LeavePolicyRequestDto requestDto) {
