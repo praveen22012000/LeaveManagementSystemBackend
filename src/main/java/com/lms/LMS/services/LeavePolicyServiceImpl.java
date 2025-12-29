@@ -54,7 +54,7 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 
         Page<LeavePolicyResponseDto> result =
                 leavePolicyRepository.findAll(pageable)
-                        .map(leavePolicyMapper::toDto);
+                        .map(leavePolicyMapper::toResponseDto);
 
         if (result.isEmpty()) {
             throw new ResourceNotFoundException(
