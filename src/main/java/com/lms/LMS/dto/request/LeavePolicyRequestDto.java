@@ -29,7 +29,7 @@ public class LeavePolicyRequestDto {
 
     @NotNull(message = ValidationMessage.MISMATCH_FIELD)
     private Boolean carryForwardAllowed;
-
+    //0<
     @Min(value = 0, message = ValidationMessage.MAX_CARRY_FORWARD_NO_NEGATIVE)
     private Integer maxCarryForwardDays;
 }
