@@ -15,16 +15,16 @@ public class LeavePolicyRequestDto {
     @NotNull(message = ValidationMessage.LEAVE_TYPE_ID_REQUIRED)
     private Long leaveTypeId;
 
-    @NotNull(message = ValidationMessage.MISMATCH_FIELD)
+    @NotNull(message = ValidationMessage.MIN_EXP_REQ)
     @Min(value = 0, message = ValidationMessage.MIN_EXPERIENCE_N0_NEGATIVE)
     private Integer minExperience;
 
-    @NotNull(message = ValidationMessage.MISMATCH_FIELD)
+    @NotNull(message = ValidationMessage.MAX_EXP_REQ)
     @Min(value = 0, message = ValidationMessage.MAX_EXPERIENCE_N0_NEGATIVE)
     private Integer maxExperience;
 
     @NotNull(message = ValidationMessage.MISMATCH_FIELD)
-    @Min(value = 1, message = ValidationMessage.INVALID_DAYS_ALLOWED)
+    @Min(value = 1, message = ValidationMessage.DAYS_ALLOWED)
     private Integer daysAllowed;
 
     @NotNull(message = ValidationMessage.MISMATCH_FIELD)

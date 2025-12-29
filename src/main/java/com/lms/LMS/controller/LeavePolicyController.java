@@ -45,22 +45,6 @@ public class LeavePolicyController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping(EndpointBundle.ID)
-    public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> updateLeavePolicy(
-            @PathVariable Long id,
-            @Valid @RequestBody LeavePolicyRequestDto leavePolicyRequestDto) {
-
-        LeavePolicyResponseDto updatedLeavePolicy =
-                leavePolicyService.updateLeavePolicy(id, leavePolicyRequestDto);
-
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(new ResponseWrapper<>(
-                        RestApiResponseStatusCode.UPDATED.getCode(),
-                        ValidationMessage.UPDATED_SUCCESSFULLY,
-                        updatedLeavePolicy
-                ));
-    }
-
     @GetMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> leavePolicyGetById(@PathVariable Long id){
         LeavePolicyResponseDto dto=leavePolicyService.getLeavePolicyById(id);
@@ -88,5 +72,37 @@ public class LeavePolicyController {
                         null
                 )
         );
+    }
+
+    @PostMapping(EndpointBundle.CREATE_LEAVE_POLICY)
+    public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> addLeavePolicy(
+            @Valid @RequestBody LeavePolicyRequestDto requestDto) {
+
+        LeavePolicyResponseDto response =
+                leavePolicyService.addLeavePolicy(requestDto);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.CREATED.getCode(), // 2001
+                        ValidationMessage.SAVED_SUCCESSFUL,
+                        response
+                )
+        );
+    }
+
+    @PutMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<LeavePolicyResponseDto>> updateLeavePolicy(
+            @PathVariable Long id,
+            @Valid @RequestBody LeavePolicyRequestDto leavePolicyRequestDto) {
+
+        LeavePolicyResponseDto updatedLeavePolicy =
+                leavePolicyService.updateLeavePolicy(id, leavePolicyRequestDto);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(new ResponseWrapper<>(
+                        RestApiResponseStatusCode.UPDATED.getCode(),
+                        ValidationMessage.UPDATED_SUCCESSFULLY,
+                        updatedLeavePolicy
+                ));
     }
 }
