@@ -13,27 +13,27 @@ public final class EndpointBundle {
     public static final String LOGIN = "/login";
     public static final String LOGOUT = "/logout";
 
-    public static final String UPDATE="/update";
+    public static final String UPDATE = "/update";
     public static final String OTP = "/otp";
     public static final String OTP_VERIFY = OTP + "/verify";
 
-    //------------------Settings--------------------------
-    public static final String EMPLOYEE = BASE_URL+SETTINGS+"/employees";
-    public static final String COMPANY = BASE_URL+SETTINGS+"/company";
-    public static final String ROLE = BASE_URL+SETTINGS+"/roles";
-    public static final String DEPARTMENT= BASE_URL + SETTINGS+"/department";
-    public static final String DESIGNATION = BASE_URL+SETTINGS+"/designation";
+    // ------------------Settings--------------------------
+    public static final String EMPLOYEE = BASE_URL + SETTINGS + "/employees";
+    public static final String COMPANY = BASE_URL + SETTINGS + "/company";
+    public static final String ROLE = BASE_URL + SETTINGS + "/roles";
+    public static final String DEPARTMENT = BASE_URL + SETTINGS + "/department";
+    public static final String DESIGNATION = BASE_URL + SETTINGS + "/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
 
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
 
-    //------------------GET all Role Employee-----------------------
-    public static final String EMPLOYEES = BASE_URL+SETTINGS;
+    // ------------------GET all Role Employee-----------------------
+    public static final String EMPLOYEES = BASE_URL + SETTINGS;
     public static final String EMPLOYEE_GET_ALL = "/employees";
-    public static final String EMPLOYEE_DELETE= "/employees/{id}";
-    public static final String EMPLOYEE_GETBYID= "/employees/{id}";
-    public static final String EMPLOYEE_PUT= "/employees/{id}";
+    public static final String EMPLOYEE_DELETE = "/employees/{id}";
+    public static final String EMPLOYEE_GETBYID = "/employees/{id}";
+    public static final String EMPLOYEE_PUT = "/employees/{id}";
     public static final String EMPLOYEE_GET = "/company/{companyId}/roles/{roleId}/employees";
 
     //------------------Company---------------------------
@@ -41,13 +41,13 @@ public final class EndpointBundle {
 
     //------------------Role Actions---------------------------
     public static final String ROLE_ADD = "/add";
-    public static final String ROLE_PUT= "/{id}";
-    public static final String ROLE_GET= "/get";
+    public static final String ROLE_PUT = "/{id}";
+    public static final String ROLE_GET = "/get";
 
-    //------------------Designation-------------------------
-    public static final String DESIGNATION_ADD= "/add";
-    //------------------LeaveType------------------------------
-    public static final String LEAVE_TYPE = BASE_URL+LEAVEMANAGEMENT+"/leavetype";
+    // ------------------Designation-------------------------
+    public static final String DESIGNATION_ADD = "/add";
+    // ------------------LeaveType------------------------------
+    public static final String LEAVE_TYPE = BASE_URL + LEAVEMANAGEMENT + "/leavetype";
     public static final String LEAVE_TYPE_GETALL = "/get";
     public static final String CREATE_LEAVETYPE = "/add";
 
