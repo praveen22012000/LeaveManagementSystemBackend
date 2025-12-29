@@ -32,11 +32,10 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
                                 ValidationMessage.LEAVE_TYPE_NOT_FOUND
                         ));
 
-        // Check if leave policy already exists for this leave type
+        // /Check if leave policy already exists for this leave type
         leavePolicyRepository.findByLeaveTypeId(requestDto.getLeaveTypeId())
                 .ifPresent(existingPolicy -> {
-                    throw new LeavePolicyAlreadyExistsException(
-                            "Leave policy already exists for this leave type"
+                    throw new LeavePolicyAlreadyExistsException(ValidationMessage.LEAVE_POLICY_ALREADY_EXIST
                     );
                 });
 
