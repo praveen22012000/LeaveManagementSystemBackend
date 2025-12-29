@@ -24,6 +24,7 @@ public final class EndpointBundle {
     public static final String DEPARTMENT= BASE_URL + SETTINGS+"/department";
     public static final String DESIGNATION = BASE_URL+SETTINGS+"/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
+    public static final String LEAVEPOLICY= BASE_URL+SETTINGS + "/leavepolicy";
 
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
@@ -50,6 +51,10 @@ public final class EndpointBundle {
     public static final String LEAVE_TYPE = BASE_URL+LEAVEMANAGEMENT+"/leavetype";
     public static final String LEAVE_TYPE_GETALL = "/get";
     public static final String CREATE_LEAVETYPE = "/add";
+
+    //------------------LeaveType------------------------------
+    public static final String LEAVE_POLICY=BASE_URL+SETTINGS+"/leavepolicy";
+    public static final String CREATE_LEAVE_POLICY="/add";
 
 
 }
