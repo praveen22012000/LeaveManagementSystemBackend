@@ -13,10 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(EndpointBundle.LEAVE_REQUEST)
@@ -41,5 +38,25 @@ public class LeaveRequestController
                         ValidationMessage.SAVED_SUCCESSFUL,
                         response));
     }
+
+    @DeleteMapping(EndpointBundle.DELETE_LEAVE_REQUEST)
+    public ResponseEntity<ResponseWrapper<Void>> deleteLeaveRequest(
+            @PathVariable Long id) {
+
+        // Get logged-in user's email
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userEmail = authentication.getName();
+
+        leaveRequestService.deleteLeaveRequest(id, userEmail);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.DELETE_SUCCESS,
+                        null
+                )
+        );
+    }
+
 
 }
