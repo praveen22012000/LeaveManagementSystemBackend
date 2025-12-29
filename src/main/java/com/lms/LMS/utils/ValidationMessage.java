@@ -175,7 +175,7 @@ public class ValidationMessage {
     public static final String MAX_EXPERIENCE_N0_NEGATIVE = "Maximum experience cannot be negative";
     public static final String MAX_CARRY_FORWARD_NO_NEGATIVE= "Max carry forward days cannot be negative";
 
-
+//Leave Policy
     public static final String MIN_EXP_REQ= "Minimum experience is required";
     public static final String MAX_EXP_REQ= "Maximum experience is required";
     public static final String DAYS_ALLOWED= "Days allowed must be greater than zero";
