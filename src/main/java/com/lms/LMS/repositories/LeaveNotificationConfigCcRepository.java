@@ -1,4 +1,6 @@
 package com.lms.LMS.repositories;
 
-public interface LeaveNotificationConfigCcRepository {
+public interface LeaveNotificationConfigCcRepository
+{
+
 }
