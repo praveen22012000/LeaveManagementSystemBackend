@@ -166,4 +166,9 @@ public class ValidationMessage {
 
     //LeaveTypeUpdate-Yvonne
     public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
+
+    //LeavePolicy
+    public static final String LEAVE_TYPE_ID_REQUIRED ="Leave type id required";
+    public static final String INVALID_DAYS_ALLOWED = "invalid days allowed";
+    public static final String LEAVE_POLICY_NOT_FOUND_ANY = "Leave policy not found";
 }
