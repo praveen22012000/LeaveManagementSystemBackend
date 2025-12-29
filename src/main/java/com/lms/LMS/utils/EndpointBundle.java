@@ -53,4 +53,6 @@ public final class EndpointBundle {
 
     public static final String LEAVE_REQUEST = BASE_URL + LEAVEMANAGEMENT + "/leaverequest";
     public static final String CREATE_LEAVE_REQUEST = "/add";
+    public static final String DELETE_LEAVE_REQUEST = "/{id}";
+
 }
