@@ -15,34 +15,35 @@ import java.util.List;
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
-    @Query("SELECT e FROM Employee e LEFT JOIN FETCH e.role WHERE e.email = :email")
-    Optional<Employee> findByEmail(@Param("email") String email);
+        @Query("SELECT e FROM Employee e LEFT JOIN FETCH e.role WHERE e.email = :email")
+        Optional<Employee> findByEmail(@Param("email") String email);
 
-    @Query("SELECT e FROM Employee e JOIN e.role r WHERE r.name = :roleName AND e.company.id = :companyId")
-    List<Employee> findByRoleNameAndCompanyId(@Param("roleName") String roleName, @Param("companyId") Long companyId);
+        @Query("SELECT e FROM Employee e JOIN e.role r WHERE r.name = :roleName AND e.company.id = :companyId")
+        List<Employee> findByRoleNameAndCompanyId(@Param("roleName") String roleName,
+                        @Param("companyId") Long companyId);
 
-    boolean existsByEmail(String email);
+        boolean existsByEmail(String email);
 
-    List<Employee> findByCompanyId(Long companyId);
+        List<Employee> findByCompanyId(Long companyId);
 
-    List<Employee> findByDepartmentId(Long departmentId);
+        List<Employee> findByDepartmentId(Long departmentId);
 
-    List<Employee> findByDesignationId(Long designationId);
+        List<Employee> findByDesignationId(Long designationId);
 
-    List<Employee> findByRoleId(Long roleId);
+        List<Employee> findByRoleId(Long roleId);
 
-    List<Employee> findByCompanyIdAndDepartmentIdAndRoleId(Long companyId, Long departmentId, Long designationId,
-            Long roleId);
+        List<Employee> findByCompanyIdAndDepartmentIdAndDesignationIdAndRoleId(Long companyId, Long departmentId,
+                        Long designationId,
+                        Long roleId);
 
-    // Paginated
-    Page<Employee> findByCompanyId(Long companyId, Pageable pageable);
+        // Paginated
+        Page<Employee> findByCompanyId(Long companyId, Pageable pageable);
 
-    // Non-paginated
-    List<Employee> findAllByCompanyId(Long companyId);
+        // Non-paginated
+        List<Employee> findAllByCompanyId(Long companyId);
 
-    Page<Employee> findByCompanyIdAndDepartmentIdAndRoleId(Long companyId, Long departmentId, Long designationId,
-            Long roleId, Pageable pageable);
+        List<Employee> findDistinctByCompanyIdAndRoleIdIn(Long companyId, List<Long> roleIds);
 
-    List<Employee> findDistinctByCompanyIdAndRoleIdIn(Long companyId, List<Long> roleIds);
-    Page<Employee> findByCompanyIdAndDepartmentIdAndDesignationIdAndRoleId(Long companyId, Long departmentId, Long designationId, Long roleId, Pageable pageable);
+        Page<Employee> findByCompanyIdAndDepartmentIdAndDesignationIdAndRoleId(Long companyId, Long departmentId,
+                        Long designationId, Long roleId, Pageable pageable);
 }
