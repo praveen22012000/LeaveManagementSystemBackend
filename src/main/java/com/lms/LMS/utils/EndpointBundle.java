@@ -24,6 +24,7 @@ public final class EndpointBundle {
     public static final String DEPARTMENT = BASE_URL + SETTINGS + "/department";
     public static final String DESIGNATION = BASE_URL + SETTINGS + "/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
+    public static final String LEAVEPOLICY= BASE_URL+SETTINGS + "/leavepolicy";
 
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
@@ -51,11 +52,24 @@ public final class EndpointBundle {
     public static final String LEAVE_TYPE_GETALL = "/get";
     public static final String CREATE_LEAVETYPE = "/add";
 
+    //------------------LeaveType---------------------------------
+    public static final String LEAVE_POLICY=BASE_URL+SETTINGS+"/leavepolicy";
+    public static final String CREATE_LEAVE_POLICY="/add";
+
     public static final String LEAVE_REQUEST = BASE_URL + LEAVEMANAGEMENT + "/leaverequest";
     public static final String CREATE_LEAVE_REQUEST = "/add";
 
     public static final String DELETE_LEAVE_REQUEST = "/{id}";
 
     public static final String GET_LEAVE_REQUEST_BY_ID = "/{id}";
-    public static final String LEAVE_REQUEST_BY_ID = LEAVE_REQUEST + GET_LEAVE_REQUEST_BY_ID;
+
+    public static final String GET_CC_EMAIL_LEAVE_REQUEST = "/cc-email";
+    public static final String LEAVE_NOTIFICATION_CONFIG = BASE_URL + LEAVEMANAGEMENT + "/notification-config";
+
+    public static final String CREATE_LEAVE_NOTIFICATION_CONFIG = "/add";
+
+    public static final String ADD_CC_CONFIG_BY_ROLE = "/cc-config/role";
+
+    public static final String GET_TO_RECIPIENT_FOR_LOGGED_IN_EMPLOYEE = "/to-recipient";
+
 }

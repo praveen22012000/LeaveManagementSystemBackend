@@ -10,6 +10,7 @@ public class ValidationMessage {
     public static final String DELETE_SUCCESS = "Delete successfully";
     public static final String DELETE_FAILED = "Delete Failed";
     public static final String RETRIEVED = "Retrieved Successfully";
+    public static final String RETRIEVED_SUCCESSFUL = "Retrieved Successfully";
     public static final String RETRIEVED_FAILED = "Retrieve Failed";
     public static final String NOT_FOUND = "Not found";
     public static final String NO_RECORD_FOUND = "Role does not exist..!";
@@ -102,7 +103,7 @@ public class ValidationMessage {
 
     // suruththika-Get All role employee with pagination
     public static final String PAGE_AND_SIZE_REQUIRED = "Both 'page' and 'size' parameters must be provided together.";
-    public static final String ROLE_ID_MISS = "Missing required parameter 'roleId' must be included";
+    public static final String ROLE_ID_MISS ="Missing required parameter 'roleId' must be included";
     public static final String ROLE_HAS_NO_EMPLOYEE = "This role exists, but no employees are assigned to it.";
     public static final String ROLE_HAS_NO_EMPLOYEE_FOR_PAGE = "This role exists, but no employees are available for this page.";
     public static final String COMPANY_AND_ROLE_ID_REQUIRED = "Company ID and Role ID are required";
@@ -114,7 +115,6 @@ public class ValidationMessage {
     public static final String COMPANY_NOT_FIND = "Company not found";
     // public static final String COMPANY_NOT_FOUND = "Company not found with id";
 
-
     public static final String COMPANY_EXIST = "Company already exists";
     public static final String EMAIL_EXIST = "Email already exists";
     public static final String COMPANY_NAME_INVALID = "Company name must be letters";
@@ -123,11 +123,11 @@ public class ValidationMessage {
 
     public static final String ACCESS_REVOKED = "Access Revoked";
 
-    // Department
-    public static final String DEPARTMENT_ID_INVALID = "Department id can't be negative";
+    //Department
+    public static final String DEPARTMENT_ID_INVALID="Department id can't be negative";
 
-    // Update Department
-    public static final String DEPARTMENT_EXISTS = "DEPARTMENT_ALREADY_EXISTS";
+    //Update Department
+    public static final String DEPARTMENT_EXISTS= "DEPARTMENT_ALREADY_EXISTS";
 
     // getDepartmentById
     public static final String DEPARTMENT_ID_MISSING = "Department ID is required but missing or invalid parameter";
@@ -189,6 +189,48 @@ public class ValidationMessage {
     public static final String TO_EMAIL_ROLE_MISMATCH = "To email must match configured role";
     public static final String CC_EMAIL_ROLE_MISMATCH = "CC emails must match configured roles";
     public static final String DUPLICATE_NOTIFICATION_CONFIG = "Notification configuration already exists for this company";
+    //LeaveTypeUpdate-Yvonne
+   // public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
+//Leave Policy
+    public static final String MIN_EXP_REQ= "Minimum experience is required";
+    public static final String MAX_EXP_REQ= "Maximum experience is required";
+    public static final String DAYS_ALLOWED= "Days allowed must be greater than zero";
+    public static final String MAX_CARRY_FORWARD_REQUIRED = "Max carry forward days required when carry forward is enabled";
+    public static final String LEAVE_POLICY_ALREADY_EXIST = "Leave policy already exists for this leave type";
+
+    //LeavePolicy
+  //  public static final String LEAVE_TYPE_ID_REQUIRED ="Leave type id required";
+ //   public static final String INVALID_DAYS_ALLOWED = "Invalid days allowed";
+    public static final String LEAVE_POLICY_NOT_FOUND_ANY = "Leave policy not found";
+
+    //Leave Request
+//    public static final String LEAVE_TYPE_ID_REQUIRED = "LEAVE_TYPE_ID_REQUIRED";
+//    public static final String INVALID_DAYS_ALLOWED = "INVALID_DAYS_ALLOWED";
+  //  public static final String LEAVE_POLICY_NOT_FOUND = "Leave policy not found with id";
+    public static final String MIN_EXPERIENCE_N0_NEGATIVE = "Minimum experience cannot be negative";
+    public static final String MAX_EXPERIENCE_N0_NEGATIVE = "Maximum experience cannot be negative";
+    public static final String MAX_CARRY_FORWARD_NO_NEGATIVE= "Max carry forward days cannot be negative";
+
+    //Settings_4
+    public static final String CC_CONFIGURATION_UPDATE = "CC configuration updated successfully for role";
+    public static final String TO_RECIPIENT = "TO recipient fetched successfully";
+    public static final String TO_ROLE_NOT_FOUND = "TO role not found";
+    public static final String FOR_ROLE_NOT_FOUND = "For role not found: ";
+    public static final String CC_ROLE_NOT_FOUND = "CC role not found: ";
+    public static final String EMPLOYEE_NO_ROLE = "Employee has no roles assigned: ";
+    public static final String NO_EMPLOYEE = "No employee found with ";
+    public static final String ROLE_COMPANY = " role in this company";
+    public static final String NO_CC_CONFIGURATION = "No CC configuration found for roles: ";
+    public static final String NO_EMPLOYEE_FOUND_CONFIGURATION = "No employees found with configured CC roles in this company";
+    public static final String LEAVE_TYPE_NOT_FOUND_ID = "Leave type not found with id: ";
+    public static final String TO_EMAIL_EMPLOYEE = "To email must be an employee with ";
+    public static final String ROLE = " role";
+    public static final String CC_EMAIL = "CC email ";
+    public static final String NO_ROLES = " must have one of these roles: ";
+    public static final String EMAIL_CONFIGURATION_NOT_FOUND = "Email configuration not found";
+    public static final String NEW_LEAVE_REQUEST = "New Leave Request - ";
+    public static final String FAILED_TO_SEND = "Failed to send email: ";
+    public static final String LEAVE_TYPE_EXIST = "Leave type already exists";
 
 
 

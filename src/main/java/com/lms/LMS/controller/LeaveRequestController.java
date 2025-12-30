@@ -32,7 +32,6 @@ import java.util.List;
 @RequestMapping(EndpointBundle.LEAVE_REQUEST)
 @RequiredArgsConstructor
 public class LeaveRequestController {
-
     private final LeaveRequestService leaveRequestService;
 
     @PostMapping(EndpointBundle.CREATE_LEAVE_REQUEST)
@@ -50,6 +49,19 @@ public class LeaveRequestController {
                         RestApiResponseStatusCode.CREATED.getCode(),
                         ValidationMessage.SAVED_SUCCESSFUL,
                         response));
+    }
+
+    @org.springframework.web.bind.annotation.GetMapping(EndpointBundle.GET_CC_EMAIL_LEAVE_REQUEST)
+    public ResponseEntity<ResponseWrapper<java.util.List<String>>> getCcEmails() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userEmail = authentication.getName();
+
+        java.util.List<String> ccEmails = leaveRequestService.getCcEmails(userEmail);
+
+        return ResponseEntity.ok(new ResponseWrapper<>(
+                RestApiResponseStatusCode.SUCCESS.getCode(),
+                ValidationMessage.RETRIEVED_SUCCESSFUL,
+                ccEmails));
     }
 
     // /api/v1/leavemanagement/leaverequests
@@ -87,7 +99,7 @@ public class LeaveRequestController {
                         leaveRequestPage));
     }
 
-    @GetMapping(EndpointBundle.LEAVE_REQUEST_BY_ID)
+    @GetMapping(EndpointBundle.GET_LEAVE_REQUEST_BY_ID)
     public ResponseEntity<ResponseWrapper<LeaveRequestResponseDto>> getLeaveRequestById(
             @PathVariable Long id) {
 

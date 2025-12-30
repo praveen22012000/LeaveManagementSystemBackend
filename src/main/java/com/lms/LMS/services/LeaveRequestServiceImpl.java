@@ -1,5 +1,6 @@
 package com.lms.LMS.services;
 
+
 import com.lms.LMS.dto.request.LeaveRequestDto;
 import com.lms.LMS.dto.response.LeaveRequestResponseDto;
 import com.lms.LMS.entities.*;
@@ -26,14 +27,15 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class LeaveRequestServiceImpl implements LeaveRequestService {
+public class LeaveRequestServiceImpl implements LeaveRequestService
+{
     private final LeaveRequestRepository leaveRequestRepository;
     private final LeaveRequestCcRepository leaveRequestCcRepository;
     private final LeaveTypeRepository leaveTypeRepository;
     private final EmployeeRepository employeeRepository;
     private final LeaveRequestMapper leaveRequestMapper;
     @Autowired(required = false)
-    private JavaMailSender mailSender;
+    private  JavaMailSender mailSender;
     private final EmailRepository emailRepository;
     private final LeaveNotificationConfigRepository notificationConfigRepository;
 
@@ -70,7 +72,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
 
         if (!hasRole(toEmailEmployee, config.getToRole().getName())) {
             throw new InvalidParameterException(
-                    "To email must be an employee with " + config.getToRole().getName() + " role");
+                    ValidationMessage.TO_EMAIL_EMPLOYEE + config.getToRole().getName() + ValidationMessage.ROLE);
         }
 
         // Get list of allowed CC role names from configuration
@@ -90,7 +92,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
 
             if (!hasAllowedRole) {
                 throw new InvalidParameterException(
-                        "CC email " + ccEmail + " must have one of these roles: "
+                        ValidationMessage.CC_EMAIL + ccEmail + ValidationMessage.NO_ROLES
                                 + String.join(", ", allowedCcRoles));
             }
             ccEmployees.add(ccEmployee);
@@ -130,21 +132,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
         return leaveRequestMapper.toResponseDto(savedLeaveRequest);
     }
 
-    // Paginated
-    @Override
-    public Page<LeaveRequestResponseDto> getAllLeaveRequests(Pageable pageable) {
-        Page<LeaveRequest> leaveRequests = leaveRequestRepository.findByIsDeletedFalse(pageable);
-        return leaveRequests.map(leaveRequestMapper::toResponseDto);
-    }
 
-    // Non-paginated
-    @Override
-    public List<LeaveRequestResponseDto> getAllLeaveRequests() {
-        List<LeaveRequest> leaveRequests = leaveRequestRepository.findByIsDeletedFalse();
-        return leaveRequests.stream()
-                .map(leaveRequestMapper::toResponseDto)
-                .collect(Collectors.toList());
-    }
 
     private boolean hasRole(Employee employee, String roleName) {
         if (employee.getRole() == null) {
@@ -169,7 +157,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
             // Get email configuration
             List<Email> emailConfigs = emailRepository.findAll();
             if (emailConfigs.isEmpty()) {
-                throw new RuntimeException("Email configuration not found");
+                throw new RuntimeException(ValidationMessage.EMAIL_CONFIGURATION_NOT_FOUND);
             }
 
             Email emailConfig = emailConfigs.get(0);
@@ -191,7 +179,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
                 message.setCc(ccEmails);
             }
 
-            message.setSubject("New Leave Request - " + leaveRequest.getEmployee().getFirstName() + " " +
+            message.setSubject(ValidationMessage.NEW_LEAVE_REQUEST + leaveRequest.getEmployee().getFirstName() + " " +
                     leaveRequest.getEmployee().getLastName());
 
             String emailBody = buildEmailBody(leaveRequest);
@@ -202,7 +190,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
 
         } catch (Exception e) {
             // Log error but don't fail the request creation
-            System.err.println("Failed to send email: " + e.getMessage());
+            System.err.println(ValidationMessage.FAILED_TO_SEND + e.getMessage());
         }
     }
 
@@ -229,6 +217,23 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
 
         return body.toString();
     }
+
+    // Paginated
+    @Override
+    public Page<LeaveRequestResponseDto> getAllLeaveRequests(Pageable pageable) {
+        Page<LeaveRequest> leaveRequests = leaveRequestRepository.findByIsDeletedFalse(pageable);
+        return leaveRequests.map(leaveRequestMapper::toResponseDto);
+    }
+
+    // Non-paginated
+    @Override
+    public List<LeaveRequestResponseDto> getAllLeaveRequests() {
+        List<LeaveRequest> leaveRequests = leaveRequestRepository.findByIsDeletedFalse();
+        return leaveRequests.stream()
+                .map(leaveRequestMapper::toResponseDto)
+                .collect(Collectors.toList());
+    }
+
     @Override
     public LeaveRequestResponseDto getLeaveRequestById(Long id) {
 
@@ -254,6 +259,43 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
 
         leaveRequest.setIsDeleted(true);
         leaveRequestRepository.save(leaveRequest);
+    }
+
+    @Override
+    public List<String> getCcEmails(String userEmail) {
+        // 1. Fetch employee from authenticated user's email
+        Employee employee = employeeRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
+
+        // 2. Lookup notification configuration for the employee's company
+        LeaveNotificationConfig config = notificationConfigRepository
+                .findByCompanyIdAndIsActiveTrue(employee.getCompany().getId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.NOTIFICATION_CONFIG_NOT_CONFIGURED));
+
+        // 3. Get the list of logged-in user's role IDs
+        List<Long> userRoleIds = employee.getRole().stream()
+                .map(Role::getId)
+                .collect(Collectors.toList());
+
+        // 4. Filter config for CC roles based on user's roles
+        List<Long> ccRoleIds = config.getCcRoles().stream()
+                .filter(ccConfig -> userRoleIds.contains(ccConfig.getForRole().getId()))
+                .map(ccConfig -> ccConfig.getCcRole().getId())
+                .collect(Collectors.toList());
+
+        if (ccRoleIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 5. Fetch employees with the determined CC roles in the same company
+        List<Employee> ccEmployees = employeeRepository.findDistinctByCompanyIdAndRoleIdIn(
+                employee.getCompany().getId(), ccRoleIds);
+
+        // 6. Extract emails
+        return ccEmployees.stream()
+                .map(Employee::getEmail)
+                .collect(Collectors.toList());
     }
 
 }
