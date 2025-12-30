@@ -22,7 +22,7 @@ public class Token extends DateAudit {
     private LocalDateTime expireAt;
     private LocalDateTime revokeAt;
 
-    private boolean is_revoked;
+    private Boolean revoked = false;
 
     @ManyToOne
     @JoinColumn(name = "employeeId")

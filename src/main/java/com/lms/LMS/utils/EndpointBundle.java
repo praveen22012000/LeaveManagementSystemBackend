@@ -13,7 +13,7 @@ public final class EndpointBundle {
     public static final String LOGIN = "/login";
     public static final String LOGOUT = "/logout";
 
-    public static final String UPDATE="/update";
+    public static final String UPDATE = "/update";
     public static final String OTP = "/otp";
     public static final String OTP_VERIFY = OTP + "/verify";
 
@@ -29,12 +29,12 @@ public final class EndpointBundle {
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
 
-    //------------------GET all Role Employee-----------------------
-    public static final String EMPLOYEES = BASE_URL+SETTINGS;
+    // ------------------GET all Role Employee-----------------------
+    public static final String EMPLOYEES = BASE_URL + SETTINGS;
     public static final String EMPLOYEE_GET_ALL = "/employees";
-    public static final String EMPLOYEE_DELETE= "/employees/{id}";
-    public static final String EMPLOYEE_GETBYID= "/employees/{id}";
-    public static final String EMPLOYEE_PUT= "/employees/{id}";
+    public static final String EMPLOYEE_DELETE = "/employees/{id}";
+    public static final String EMPLOYEE_GETBYID = "/employees/{id}";
+    public static final String EMPLOYEE_PUT = "/employees/{id}";
     public static final String EMPLOYEE_GET = "/company/{companyId}/roles/{roleId}/employees";
 
     //------------------Company---------------------------
@@ -42,13 +42,13 @@ public final class EndpointBundle {
 
     //------------------Role Actions---------------------------
     public static final String ROLE_ADD = "/add";
-    public static final String ROLE_PUT= "/{id}";
-    public static final String ROLE_GET= "/get";
+    public static final String ROLE_PUT = "/{id}";
+    public static final String ROLE_GET = "/get";
 
-    //------------------Designation-------------------------
-    public static final String DESIGNATION_ADD= "/add";
-    //------------------LeaveType------------------------------
-    public static final String LEAVE_TYPE = BASE_URL+LEAVEMANAGEMENT+"/leavetype";
+    // ------------------Designation-------------------------
+    public static final String DESIGNATION_ADD = "/add";
+    // ------------------LeaveType------------------------------
+    public static final String LEAVE_TYPE = BASE_URL + LEAVEMANAGEMENT + "/leavetype";
     public static final String LEAVE_TYPE_GETALL = "/get";
     public static final String CREATE_LEAVETYPE = "/add";
 
@@ -58,6 +58,11 @@ public final class EndpointBundle {
 
     public static final String LEAVE_REQUEST = BASE_URL + LEAVEMANAGEMENT + "/leaverequest";
     public static final String CREATE_LEAVE_REQUEST = "/add";
+
+    public static final String DELETE_LEAVE_REQUEST = "/{id}";
+
+    public static final String GET_LEAVE_REQUEST_BY_ID = "/{id}";
+    public static final String LEAVE_REQUEST_BY_ID = LEAVE_REQUEST + GET_LEAVE_REQUEST_BY_ID;
     public static final String GET_CC_EMAIL_LEAVE_REQUEST = "/cc-email";
     public static final String LEAVE_NOTIFICATION_CONFIG = BASE_URL + LEAVEMANAGEMENT + "/notification-config";
 

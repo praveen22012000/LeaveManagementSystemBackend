@@ -44,4 +44,5 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
             Long roleId, Pageable pageable);
 
     List<Employee> findDistinctByCompanyIdAndRoleIdIn(Long companyId, List<Long> roleIds);
+    Page<Employee> findByCompanyIdAndDepartmentIdAndDesignationIdAndRoleId(Long companyId, Long departmentId, Long designationId, Long roleId, Pageable pageable);
 }

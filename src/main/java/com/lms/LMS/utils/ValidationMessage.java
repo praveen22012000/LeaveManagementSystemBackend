@@ -66,26 +66,26 @@ public class ValidationMessage {
 
     public static final String INTERNAL_SERVER_ERROR = "Internal Server Error";
 
-    //Employee - Tharsiga
-    //Get All Company Employee
+    // Employee - Tharsiga
+    // Get All Company Employee
     public static final String COMPANY_ID_MISS = "Missing required parameter 'companyId' must be included";
     public static final String COMPANY_ID_NOT_EXIST = "The provided company_id does not exist";
     public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE = "The company exists, but no employees are available";
     public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE = "The company exists, but no employees are available for this page";
     public static final String EMPLOYEE_ID_NOT_FOUND = "Employee Id Not Found";
 
-    //Invalid Page Size Exception - Tharsiga
+    // Invalid Page Size Exception - Tharsiga
     public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
     public static final String INVALID_PAGE_INDEX_MSG = "Page index must not be less than 0.";
 
-    //Global Exception - Tharsiga
+    // Global Exception - Tharsiga
     public static final String FOREIGN_KEY = "Foreign key constraint fails";
     public static final String UNKNOWN_ERROR = "Unknown Error";
     public static final String UNKNOWN_FIELD = "Unknown Field";
     public static final String INVALID_VALUE = "Invalid value for ";
     public static final String VALIDATION_FAILED = "Validation Failed: One or more fields are invalid";
 
-    //suruththika-add employee
+    // suruththika-add employee
     public static final String EMAIL_ALREADY_EXISTS = "Email already exists";
     public static final String COMPANY_NOT_FOUND = "Company not found";
     public static final String DEPARTMENT_NOT_FOUND = "Department not found";
@@ -101,7 +101,7 @@ public class ValidationMessage {
     public static final String DESIGNATION_ID_REQUIRED = "Designation ID is required and must be a valid number";
     public static final String ROLE_ID_REQUIRED = "Role ID is required and must be a valid number";
 
-    //suruththika-Get All role employee with pagination
+    // suruththika-Get All role employee with pagination
     public static final String PAGE_AND_SIZE_REQUIRED = "Both 'page' and 'size' parameters must be provided together.";
     public static final String ROLE_ID_MISS ="Missing required parameter 'roleId' must be included";
     public static final String ROLE_HAS_NO_EMPLOYEE = "This role exists, but no employees are assigned to it.";
@@ -109,13 +109,11 @@ public class ValidationMessage {
     public static final String COMPANY_AND_ROLE_ID_REQUIRED = "Company ID and Role ID are required";
     public static final String INVALID_PAGE_AND_SIZE = "Invalid page number or size. Page must be 0 or greater, and size must be greater than 0.";
 
-
-    //Company - Tharsiga
-    //Get By ID
+    // Company - Tharsiga
+    // Get By ID
     public static final String COMPANY_ID_MISSING = "Company ID is required but missing or invalid parameter";
     public static final String COMPANY_NOT_FIND = "Company not found";
-//    public static final String COMPANY_NOT_FOUND = "Company not found with id";
-
+    // public static final String COMPANY_NOT_FOUND = "Company not found with id";
 
     public static final String COMPANY_EXIST = "Company already exists";
     public static final String EMAIL_EXIST = "Email already exists";
@@ -131,22 +129,19 @@ public class ValidationMessage {
     //Update Department
     public static final String DEPARTMENT_EXISTS= "DEPARTMENT_ALREADY_EXISTS";
 
-
-    //getDepartmentById
+    // getDepartmentById
     public static final String DEPARTMENT_ID_MISSING = "Department ID is required but missing or invalid parameter";
 
-
-    //Department
+    // Department
     public static final String DEPARTMENT_NAME = "Department Name is Required";
     public static final String NAME = "Name must contain only letters";
 
-
-    //Designation
+    // Designation
     public static final String DESIGNATION_ALREADT_EXIST = "Designation already exists in this department";
     public static final String DESIGNATION_NAME_EMPTY = "Designation name cannot be empty";
 
-    //Email-Tharsiga
-    //Email Configuration Validation
+    // Email-Tharsiga
+    // Email Configuration Validation
     public static final String DISPLAY_NAME_REQUIRED = "Display name is required";
     public static final String INVALID_NAME_VALID = "Name can contain only alphabetic characters (A-Z, a-z).";
     public static final String HOST_NAME_REQUIRED = "Host name is required";
@@ -155,14 +150,14 @@ public class ValidationMessage {
     public static final String PROTOCOL_REQUIRED = "Protocol is required";
     public static final String EMAIL_CONFIGURATION_ALREADY_EXIST = "Email configuration already exists. You cannot add more than one.";
     public static final String HOSTNAME_ALREADY_EXISTS = "Hostname already exist";
-    public static final String EMAIL_CONFIGURE_NOT_FOUND= "Email configuration not found with id: ";
+    public static final String EMAIL_CONFIGURE_NOT_FOUND = "Email configuration not found with id: ";
 
-    //LeaveType
+    // LeaveType
     public static final String LEAVE_TYPE_NOT_FOUND = "Leave Type Not Found";
 
     public static final String LEAVE_TYPE_ALREADY_EXISTS = "Leave Type Already Exists";
 
-    public static final String LEAVE_TYPE_ID_MISSING="Please mention the LeaveTypeID";
+    public static final String LEAVE_TYPE_ID_MISSING = "Please mention the LeaveTypeID";
     public static final String LEAVE_TYPE_LETTERS = "Leave type must contain only letters";
 
     // LeaveTypeUpdate-Yvonne

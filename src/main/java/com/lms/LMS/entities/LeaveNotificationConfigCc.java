@@ -31,4 +31,3 @@ public class LeaveNotificationConfigCc extends DateAudit
     @JoinColumn(name = "cc_role_id", nullable = false)
     private Role ccRole; // The role that will receive CC emails
 }
-
