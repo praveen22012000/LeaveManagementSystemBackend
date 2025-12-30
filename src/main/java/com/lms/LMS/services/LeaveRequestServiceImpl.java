@@ -1,6 +1,5 @@
 package com.lms.LMS.services;
 
-
 import com.lms.LMS.dto.request.LeaveRequestDto;
 import com.lms.LMS.dto.response.LeaveRequestResponseDto;
 import com.lms.LMS.entities.*;
@@ -11,8 +10,11 @@ import com.lms.LMS.mapper.LeaveRequestMapper;
 import com.lms.LMS.repositories.*;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,14 +26,14 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class LeaveRequestServiceImpl implements LeaveRequestService
-{
+public class LeaveRequestServiceImpl implements LeaveRequestService {
     private final LeaveRequestRepository leaveRequestRepository;
     private final LeaveRequestCcRepository leaveRequestCcRepository;
     private final LeaveTypeRepository leaveTypeRepository;
     private final EmployeeRepository employeeRepository;
     private final LeaveRequestMapper leaveRequestMapper;
-    private final JavaMailSender mailSender;
+    @Autowired(required = false)
+    private JavaMailSender mailSender;
     private final EmailRepository emailRepository;
     private final LeaveNotificationConfigRepository notificationConfigRepository;
 
@@ -128,7 +130,21 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
         return leaveRequestMapper.toResponseDto(savedLeaveRequest);
     }
 
+    // Paginated
+    @Override
+    public Page<LeaveRequestResponseDto> getAllLeaveRequests(Pageable pageable) {
+        Page<LeaveRequest> leaveRequests = leaveRequestRepository.findByIsDeletedFalse(pageable);
+        return leaveRequests.map(leaveRequestMapper::toResponseDto);
+    }
 
+    // Non-paginated
+    @Override
+    public List<LeaveRequestResponseDto> getAllLeaveRequests() {
+        List<LeaveRequest> leaveRequests = leaveRequestRepository.findByIsDeletedFalse();
+        return leaveRequests.stream()
+                .map(leaveRequestMapper::toResponseDto)
+                .collect(Collectors.toList());
+    }
 
     private boolean hasRole(Employee employee, String roleName) {
         if (employee.getRole() == null) {
@@ -213,4 +229,31 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
 
         return body.toString();
     }
+    @Override
+    public LeaveRequestResponseDto getLeaveRequestById(Long id) {
+
+        LeaveRequest leaveRequest = leaveRequestRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
+
+        return leaveRequestMapper.toResponseDto(leaveRequest);
+    }
+
+    @Override
+    @Transactional
+    public void deleteLeaveRequest(Long leaveRequestId, String userEmail) {
+
+        LeaveRequest leaveRequest = leaveRequestRepository.findByIdAndIsDeletedFalse(leaveRequestId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
+
+        // Optional ownership check
+//        if (!leaveRequest.getEmployee().getEmail().equals(userEmail)) {
+//            throw new AccessDeniedException("You are not allowed to delete this leave request");
+//        }
+
+        leaveRequest.setIsDeleted(true);
+        leaveRequestRepository.save(leaveRequest);
+    }
+
 }
