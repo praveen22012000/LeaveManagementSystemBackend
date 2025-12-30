@@ -72,7 +72,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
 
         if (!hasRole(toEmailEmployee, config.getToRole().getName())) {
             throw new InvalidParameterException(
-                    "To email must be an employee with " + config.getToRole().getName() + " role");
+                    ValidationMessage.TO_EMAIL_EMPLOYEE + config.getToRole().getName() + ValidationMessage.ROLE);
         }
 
         // Get list of allowed CC role names from configuration
@@ -92,7 +92,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
 
             if (!hasAllowedRole) {
                 throw new InvalidParameterException(
-                        "CC email " + ccEmail + " must have one of these roles: "
+                        ValidationMessage.CC_EMAIL + ccEmail + ValidationMessage.NO_ROLES
                                 + String.join(", ", allowedCcRoles));
             }
             ccEmployees.add(ccEmployee);
@@ -157,7 +157,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
             // Get email configuration
             List<Email> emailConfigs = emailRepository.findAll();
             if (emailConfigs.isEmpty()) {
-                throw new RuntimeException("Email configuration not found");
+                throw new RuntimeException(ValidationMessage.EMAIL_CONFIGURATION_NOT_FOUND);
             }
 
             Email emailConfig = emailConfigs.get(0);
@@ -179,7 +179,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
                 message.setCc(ccEmails);
             }
 
-            message.setSubject("New Leave Request - " + leaveRequest.getEmployee().getFirstName() + " " +
+            message.setSubject(ValidationMessage.NEW_LEAVE_REQUEST + leaveRequest.getEmployee().getFirstName() + " " +
                     leaveRequest.getEmployee().getLastName());
 
             String emailBody = buildEmailBody(leaveRequest);
@@ -190,7 +190,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
 
         } catch (Exception e) {
             // Log error but don't fail the request creation
-            System.err.println("Failed to send email: " + e.getMessage());
+            System.err.println(ValidationMessage.FAILED_TO_SEND + e.getMessage());
         }
     }
 
