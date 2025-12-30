@@ -5,6 +5,7 @@ import com.lms.LMS.dto.request.LeaveNotificationConfigRequestDto;
 import com.lms.LMS.dto.request.UpdateToRoleRequestDto;
 import com.lms.LMS.dto.response.LeaveNotificationConfigResponseDto;
 import com.lms.LMS.dto.response.LeaveRecipientsResponseDto;
+import com.lms.LMS.dto.response.LeaveRequestResponseDto;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -35,7 +36,7 @@ public interface LeaveNotificationConfigService
 
     LeaveRecipientsResponseDto getRecipientsByEmployee(String employeeEmail);
 
-    String getToRecipientByEmployee(String employeeEmail);
+    LeaveRequestResponseDto.EmployeeInfo getToRecipientByEmployee(String employeeEmail);
 
     List<String> getCcRecipientsByEmployee(String employeeEmail);
 }

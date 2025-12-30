@@ -66,13 +66,13 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
                 .orElseThrow(() -> new ResourceNotFoundException(
                         ValidationMessage.NOTIFICATION_CONFIG_NOT_CONFIGURED));
 
-        // Validate to_email employee exists and has configured role
-        Employee toEmailEmployee = employeeRepository.findByEmail(dto.getToEmail())
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.INVALID_TO_EMAIL));
+        // Validate to_email employee exists by ID and has configured role
+        Employee toEmailEmployee = employeeRepository.findById(dto.getToEmailEmployeeId())
+                .orElseThrow(() -> new ResourceNotFoundException("TO email employee not found with ID: " + dto.getToEmailEmployeeId()));
 
         if (!hasRole(toEmailEmployee, config.getToRole().getName())) {
             throw new InvalidParameterException(
-                    ValidationMessage.TO_EMAIL_EMPLOYEE + config.getToRole().getName() + ValidationMessage.ROLE);
+                    "To email employee must have " + config.getToRole().getName() + " role");
         }
 
         // Get list of allowed CC role names from configuration
@@ -80,19 +80,19 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
                 .map(cc -> cc.getCcRole().getName())
                 .collect(Collectors.toList());
 
-        // Validate cc_email employees exist and have one of the configured roles
+        // Validate cc_email employees exist by IDs and have one of the configured roles
         List<Employee> ccEmployees = new ArrayList<>();
-        for (String ccEmail : dto.getCcEmails()) {
-            Employee ccEmployee = employeeRepository.findByEmail(ccEmail)
+        for (Long ccEmployeeId : dto.getCcEmailEmployeeIds()) {
+            Employee ccEmployee = employeeRepository.findById(ccEmployeeId)
                     .orElseThrow(() -> new ResourceNotFoundException(
-                            ValidationMessage.INVALID_CC_EMAIL + ": " + ccEmail));
+                            "CC email employee not found with ID: " + ccEmployeeId));
 
             boolean hasAllowedRole = ccEmployee.getRole().stream()
                     .anyMatch(role -> allowedCcRoles.contains(role.getName()));
 
             if (!hasAllowedRole) {
                 throw new InvalidParameterException(
-                        ValidationMessage.CC_EMAIL + ccEmail + ValidationMessage.NO_ROLES
+                        "CC employee with ID " + ccEmployeeId + " must have one of these roles: "
                                 + String.join(", ", allowedCcRoles));
             }
             ccEmployees.add(ccEmployee);
@@ -154,10 +154,17 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
 
     private void sendLeaveRequestEmail(LeaveRequest leaveRequest, Employee toEmployee, List<Employee> ccEmployees) {
         try {
+            // Check if mail sender is configured
+            if (mailSender == null) {
+                System.out.println("Email sending is disabled - JavaMailSender is not configured. To enable email notifications, configure spring.mail properties in application.properties");
+                return;
+            }
+
             // Get email configuration
             List<Email> emailConfigs = emailRepository.findAll();
             if (emailConfigs.isEmpty()) {
-                throw new RuntimeException(ValidationMessage.EMAIL_CONFIGURATION_NOT_FOUND);
+                System.out.println("Email configuration not found in database");
+                return;
             }
 
             Email emailConfig = emailConfigs.get(0);
@@ -179,7 +186,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
                 message.setCc(ccEmails);
             }
 
-            message.setSubject(ValidationMessage.NEW_LEAVE_REQUEST + leaveRequest.getEmployee().getFirstName() + " " +
+            message.setSubject("New Leave Request - " + leaveRequest.getEmployee().getFirstName() + " " +
                     leaveRequest.getEmployee().getLastName());
 
             String emailBody = buildEmailBody(leaveRequest);
@@ -187,10 +194,12 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
 
             // Send email
             mailSender.send(message);
+            System.out.println("Leave request email sent successfully to: " + toEmployee.getEmail());
 
         } catch (Exception e) {
             // Log error but don't fail the request creation
-            System.err.println(ValidationMessage.FAILED_TO_SEND + e.getMessage());
+            System.err.println("Failed to send email: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -262,7 +271,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
     }
 
     @Override
-    public List<String> getCcEmails(String userEmail) {
+    public List<LeaveRequestResponseDto.EmployeeInfo> getCcEmails(String userEmail) {
         // 1. Fetch employee from authenticated user's email
         Employee employee = employeeRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
@@ -292,9 +301,14 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
         List<Employee> ccEmployees = employeeRepository.findDistinctByCompanyIdAndRoleIdIn(
                 employee.getCompany().getId(), ccRoleIds);
 
-        // 6. Extract emails
+        // 6. Convert to EmployeeInfo and return
         return ccEmployees.stream()
-                .map(Employee::getEmail)
+                .map(emp -> new LeaveRequestResponseDto.EmployeeInfo(
+                        emp.getId(),
+                        emp.getFirstName(),
+                        emp.getLastName(),
+                        emp.getEmail()
+                ))
                 .collect(Collectors.toList());
     }
 
