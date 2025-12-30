@@ -20,5 +20,5 @@ public interface LeaveRequestService {
 
     LeaveRequestResponseDto getLeaveRequestById(Long id);
 
-    java.util.List<String> getCcEmails(String userEmail);
+    java.util.List<LeaveRequestResponseDto.EmployeeInfo> getCcEmails(String userEmail);
 }
