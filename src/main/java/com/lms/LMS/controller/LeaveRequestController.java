@@ -52,11 +52,11 @@ public class LeaveRequestController {
     }
 
     @org.springframework.web.bind.annotation.GetMapping(EndpointBundle.GET_CC_EMAIL_LEAVE_REQUEST)
-    public ResponseEntity<ResponseWrapper<java.util.List<String>>> getCcEmails() {
+    public ResponseEntity<ResponseWrapper<java.util.List<LeaveRequestResponseDto.EmployeeInfo>>> getCcEmails() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String userEmail = authentication.getName();
 
-        java.util.List<String> ccEmails = leaveRequestService.getCcEmails(userEmail);
+        java.util.List<LeaveRequestResponseDto.EmployeeInfo> ccEmails = leaveRequestService.getCcEmails(userEmail);
 
         return ResponseEntity.ok(new ResponseWrapper<>(
                 RestApiResponseStatusCode.SUCCESS.getCode(),
