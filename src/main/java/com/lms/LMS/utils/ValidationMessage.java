@@ -210,4 +210,28 @@ public class ValidationMessage {
     public static final String MIN_EXPERIENCE_N0_NEGATIVE = "Minimum experience cannot be negative";
     public static final String MAX_EXPERIENCE_N0_NEGATIVE = "Maximum experience cannot be negative";
     public static final String MAX_CARRY_FORWARD_NO_NEGATIVE= "Max carry forward days cannot be negative";
+
+    //Settings_4
+    public static final String CC_CONFIGURATION_UPDATE = "CC configuration updated successfully for role";
+    public static final String TO_RECIPIENT = "TO recipient fetched successfully";
+    public static final String TO_ROLE_NOT_FOUND = "TO role not found";
+    public static final String FOR_ROLE_NOT_FOUND = "For role not found: ";
+    public static final String CC_ROLE_NOT_FOUND = "CC role not found: ";
+    public static final String EMPLOYEE_NO_ROLE = "Employee has no roles assigned: ";
+    public static final String NO_EMPLOYEE = "No employee found with ";
+    public static final String ROLE_COMPANY = " role in this company";
+    public static final String NO_CC_CONFIGURATION = "No CC configuration found for roles: ";
+    public static final String NO_EMPLOYEE_FOUND_CONFIGURATION = "No employees found with configured CC roles in this company";
+    public static final String LEAVE_TYPE_NOT_FOUND_ID = "Leave type not found with id: ";
+    public static final String TO_EMAIL_EMPLOYEE = "To email must be an employee with ";
+    public static final String ROLE = " role";
+    public static final String CC_EMAIL = "CC email ";
+    public static final String NO_ROLES = " must have one of these roles: ";
+    public static final String EMAIL_CONFIGURATION_NOT_FOUND = "Email configuration not found";
+    public static final String NEW_LEAVE_REQUEST = "New Leave Request - ";
+    public static final String FAILED_TO_SEND = "Failed to send email: ";
+    public static final String LEAVE_TYPE_EXIST = "Leave type already exists";
+
+
+
 }
