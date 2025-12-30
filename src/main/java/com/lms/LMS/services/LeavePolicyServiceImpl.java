@@ -36,32 +36,27 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
         // Validate page & size
         if (size <= 0 && page < 0) {
             throw new InvalidParameterException(
-                    ValidationMessage.INVALID_PAGE_AND_SIZE
-            );
+                    ValidationMessage.INVALID_PAGE_AND_SIZE);
         }
 
         if (size <= 0) {
             throw new InvalidParameterException(
-                    ValidationMessage.INVALID_PAGE_SIZE_MSG
-            );
+                    ValidationMessage.INVALID_PAGE_SIZE_MSG);
         }
 
         if (page < 0) {
             throw new InvalidParameterException(
-                    ValidationMessage.INVALID_PAGE_INDEX_MSG
-            );
+                    ValidationMessage.INVALID_PAGE_INDEX_MSG);
         }
 
         PageRequest pageable = PageRequest.of(page, size);
 
-        Page<LeavePolicyResponseDto> result =
-                leavePolicyRepository.findAll(pageable)
-                        .map(leavePolicyMapper::toResponseDto);
+        Page<LeavePolicyResponseDto> result = leavePolicyRepository.findAll(pageable)
+                .map(leavePolicyMapper::toResponseDto);
 
         if (result.isEmpty()) {
             throw new ResourceNotFoundException(
-                    ValidationMessage.LEAVE_POLICY_NOT_FOUND_ANY
-            );
+                    ValidationMessage.LEAVE_POLICY_NOT_FOUND_ANY);
         }
 
         return result;
@@ -70,13 +65,11 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
     @Override
     public LeavePolicyResponseDto updateLeavePolicy(Long id, LeavePolicyRequestDto requestDto) {
 
-        LeavePolicy leavePolicy = leavePolicyRepository.findByIdAndIsDeletedFalse(id).orElseThrow(() ->
-                        new EntityNotFoundException(ValidationMessage.LEAVE_POLICY_NOT_FOUND)
-                );
+        LeavePolicy leavePolicy = leavePolicyRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new EntityNotFoundException(ValidationMessage.LEAVE_POLICY_NOT_FOUND));
 
-        LeaveType leaveType = leaveTypeRepository.findById(requestDto.getLeaveTypeId()).orElseThrow(() ->
-                        new EntityNotFoundException("Leave type not found with id: " + requestDto.getLeaveTypeId())
-                );
+        LeaveType leaveType = leaveTypeRepository.findById(requestDto.getLeaveTypeId()).orElseThrow(
+                () -> new EntityNotFoundException("Leave type not found with id: " + requestDto.getLeaveTypeId()));
 
         leavePolicy.setLeaveType(leaveType);
         leavePolicy.setMinExperience(requestDto.getMinExperience());
@@ -95,14 +88,9 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
     }
 
     @Override
-    public LeavePolicyResponseDto getLeavePolicyById(Long id){
-        LeavePolicy leavePolicy=leavePolicyRepository.findById(id).
-                orElseThrow(()->
-                        new ResourceNotFoundException
-                                (
-                                        ValidationMessage.LEAVE_POLICY_NOT_FOUND
-                                )
-                );
+    public LeavePolicyResponseDto getLeavePolicyById(Long id) {
+        LeavePolicy leavePolicy = leavePolicyRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(
+                ValidationMessage.LEAVE_POLICY_NOT_FOUND));
         return leavePolicyMapper.toResponseDto(leavePolicy);
 
     }
@@ -112,17 +100,13 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 
         if (id == null || id <= 0) {
             throw new InvalidParameterException(
-                    ValidationMessage.INVALID_ID
-            );
+                    ValidationMessage.INVALID_ID);
         }
 
         LeavePolicy leavePolicy = leavePolicyRepository
                 .findByIdAndIsDeletedFalse(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                ValidationMessage.LEAVE_POLICY_NOT_FOUND
-                        ));
-
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.LEAVE_POLICY_NOT_FOUND));
 
         // Soft delete
         leavePolicy.setIsDeleted(true);
@@ -135,17 +119,17 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 
         LeaveType leaveType = leaveTypeRepository
                 .findById(requestDto.getLeaveTypeId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                ValidationMessage.LEAVE_TYPE_NOT_FOUND
-                        ));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.LEAVE_TYPE_NOT_FOUND));
 
-        // /Check if leave policy already exists for this leave type
-        leavePolicyRepository.findByLeaveTypeId(requestDto.getLeaveTypeId())
-                .ifPresent(existingPolicy -> {
-                    throw new LeavePolicyAlreadyExistsException(ValidationMessage.LEAVE_POLICY_ALREADY_EXIST
-                    );
-                });
+        // Check if leave policy already exists for this leave type - REMOVED to allow
+        // multiple policies
+        // leavePolicyRepository.findByLeaveTypeId(requestDto.getLeaveTypeId())
+        // .ifPresent(existingPolicy -> {
+        // throw new
+        // LeavePolicyAlreadyExistsException(ValidationMessage.LEAVE_POLICY_ALREADY_EXIST
+        // );
+        // });
 
         LeavePolicy leavePolicy = new LeavePolicy();
         leavePolicy.setLeaveType(leaveType);
@@ -158,8 +142,7 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
         if (Boolean.TRUE.equals(requestDto.getCarryForwardAllowed())) {
             if (requestDto.getMaxCarryForwardDays() == null || requestDto.getMaxCarryForwardDays() <= 0) {
                 throw new InvalidParameterException(
-                        ValidationMessage.MAX_CARRY_FORWARD_REQUIRED
-                );
+                        ValidationMessage.MAX_CARRY_FORWARD_REQUIRED);
             }
             leavePolicy.setMaxCarryForwardDays(requestDto.getMaxCarryForwardDays());
         } else {

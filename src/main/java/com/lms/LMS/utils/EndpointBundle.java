@@ -17,12 +17,12 @@ public final class EndpointBundle {
     public static final String OTP = "/otp";
     public static final String OTP_VERIFY = OTP + "/verify";
 
-    //------------------Settings--------------------------
-    public static final String EMPLOYEE = BASE_URL+SETTINGS+"/employees";
-    public static final String COMPANY = BASE_URL+SETTINGS+"/company";
-    public static final String ROLE = BASE_URL+SETTINGS+"/roles";
-    public static final String DEPARTMENT= BASE_URL + SETTINGS+"/department";
-    public static final String DESIGNATION = BASE_URL+SETTINGS+"/designation";
+    // ------------------Settings--------------------------
+    public static final String EMPLOYEE = BASE_URL + SETTINGS + "/employees";
+    public static final String COMPANY = BASE_URL + SETTINGS + "/company";
+    public static final String ROLE = BASE_URL + SETTINGS + "/roles";
+    public static final String DEPARTMENT = BASE_URL + SETTINGS + "/department";
+    public static final String DESIGNATION = BASE_URL + SETTINGS + "/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
     public static final String LEAVEPOLICY= BASE_URL+SETTINGS + "/leavepolicy";
 
@@ -56,5 +56,15 @@ public final class EndpointBundle {
     public static final String LEAVE_POLICY=BASE_URL+SETTINGS+"/leavepolicy";
     public static final String CREATE_LEAVE_POLICY="/add";
 
+    public static final String LEAVE_REQUEST = BASE_URL + LEAVEMANAGEMENT + "/leaverequest";
+    public static final String CREATE_LEAVE_REQUEST = "/add";
+    public static final String GET_CC_EMAIL_LEAVE_REQUEST = "/cc-email";
+    public static final String LEAVE_NOTIFICATION_CONFIG = BASE_URL + LEAVEMANAGEMENT + "/notification-config";
+
+    public static final String CREATE_LEAVE_NOTIFICATION_CONFIG = "/add";
+
+    public static final String ADD_CC_CONFIG_BY_ROLE = "/cc-config/role";
+
+    public static final String GET_TO_RECIPIENT_FOR_LOGGED_IN_EMPLOYEE = "/to-recipient";
 
 }

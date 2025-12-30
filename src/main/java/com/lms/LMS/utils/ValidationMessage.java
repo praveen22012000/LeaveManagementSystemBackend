@@ -10,6 +10,7 @@ public class ValidationMessage {
     public static final String DELETE_SUCCESS = "Delete successfully";
     public static final String DELETE_FAILED = "Delete Failed";
     public static final String RETRIEVED = "Retrieved Successfully";
+    public static final String RETRIEVED_SUCCESSFUL = "Retrieved Successfully";
     public static final String RETRIEVED_FAILED = "Retrieve Failed";
     public static final String NOT_FOUND = "Not found";
     public static final String NO_RECORD_FOUND = "Role does not exist..!";
@@ -164,8 +165,37 @@ public class ValidationMessage {
     public static final String LEAVE_TYPE_ID_MISSING="Please mention the LeaveTypeID";
     public static final String LEAVE_TYPE_LETTERS = "Leave type must contain only letters";
 
+    // LeaveTypeUpdate-Yvonne
+    public static final String LEAVE_TYPE_CANNOT_BE_EMPTY = "Leave Type name cannot be empty";
+    public static final String LEAVE_TYPE_ID_REQUIRED = "Leave type ID is required";
+
+    // LeavePolicy
+    public static final String LEAVE_POLICY_NOT_FOUND = "Leave policy not found";
+    public static final String LEAVE_POLICY_ALREADY_EXISTS = "Leave policy already exists for this leave type and experience range";
+    public static final String INVALID_EXPERIENCE_RANGE = "Minimum experience cannot be greater than maximum experience";
+    public static final String INVALID_DAYS_ALLOWED = "Days allowed must be greater than 0";
+    public static final String INVALID_CARRY_FORWARD_DAYS = "Max carry forward days cannot exceed days allowed";
+
+    public static final String LEAVE_REQUEST_NOT_FOUND = "Leave request not found";
+    public static final String INVALID_DATE_RANGE = "Start date cannot be after end date";
+    public static final String HALF_DAY_TYPE_REQUIRED = "Half day type is required when half day is true";
+    public static final String INVALID_TO_EMAIL = "To email address not found in system";
+    public static final String INVALID_CC_EMAIL = "CC email address not found in system";
+    public static final String TO_EMAIL_ROLE_REQUIRED = "To email must have the configured role for this company";
+    public static final String CC_EMAIL_ROLE_REQUIRED = "CC emails must have one of the configured roles for this company";
+    public static final String LEAVE_REQUEST_ALREADY_PROCESSED = "Cannot update leave request that has already been processed";
+    public static final String INVALID_STATUS_TRANSITION = "Invalid status transition";
+    public static final String EMAIL_SEND_FAILED = "Failed to send email notification";
+
+    // LeaveNotificationConfig
+    public static final String NOTIFICATION_CONFIG_NOT_FOUND = "Leave notification configuration not found";
+    public static final String NOTIFICATION_CONFIG_NOT_CONFIGURED = "Leave notification not configured for this company";
+    public static final String INVALID_ROLE_NAME = "Invalid role name. Supported roles: HR, TeamLead, Manager, ProjectManager, CTO, Finance, Admin";
+    public static final String TO_EMAIL_ROLE_MISMATCH = "To email must match configured role";
+    public static final String CC_EMAIL_ROLE_MISMATCH = "CC emails must match configured roles";
+    public static final String DUPLICATE_NOTIFICATION_CONFIG = "Notification configuration already exists for this company";
     //LeaveTypeUpdate-Yvonne
-    public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
+   // public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
 //Leave Policy
     public static final String MIN_EXP_REQ= "Minimum experience is required";
     public static final String MAX_EXP_REQ= "Maximum experience is required";
@@ -174,14 +204,14 @@ public class ValidationMessage {
     public static final String LEAVE_POLICY_ALREADY_EXIST = "Leave policy already exists for this leave type";
 
     //LeavePolicy
-    public static final String LEAVE_TYPE_ID_REQUIRED ="Leave type id required";
-    public static final String INVALID_DAYS_ALLOWED = "Invalid days allowed";
+  //  public static final String LEAVE_TYPE_ID_REQUIRED ="Leave type id required";
+ //   public static final String INVALID_DAYS_ALLOWED = "Invalid days allowed";
     public static final String LEAVE_POLICY_NOT_FOUND_ANY = "Leave policy not found";
 
     //Leave Request
 //    public static final String LEAVE_TYPE_ID_REQUIRED = "LEAVE_TYPE_ID_REQUIRED";
 //    public static final String INVALID_DAYS_ALLOWED = "INVALID_DAYS_ALLOWED";
-    public static final String LEAVE_POLICY_NOT_FOUND = "Leave policy not found with id";
+  //  public static final String LEAVE_POLICY_NOT_FOUND = "Leave policy not found with id";
     public static final String MIN_EXPERIENCE_N0_NEGATIVE = "Minimum experience cannot be negative";
     public static final String MAX_EXPERIENCE_N0_NEGATIVE = "Maximum experience cannot be negative";
     public static final String MAX_CARRY_FORWARD_NO_NEGATIVE= "Max carry forward days cannot be negative";

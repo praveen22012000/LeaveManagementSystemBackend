@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface LeavePolicyRepository extends JpaRepository<LeavePolicy,Long> {
-    Optional<LeavePolicy>findByIdAndIsDeletedFalse(Long id);
-//
-    Optional<Object> findByLeaveTypeId(@NotNull(message = ValidationMessage.LEAVE_TYPE_ID_REQUIRED) Long leaveTypeId);
+public interface LeavePolicyRepository extends JpaRepository<LeavePolicy, Long> {
+    Optional<LeavePolicy> findByIdAndIsDeletedFalse(Long id);
+    //
+    // Optional<Object> findByLeaveTypeId(@NotNull(message =
+    // ValidationMessage.LEAVE_TYPE_ID_REQUIRED) Long leaveTypeId);
 }
