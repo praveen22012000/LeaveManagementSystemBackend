@@ -51,7 +51,8 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 
         PageRequest pageable = PageRequest.of(page, size);
 
-        Page<LeavePolicyResponseDto> result = leavePolicyRepository.findAll(pageable)
+        // Only get non-deleted leave policies
+        Page<LeavePolicyResponseDto> result = leavePolicyRepository.findByIsDeletedFalse(pageable)
                 .map(leavePolicyMapper::toResponseDto);
 
         if (result.isEmpty()) {
@@ -89,8 +90,9 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 
     @Override
     public LeavePolicyResponseDto getLeavePolicyById(Long id) {
-        LeavePolicy leavePolicy = leavePolicyRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(
-                ValidationMessage.LEAVE_POLICY_NOT_FOUND));
+        LeavePolicy leavePolicy = leavePolicyRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.LEAVE_POLICY_NOT_FOUND));
         return leavePolicyMapper.toResponseDto(leavePolicy);
 
     }
