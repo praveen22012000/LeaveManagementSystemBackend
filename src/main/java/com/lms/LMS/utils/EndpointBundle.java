@@ -62,7 +62,7 @@ public final class EndpointBundle {
     public static final String DELETE_LEAVE_REQUEST = "/{id}";
 
     public static final String GET_LEAVE_REQUEST_BY_ID = "/{id}";
-    public static final String LEAVE_REQUEST_BY_ID = LEAVE_REQUEST + GET_LEAVE_REQUEST_BY_ID;
+
     public static final String GET_CC_EMAIL_LEAVE_REQUEST = "/cc-email";
     public static final String LEAVE_NOTIFICATION_CONFIG = BASE_URL + LEAVEMANAGEMENT + "/notification-config";
 
