@@ -34,10 +34,9 @@ public class LeaveRequestDto
 
     private HalfDayType halfDayType;
 
-    @NotBlank(message = "To email is required")
-    @Email(message = "Invalid email format")
-    private String toEmail;
+    @NotNull(message = "To email employee ID is required")
+    private Long toEmailEmployeeId;
 
-    @NotEmpty(message = "At least one CC email is required")
-    private List<@Email(message = "Invalid email format") String> ccEmails;
+    @NotEmpty(message = "At least one CC email employee ID is required")
+    private List<Long> ccEmailEmployeeIds;
 }
