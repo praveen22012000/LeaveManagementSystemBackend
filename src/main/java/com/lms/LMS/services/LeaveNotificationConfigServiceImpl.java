@@ -5,6 +5,7 @@ import com.lms.LMS.dto.request.LeaveNotificationConfigRequestDto;
 import com.lms.LMS.dto.request.UpdateToRoleRequestDto;
 import com.lms.LMS.dto.response.LeaveNotificationConfigResponseDto;
 import com.lms.LMS.dto.response.LeaveRecipientsResponseDto;
+import com.lms.LMS.dto.response.LeaveRequestResponseDto;
 import com.lms.LMS.entities.*;
 import com.lms.LMS.exceptionHandlers.InvalidPageSizeException;
 import com.lms.LMS.exceptionHandlers.InvalidParameterException;
@@ -40,18 +41,18 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         // Validate TO role exists
         Role toRole = roleRepository.findById(dto.getToRoleId())
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.TO_ROLE_NOT_FOUND));
+                .orElseThrow(() -> new ResourceNotFoundException("TO role not found"));
 
         // Validate all forRoles and ccRoles exist
         for (var ccConfig : dto.getCcConfigurations()) {
             // Validate forRole exists
             roleRepository.findById(ccConfig.getForRoleId())
-                    .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.FOR_ROLE_NOT_FOUND + ccConfig.getForRoleId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("For role not found: " + ccConfig.getForRoleId()));
 
             // Validate all CC roles exist
             for (Long ccRoleId : ccConfig.getCcRoleIds()) {
                 roleRepository.findById(ccRoleId)
-                        .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.CC_ROLE_NOT_FOUND + ccRoleId));
+                        .orElseThrow(() -> new ResourceNotFoundException("CC role not found: " + ccRoleId));
             }
         }
 
@@ -115,17 +116,17 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         // Validate TO role exists
         Role toRole = roleRepository.findById(dto.getToRoleId())
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.TO_ROLE_NOT_FOUND + dto.getToRoleId()));
+                .orElseThrow(() -> new ResourceNotFoundException("TO role not found: " + dto.getToRoleId()));
 
         // Validate forRole exists
         Role forRole = roleRepository.findById(dto.getForRoleId())
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.FOR_ROLE_NOT_FOUND + dto.getForRoleId()));
+                .orElseThrow(() -> new ResourceNotFoundException("For role not found: " + dto.getForRoleId()));
 
         // Validate all CC roles exist
         List<Role> ccRolesList = new ArrayList<>();
         for (Long ccRoleId : dto.getCcRoleIds()) {
             Role ccRole = roleRepository.findById(ccRoleId)
-                    .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.CC_ROLE_NOT_FOUND + ccRoleId));
+                    .orElseThrow(() -> new ResourceNotFoundException("CC role not found: " + ccRoleId));
             ccRolesList.add(ccRole);
         }
 
@@ -180,7 +181,7 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         // Validate TO role exists
         Role toRole = roleRepository.findById(dto.getToRoleId())
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.TO_ROLE_NOT_FOUND + dto.getToRoleId()));
+                .orElseThrow(() -> new ResourceNotFoundException("TO role not found: " + dto.getToRoleId()));
 
         // Get or create main config
         LeaveNotificationConfig config = configRepository
@@ -269,7 +270,7 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         if (employeeRoles == null || employeeRoles.isEmpty()) {
             throw new ResourceNotFoundException(
-                    ValidationMessage.EMPLOYEE_NO_ROLE + employeeEmail);
+                    "Employee has no roles assigned: " + employeeEmail);
         }
 
         // Get notification configuration for this company
@@ -285,7 +286,7 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         if (toEmployees.isEmpty()) {
             throw new ResourceNotFoundException(
-                    ValidationMessage.NO_EMPLOYEE + toRoleName + ValidationMessage.ROLE_COMPANY);
+                    "No employee found with " + toRoleName + " role in this company");
         }
 
         // Get the first TO employee's email (you can modify logic if multiple exist)
@@ -305,7 +306,7 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
                     .reduce((a, b) -> a + ", " + b)
                     .orElse("Unknown");
             throw new ResourceNotFoundException(
-                    ValidationMessage.NO_CC_CONFIGURATION + roleNames);
+                    "No CC configuration found for roles: " + roleNames);
         }
 
         // Find employees with CC roles in this company
@@ -321,14 +322,14 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         if (ccEmails.isEmpty()) {
             throw new ResourceNotFoundException(
-                    ValidationMessage.NO_EMPLOYEE_FOUND_CONFIGURATION);
+                    "No employees found with configured CC roles in this company");
         }
 
         return new LeaveRecipientsResponseDto(toEmail, ccEmails);
     }
 
     @Override
-    public String getToRecipientByEmployee(String employeeEmail) {
+    public LeaveRequestResponseDto.EmployeeInfo getToRecipientByEmployee(String employeeEmail) {
         // Get employee by email
         Employee employee = employeeRepository.findByEmail(employeeEmail)
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
@@ -349,11 +350,17 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         if (toEmployees.isEmpty()) {
             throw new ResourceNotFoundException(
-                    ValidationMessage.NO_EMPLOYEE + toRoleName + ValidationMessage.ROLE_COMPANY);
+                    "No employee found with " + toRoleName + " role in this company");
         }
 
-        // Return the first TO employee's email
-        return toEmployees.get(0).getEmail();
+        // Return the first TO employee as EmployeeInfo
+        Employee toEmployee = toEmployees.get(0);
+        return new LeaveRequestResponseDto.EmployeeInfo(
+                toEmployee.getId(),
+                toEmployee.getFirstName(),
+                toEmployee.getLastName(),
+                toEmployee.getEmail()
+        );
     }
 
     @Override
@@ -368,7 +375,7 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         if (employeeRoles == null || employeeRoles.isEmpty()) {
             throw new ResourceNotFoundException(
-                    ValidationMessage.EMPLOYEE_NO_ROLE + employeeEmail);
+                    "Employee has no roles assigned: " + employeeEmail);
         }
 
         // Get notification configuration for this company
@@ -391,7 +398,7 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
                     .reduce((a, b) -> a + ", " + b)
                     .orElse("Unknown");
             throw new ResourceNotFoundException(
-                    ValidationMessage.NO_CC_CONFIGURATION + roleNames);
+                    "No CC configuration found for roles: " + roleNames);
         }
 
         // Find employees with CC roles in this company
@@ -407,7 +414,7 @@ public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConf
 
         if (ccEmails.isEmpty()) {
             throw new ResourceNotFoundException(
-                    ValidationMessage.NO_EMPLOYEE_FOUND_CONFIGURATION);
+                    "No employees found with configured CC roles in this company");
         }
 
         return ccEmails;
