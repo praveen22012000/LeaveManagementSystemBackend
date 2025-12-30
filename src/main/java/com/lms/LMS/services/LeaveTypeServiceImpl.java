@@ -33,7 +33,7 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
 
         // Check duplicate leave type
         if (leaveTypeRepository.existsByLeaveType(requestDto.getLeaveType())) {
-            throw new RuntimeException("Leave type already exists");
+            throw new RuntimeException(ValidationMessage.LEAVE_TYPE_EXIST);
         }
 
         // Convert DTO → Entity
