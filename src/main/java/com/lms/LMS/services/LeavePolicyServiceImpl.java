@@ -69,7 +69,7 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
                 .orElseThrow(() -> new EntityNotFoundException(ValidationMessage.LEAVE_POLICY_NOT_FOUND));
 
         LeaveType leaveType = leaveTypeRepository.findById(requestDto.getLeaveTypeId()).orElseThrow(
-                () -> new EntityNotFoundException("Leave type not found with id: " + requestDto.getLeaveTypeId()));
+                () -> new EntityNotFoundException(ValidationMessage.LEAVE_TYPE_NOT_FOUND_ID + requestDto.getLeaveTypeId()));
 
         leavePolicy.setLeaveType(leaveType);
         leavePolicy.setMinExperience(requestDto.getMinExperience());
