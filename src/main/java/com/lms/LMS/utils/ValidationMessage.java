@@ -55,7 +55,7 @@ public class ValidationMessage {
 
     // Email
     public static final String EMAIL_NOT_EMPTY = "Please enter an email address";
-    public static final String INVALID_EMAIL = "An email should be in the form of: your-email@example.com";
+    public static final String INVALID_EMAIL = "An email should be in Valid Format(your-email@example.com)";
     public static final String INVALID_NAME = "Firstname can contain only A-Z or a-z characters";
     public static final String EMAIL_NOT_FOUND = "Email not found";
 
