@@ -19,7 +19,7 @@ public class EmployeeResponseDto {
   private String firstName;
   private String lastName;
 
-  @NotBlank(message = "Email cannot be empty")
+  @NotBlank(message = ValidationMessage.EMAIL_NOT_EMPTY)
   @Pattern(
           regexp = "^[A-Za-z0-9._%+-]+@(gmail\\.com|yahoo\\.com|outlook\\.com|hotmail\\.com)$",
           message = ValidationMessage.INVALID_EMAIL
@@ -27,7 +27,7 @@ public class EmployeeResponseDto {
 
   private String email;
   @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-  private String password;
+//  private String password;
   private LocalDate joinDate;
   private Integer previousExperience;
   private Long companyId;
