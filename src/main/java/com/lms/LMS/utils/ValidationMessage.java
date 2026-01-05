@@ -108,6 +108,7 @@ public class ValidationMessage {
     public static final String ROLE_HAS_NO_EMPLOYEE_FOR_PAGE = "This role exists, but no employees are available for this page.";
     public static final String COMPANY_AND_ROLE_ID_REQUIRED = "Company ID and Role ID are required";
     public static final String INVALID_PAGE_AND_SIZE = "Invalid page number or size. Page must be 0 or greater, and size must be greater than 0.";
+    public static final String DESIGNATION_ALPHABETIC = "Designation name must contain only alphabetic characters";
 
     // Company - Tharsiga
     // Get By ID
@@ -189,6 +190,7 @@ public class ValidationMessage {
     public static final String TO_EMAIL_ROLE_MISMATCH = "To email must match configured role";
     public static final String CC_EMAIL_ROLE_MISMATCH = "CC emails must match configured roles";
     public static final String DUPLICATE_NOTIFICATION_CONFIG = "Notification configuration already exists for this company";
+
     //LeaveTypeUpdate-Yvonne
    // public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
 //Leave Policy
