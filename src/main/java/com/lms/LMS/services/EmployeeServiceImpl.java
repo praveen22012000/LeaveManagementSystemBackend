@@ -57,26 +57,22 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Override
     public EmployeeResponseDto addEmployee(@Valid EmployeeResponseDto dto) {
 
-        // ---------- BASIC VALIDATION ----------
         if (dto.getFirstName() == null || dto.getFirstName().isBlank())
             throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
         if (!dto.getFirstName().matches("[a-zA-Z]+"))
             throw new InvalidFieldException(ValidationMessage.FIRST_NAME_INVALID);
-
         if (dto.getLastName() == null || dto.getLastName().isBlank())
             throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
         if (!dto.getLastName().matches("[a-zA-Z]+"))
             throw new InvalidFieldException(ValidationMessage.LAST_NAME_INVALID);
-
         if (dto.getEmail() == null || dto.getEmail().isBlank())
             throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
         if (employeeRepository.existsByEmail(dto.getEmail()))
             throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
 
-        if (dto.getPassword() == null || dto.getPassword().length() < 8)
-            throw new InvalidFieldException(ValidationMessage.PASSWORD_TOO_SHORT);
+//        if (dto.getPassword() == null || dto.getPassword().length() < 8)
+//            throw new InvalidFieldException(ValidationMessage.PASSWORD_TOO_SHORT);
 
-        // ---------- VALIDATE REQUIRED IDs ----------
         if (dto.getCompanyId() == null)
             throw new MissingParameterException(ValidationMessage.COMPANY_ID_REQUIRED);
         if (dto.getDepartmentId() == null)
@@ -86,7 +82,6 @@ public class EmployeeServiceImpl implements EmployeeService{
         if (dto.getRoleIds() == null || dto.getRoleIds().isEmpty())
             throw new MissingParameterException(ValidationMessage.ROLE_ID_REQUIRED);
 
-        // ---------- FETCH FK ENTITIES ----------
         Company company = companyRepository.findById(dto.getCompanyId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND));
 
@@ -96,25 +91,19 @@ public class EmployeeServiceImpl implements EmployeeService{
         Designation designation = designationRepository.findById(dto.getDesignationId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND));
 
-        // Fetch all roles
         List<Role> roles = dto.getRoleIds().stream()
                 .map(id -> roleRepository.findById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException(
-                                "Role not found with ID: " + id)))
+                        .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.ROLE_NOT_FOUND)))
                 .collect(Collectors.toList());
 
-        // ---------- MAP DTO → ENTITY ----------
         Employee employee = employeeMapper.toEntity(dto);
         employee.setCompany(company);
         employee.setDepartment(department);
         employee.setDesignation(designation);
         employee.setRole(roles);
-        employee.setPassword(passwordEncoder.encode(dto.getPassword()));
+       // employee.setPassword(passwordEncoder.encode(dto.getPassword()));
 
-        // ---------- SAVE ----------
         Employee saved = employeeRepository.save(employee);
-
-        // ---------- RETURN ----------
         return employeeMapper.toResponseDto(saved);
     }
 
@@ -229,9 +218,9 @@ public class EmployeeServiceImpl implements EmployeeService{
         existing.setJoinDate(dto.getJoinDate());
         existing.setPreviousExperience(dto.getPreviousExperience());
 
-        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
-            existing.setPassword(passwordEncoder.encode(dto.getPassword()));
-        }
+//        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+//            existing.setPassword(passwordEncoder.encode(dto.getPassword()));
+//        }
 
         if (dto.getCompanyId() != null) {
             Company comp = companyRepository.findById(dto.getCompanyId())
