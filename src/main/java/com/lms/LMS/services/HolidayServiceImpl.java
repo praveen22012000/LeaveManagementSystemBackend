@@ -1,5 +1,7 @@
 package com.lms.LMS.services.impl;
 
+package com.lms.LMS.services;
+
 import com.lms.LMS.dto.request.HolidayRequestDto;
 import com.lms.LMS.dto.response.HolidayResponseDto;
 import com.lms.LMS.entities.Company;
@@ -7,6 +9,7 @@ import com.lms.LMS.entities.Employee;
 import com.lms.LMS.entities.Holiday;
 import com.lms.LMS.exceptionHandlers.AlreadyExistsException;
 import com.lms.LMS.exceptionHandlers.NoResourceFoundException;
+import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.mapper.HolidayMapper;
 import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.repositories.HolidayRepository;
@@ -47,5 +50,20 @@ public class HolidayServiceImpl implements HolidayService {
         holiday.setCompany(company);
         Holiday savedHoliday = holidayRepository.save(holiday);
         return holidayMapper.toDto(savedHoliday);
+    }
+
+    @Override
+    public HolidayResponseDto updateHoliday(Long id, HolidayRequestDto holidayRequestDto) {
+        Holiday existingHoliday = holidayRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.NOT_FOUND)); // 4004
+
+        // Directly update fields (companyId never changes)
+        existingHoliday.setName(holidayRequestDto.getName().trim());
+        existingHoliday.setDate(holidayRequestDto.getDate());
+        existingHoliday.setType(holidayRequestDto.getType().trim());
+
+        Holiday updatedHoliday = holidayRepository.save(existingHoliday);
+
+        return holidayMapper.toResponseDto(updatedHoliday); // 2000
     }
 }
