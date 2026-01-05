@@ -1,5 +1,6 @@
 package com.lms.LMS.services;
 
+import com.lms.LMS.config.EmailConfig;
 import com.lms.LMS.dto.request.EmailRequestDto;
 import com.lms.LMS.dto.response.EmailResponseDto;
 import com.lms.LMS.entities.Email;
@@ -9,11 +10,14 @@ import com.lms.LMS.repositories.EmailRepository;
 import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.Properties;
 
 @Service
 public class EmailServiceImpl implements EmailService{
@@ -23,7 +27,6 @@ public class EmailServiceImpl implements EmailService{
 
     @Autowired
     private EmailMapper emailMapper;
-
 
     // -------------------- Add Email --------------------
     @Override
@@ -110,6 +113,29 @@ public class EmailServiceImpl implements EmailService{
                         )
                 );
         return emailMapper.toResponseDto(email);
+    }
+
+    @Override
+    public void sendEmployeePassword(String recipientEmail, String password) {
+        // Get email configuration from DB
+        Email emailConfig = emailRepository.findAll()
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException(ValidationMessage.EMAIL_CONFIG_NOT_FOUND));
+
+        // Create JavaMailSender dynamically
+        JavaMailSender mailSender = EmailConfig.createMailSender(emailConfig);
+
+        // Compose email
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(recipientEmail);
+        message.setSubject("Your LMS Account Credentials");
+        message.setText("Welcome to LMS!\n\n" +
+                "Your password: " + password +
+                "\nPlease log in and change it after first login.");
+
+        // Send email
+        mailSender.send(message);
     }
 
 }
