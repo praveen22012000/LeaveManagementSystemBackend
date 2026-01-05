@@ -100,6 +100,7 @@ public class ValidationMessage {
     public static final String DEPARTMENT_ID_REQUIRED = "Department ID is required and must be a valid number";
     public static final String DESIGNATION_ID_REQUIRED = "Designation ID is required and must be a valid number";
     public static final String ROLE_ID_REQUIRED = "Role ID is required and must be a valid number";
+    public static final String EMAIL_CONFIG_NOT_FOUND = "Email configuration not found";
 
     // suruththika-Get All role employee with pagination
     public static final String PAGE_AND_SIZE_REQUIRED = "Both 'page' and 'size' parameters must be provided together.";
