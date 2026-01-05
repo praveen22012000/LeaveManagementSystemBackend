@@ -70,8 +70,6 @@ public class EmployeeServiceImpl implements EmployeeService{
 
         if (dto.getEmail() == null || dto.getEmail().isBlank())
             throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
-        if (!dto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$"))
-            throw new InvalidFieldException(ValidationMessage.INVALID_EMAIL);
         if (employeeRepository.existsByEmail(dto.getEmail()))
             throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
 
@@ -119,9 +117,6 @@ public class EmployeeServiceImpl implements EmployeeService{
         // ---------- RETURN ----------
         return employeeMapper.toResponseDto(saved);
     }
-
-
-
 
     @Override
     public boolean companyExists(Long companyId) {
