@@ -233,5 +233,12 @@ public class ValidationMessage {
     public static final String LEAVE_TYPE_EXIST = "Leave type already exists";
 
 
+    //Holiday- Tharsiga
+    public static final String HOLIDAY_NAME= "Holiday name must not be empty";
+    public static final String HOLIDAY_DATE= "Holiday date must not be null";
+    public static final String HOLIDAY_TYPE= "Holiday type must not be empty";
+
+    public static final String HOLIDAY_ALREADY_EXISTS = "Holiday already exists";
+
 
 }
