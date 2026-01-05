@@ -35,11 +35,9 @@ import com.lms.LMS.entities.*;
 import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.repositories.*;
 import org.springframework.stereotype.Service;
-import java.util.Collections;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.ArrayList;
+import java.util.*;
+
 import java.util.stream.Collectors;
 
 @Service
@@ -47,12 +45,14 @@ import java.util.stream.Collectors;
 public class EmployeeServiceImpl implements EmployeeService{
 
     private final EmployeeRepository employeeRepository;
-    private final BCryptPasswordEncoder passwordEncoder;
+//  private final BCryptPasswordEncoder passwordEncoder;
     private final CompanyRepository companyRepository;
     private final DepartmentRepository departmentRepository;
     private final DesignationRepository designationRepository;
     private final RoleRepository roleRepository;
     private final EmployeeMapper employeeMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     @Override
     public EmployeeResponseDto addEmployee(@Valid EmployeeResponseDto dto) {
@@ -103,7 +103,16 @@ public class EmployeeServiceImpl implements EmployeeService{
         employee.setRole(roles);
        // employee.setPassword(passwordEncoder.encode(dto.getPassword()));
 
+        // -------------------- Generate password --------------------
+        String rawPassword = UUID.randomUUID().toString().substring(0, 8);
+        String encodedPassword = passwordEncoder.encode(rawPassword);
+        employee.setPassword(encodedPassword);
+
         Employee saved = employeeRepository.save(employee);
+
+       // -------------------- Send password to employee email --------------------
+        emailService.sendEmployeePassword(saved.getEmail(), rawPassword);
+
         return employeeMapper.toResponseDto(saved);
     }
 
@@ -175,7 +184,7 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     @Override
     public EmployeeResponseDto getUserById(Long id) {
-        Employee employee=employeeRepository.findById(id).orElseThrow(()-> new NoSuchElementException("Emplopyee not found "));
+        Employee employee=employeeRepository.findById(id).orElseThrow(()-> new NoSuchElementException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
 
         return employeeMapper.toResponseDto(employee);
     }
