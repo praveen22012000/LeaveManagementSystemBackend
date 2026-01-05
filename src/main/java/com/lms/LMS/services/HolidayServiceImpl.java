@@ -1,5 +1,3 @@
-package com.lms.LMS.services.impl;
-
 package com.lms.LMS.services;
 
 import com.lms.LMS.dto.request.HolidayRequestDto;
@@ -55,7 +53,7 @@ public class HolidayServiceImpl implements HolidayService {
     @Override
     public HolidayResponseDto updateHoliday(Long id, HolidayRequestDto holidayRequestDto) {
         Holiday existingHoliday = holidayRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.NOT_FOUND)); // 4004
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.NOT_FOUND));
 
         // Directly update fields (companyId never changes)
         existingHoliday.setName(holidayRequestDto.getName().trim());
@@ -64,6 +62,6 @@ public class HolidayServiceImpl implements HolidayService {
 
         Holiday updatedHoliday = holidayRepository.save(existingHoliday);
 
-        return holidayMapper.toResponseDto(updatedHoliday); // 2000
+        return holidayMapper.toDto(updatedHoliday);
     }
 }
