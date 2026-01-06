@@ -33,7 +33,7 @@ public class WeeklyOffServiceImpl implements WeeklyOffService{
                         ValidationMessage.COMPANY_NOT_FOUND
                 ));
 
-        // 🔴 Step 1: Deactivate existing active weekly offs
+
         List<WeeklyOff> activeWeeklyOffs =
                 weeklyOffRepository.findByCompanyIdAndIsActiveTrue(companyId);
 
@@ -42,14 +42,14 @@ public class WeeklyOffServiceImpl implements WeeklyOffService{
         }
         weeklyOffRepository.saveAll(activeWeeklyOffs);
 
-        // 🟢 Step 2: Save new weekly offs as ACTIVE
+
         List<WeeklyOffResponseDto> responseList = new ArrayList<>();
 
         for (DayOfWeek day : requestDto.getDaysOfWeek()) {
 
             WeeklyOff weeklyOff = weeklyOffMapper.toEntity(requestDto, company);
             weeklyOff.setDayOfWeek(day);
-            weeklyOff.setIsActive(true); // ⭐ VERY IMPORTANT
+            weeklyOff.setIsActive(true);
 
             WeeklyOff saved = weeklyOffRepository.save(weeklyOff);
             responseList.add(weeklyOffMapper.toResponse(saved));
