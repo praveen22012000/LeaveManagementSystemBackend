@@ -55,7 +55,7 @@ public class ValidationMessage {
 
     // Email
     public static final String EMAIL_NOT_EMPTY = "Please enter an email address";
-    public static final String INVALID_EMAIL = "An email should be in the form of: your-email@example.com";
+    public static final String INVALID_EMAIL = "An email should be in Valid Format(your-email@example.com)";
     public static final String INVALID_NAME = "Firstname can contain only A-Z or a-z characters";
     public static final String EMAIL_NOT_FOUND = "Email not found";
 
@@ -100,6 +100,8 @@ public class ValidationMessage {
     public static final String DEPARTMENT_ID_REQUIRED = "Department ID is required and must be a valid number";
     public static final String DESIGNATION_ID_REQUIRED = "Designation ID is required and must be a valid number";
     public static final String ROLE_ID_REQUIRED = "Role ID is required and must be a valid number";
+    public static final String EMAIL_CONFIG_NOT_FOUND = "Email configuration not found";
+    public static final String INVALID_UNREACHABLE_EMAIL = "Invalid or unreachable email address";
 
     // suruththika-Get All role employee with pagination
     public static final String PAGE_AND_SIZE_REQUIRED = "Both 'page' and 'size' parameters must be provided together.";
@@ -108,6 +110,7 @@ public class ValidationMessage {
     public static final String ROLE_HAS_NO_EMPLOYEE_FOR_PAGE = "This role exists, but no employees are available for this page.";
     public static final String COMPANY_AND_ROLE_ID_REQUIRED = "Company ID and Role ID are required";
     public static final String INVALID_PAGE_AND_SIZE = "Invalid page number or size. Page must be 0 or greater, and size must be greater than 0.";
+    public static final String DESIGNATION_ALPHABETIC = "Designation name must contain only alphabetic characters";
 
     // Company - Tharsiga
     // Get By ID
@@ -233,5 +236,17 @@ public class ValidationMessage {
     public static final String LEAVE_TYPE_EXIST = "Leave type already exists";
 
 
+    //Holiday- Tharsiga
+    public static final String HOLIDAY_NAME= "Holiday name must not be empty";
+    public static final String HOLIDAY_DATE= "Holiday date must not be null";
+    public static final String HOLIDAY_TYPE= "Holiday type must not be empty";
+
+    public static final String HOLIDAY_ALREADY_EXISTS = "Holiday already exists";
+
+    public static final String HOLIDAY_NOT_FOUND = "Holiday not found";
+
+
+    public static final String HOLIDAYS_NOT_FOUND="Holidays Not found";
+    public static final String HOLIDAY_ID_MISSING="Holiday ID is required but missing or invalid parameter ";
 
 }

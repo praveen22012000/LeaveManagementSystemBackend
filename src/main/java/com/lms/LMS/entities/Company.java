@@ -30,5 +30,8 @@ public class Company extends DateAudit {
     private List<Employee> employee;
 
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
+    private List<Holiday> holiday;
+
+    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
     private List<WeeklyOff> weeklyOff;
 }
