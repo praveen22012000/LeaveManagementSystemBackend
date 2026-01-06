@@ -15,7 +15,6 @@ import java.time.DayOfWeek;
 @NoArgsConstructor
 @Table(name = "WeeklyOff")
 public class WeeklyOff extends DateAudit {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

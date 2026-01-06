@@ -19,7 +19,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class WeeklyOffServiceImpl implements WeeklyOffService {
+public class WeeklyOffServiceImpl implements WeeklyOffService{
     private final WeeklyOffRepository weeklyOffRepository;
     private final CompanyRepository companyRepository;
     private final WeeklyOffMapper weeklyOffMapper;
@@ -47,6 +47,14 @@ public class WeeklyOffServiceImpl implements WeeklyOffService {
         }
 
         return responseList;
+    }
+    @Override
+    public WeeklyOffResponseDto weeklyOffGetById(Long id) {
+        WeeklyOff weeklyOff = weeklyOffRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(ValidationMessage.NOT_FOUND)
+                );
+        return weeklyOffMapper.toResponse(weeklyOff);
     }
 
 }

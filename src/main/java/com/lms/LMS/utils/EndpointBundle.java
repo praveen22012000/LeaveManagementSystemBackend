@@ -73,7 +73,13 @@ public final class EndpointBundle {
 
     public static final String GET_TO_RECIPIENT_FOR_LOGGED_IN_EMPLOYEE = "/to-recipient";
 
-   // --------------------WeeklyOff--------------------------------
+    //Leave Configuration
+    public static final String LEAVE_CONFIGURATION_HOLIDAY = BASE_URL + SETTINGS + "/leaveConfiguration/holidays";
+    //Holiday
+    public static final String HOLIDAY_ADD = "/add";
+
+    // --------------------WeeklyOff--------------------------------
     public static final String WEEKLYOFF = LEAVECONFIGURATION + "/weeklyOff";
-//    public static final String WEEKLYOFF_ADD = "/{companyid}/add";
+
+
 }

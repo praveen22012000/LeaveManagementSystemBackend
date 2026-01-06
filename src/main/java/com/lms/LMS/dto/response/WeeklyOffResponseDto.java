@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class WeeklyOffResponseDto {
-
     private Long id;
     private Long companyId;
     private DayOfWeek dayOfWeek;
