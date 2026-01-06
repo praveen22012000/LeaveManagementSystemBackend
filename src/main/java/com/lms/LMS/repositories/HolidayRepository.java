@@ -1,4 +1,15 @@
 package com.lms.LMS.repositories;
 
-public interface HolidayRepository {
+import com.lms.LMS.entities.Holiday;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Repository
+public interface HolidayRepository extends JpaRepository<Holiday, Long> {
+    List<Holiday> findByCompanyId(Long companyId);
+
+    boolean existsByCompanyIdAndDate(Long companyId, LocalDate date);
 }
