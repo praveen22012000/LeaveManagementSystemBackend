@@ -62,7 +62,8 @@ public class HolidayServiceImpl implements HolidayService {
         // Directly update fields (companyId never changes)
         existingHoliday.setName(holidayRequestDto.getName().trim());
         existingHoliday.setDate(holidayRequestDto.getDate());
-        existingHoliday.setType(holidayRequestDto.getType().trim());
+        existingHoliday.setHolidayType(holidayRequestDto.getHolidayType());
+
 
         Holiday updatedHoliday = holidayRepository.save(existingHoliday);
 
