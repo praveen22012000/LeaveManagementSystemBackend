@@ -4,7 +4,6 @@ import com.lms.LMS.utils.DateAudit;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.Generated;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
@@ -32,4 +31,7 @@ public class Company extends DateAudit {
 
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
     private List<Holiday> holiday;
+
+    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
+    private List<WeeklyOff> weeklyOff;
 }
