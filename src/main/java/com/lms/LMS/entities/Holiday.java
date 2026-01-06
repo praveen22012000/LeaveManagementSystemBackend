@@ -13,10 +13,8 @@ import java.time.LocalDate;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-
 @Table(name = "holidays")
 public class Holiday extends DateAudit {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -29,6 +27,12 @@ public class Holiday extends DateAudit {
 
     @Column(nullable = false)
     private String type;
+    private String type; // e.g., "Public Holiday"
+
+
+    // for soft delete
+    @Column(nullable = false)
+    private Boolean isDeleted = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id", nullable = false)

@@ -25,6 +25,7 @@ public final class EndpointBundle {
     public static final String DESIGNATION = BASE_URL + SETTINGS + "/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
     public static final String LEAVEPOLICY= BASE_URL+SETTINGS + "/leavepolicy";
+    public static final String LEAVECONFIGURATION = BASE_URL + SETTINGS + "/leaveConfiguration";
 
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
@@ -74,5 +75,14 @@ public final class EndpointBundle {
 
     //-------------------Holiday----------------------------------------
     public static final String HOLIDAY = BASE_URL + SETTINGS + "/leaveConfiguration/holidays";
+
+    //Leave Configuration
+    public static final String LEAVE_CONFIGURATION_HOLIDAY = BASE_URL + SETTINGS + "/leaveConfiguration/holidays";
+    //Holiday
+    public static final String HOLIDAY_ADD = "/add";
+
+    // --------------------WeeklyOff--------------------------------
+    public static final String WEEKLYOFF = LEAVECONFIGURATION + "/weeklyOff";
+
 
 }

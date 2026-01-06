@@ -19,7 +19,7 @@ public interface EmployeeMapper {
     @Mapping(target = "designationId", source = "designation.id")
     @Mapping(target = "roleIds", source = "role", qualifiedByName = "rolesToIds")
     @Mapping(target = "joinDate", source = "joinDate", dateFormat = "yyyy-MM-dd")
-    @Mapping(target = "password", ignore = true)
+    //@Mapping(target = "password", ignore = true)
     EmployeeResponseDto toResponseDto(Employee employee);
 
     List<EmployeeResponseDto> toResponseDtoList(List<Employee> employees);
