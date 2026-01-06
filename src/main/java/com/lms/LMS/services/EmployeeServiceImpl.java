@@ -143,8 +143,17 @@ public class EmployeeServiceImpl implements EmployeeService{
     public void deleteEmployee(Long id) {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
+
+        // Clear ManyToMany relationships to avoid constraint errors
+        if (employee.getRole() != null) {
+            employee.getRole().clear();
+        }
+
+        // Tokens will be deleted automatically due to CascadeType.ALL + orphanRemoval
+
         employeeRepository.delete(employee);
     }
+
 
     @Override
     public Page<EmployeeResponseDto> getEmployeesByRole(Long companyId, Long roleId, Pageable pageable) {
