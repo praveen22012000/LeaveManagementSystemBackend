@@ -1,6 +1,8 @@
 package com.lms.LMS.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.lms.LMS.enums.HalfDayType;
+import com.lms.LMS.enums.HolidayType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,6 +16,6 @@ public class HolidayResponseDto {
     private Long id;
     private String name;
     private LocalDate date;
-    private String type;
+    private HolidayType holidayType;
     private Long companyId;
 }
