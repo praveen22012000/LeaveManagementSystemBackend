@@ -17,7 +17,6 @@ public class HolidayRequestDto {
     private LocalDate date;
 
     @NotBlank(message = ValidationMessage.HOLIDAY_TYPE)
-    private String type; // e.g., "Public Holiday"
+    private String type;
 
 }
-

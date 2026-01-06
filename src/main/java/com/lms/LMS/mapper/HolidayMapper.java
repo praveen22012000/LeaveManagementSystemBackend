@@ -12,18 +12,21 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface HolidayMapper {
 
-    // Request DTO → Entity
+    // company is ignored because it will be set from the logged-in admin
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "company", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
     Holiday toEntity(HolidayRequestDto dto);
 
-    // Entity → Response DTO
+    // Map company object to companyId field in response DTO
     @Mapping(source = "company.id", target = "companyId")
-    HolidayResponseDto toResponseDto(Holiday entity);
+    HolidayResponseDto toDto(Holiday entity);
 
-    List<HolidayResponseDto> toResponseDtoList(List<Holiday> entities);
+    List<HolidayResponseDto> toDtoList(List<Holiday> entities);
 
-    // Update existing entity
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "company", ignore = true) // company never changes
+    @Mapping(target = "company", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     void updateEntityFromDto(HolidayRequestDto dto, @MappingTarget Holiday entity);

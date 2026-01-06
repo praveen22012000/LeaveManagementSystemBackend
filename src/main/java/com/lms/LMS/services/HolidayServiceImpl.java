@@ -2,13 +2,22 @@ package com.lms.LMS.services;
 
 import com.lms.LMS.dto.request.HolidayRequestDto;
 import com.lms.LMS.dto.response.HolidayResponseDto;
+import com.lms.LMS.entities.Company;
+import com.lms.LMS.entities.Employee;
 import com.lms.LMS.entities.Holiday;
+import com.lms.LMS.exceptionHandlers.AlreadyExistsException;
+import com.lms.LMS.exceptionHandlers.NoResourceFoundException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.mapper.HolidayMapper;
+import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.repositories.HolidayRepository;
+import com.lms.LMS.services.HolidayService;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -16,11 +25,35 @@ public class HolidayServiceImpl implements HolidayService {
 
     private final HolidayRepository holidayRepository;
     private final HolidayMapper holidayMapper;
+    private final EmployeeRepository employeeRepository;
+
+    @Override
+    public HolidayResponseDto addHoliday(HolidayRequestDto dto) {
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        Employee admin = employeeRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new NoResourceFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND)
+                );
+
+        Company company = admin.getCompany();
+
+        boolean exists = holidayRepository.existsByCompanyAndDate(company, dto.getDate());
+        if (exists) {
+            throw new AlreadyExistsException(ValidationMessage.HOLIDAY_ALREADY_EXISTS);
+        }
+
+        Holiday holiday = holidayMapper.toEntity(dto);
+        holiday.setCompany(company);
+        Holiday savedHoliday = holidayRepository.save(holiday);
+        return holidayMapper.toDto(savedHoliday);
+    }
 
     @Override
     public HolidayResponseDto updateHoliday(Long id, HolidayRequestDto holidayRequestDto) {
         Holiday existingHoliday = holidayRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.NOT_FOUND)); // 4004
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.NOT_FOUND));
 
         // Directly update fields (companyId never changes)
         existingHoliday.setName(holidayRequestDto.getName().trim());
@@ -29,7 +62,6 @@ public class HolidayServiceImpl implements HolidayService {
 
         Holiday updatedHoliday = holidayRepository.save(existingHoliday);
 
-        return holidayMapper.toResponseDto(updatedHoliday); // 2000
+        return holidayMapper.toDto(updatedHoliday);
     }
-
 }

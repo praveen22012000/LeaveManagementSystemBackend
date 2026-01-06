@@ -15,13 +15,28 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(EndpointBundle.HOLIDAY)
+@RequestMapping(EndpointBundle.LEAVE_CONFIGURATION_HOLIDAY)
 public class HolidayController {
     private final HolidayService holidayService;
 
+    @PostMapping(EndpointBundle.HOLIDAY_ADD)
+    public ResponseEntity<ResponseWrapper<HolidayResponseDto>> addHoliday(
+            @Valid @RequestBody HolidayRequestDto holidayRequestDto) {
+
+        HolidayResponseDto response =
+                holidayService.addHoliday(holidayRequestDto);
+
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.CREATED.getCode(),
+                        ValidationMessage.SAVED_SUCCESSFUL,
+                        response
+                )
+        );
+    }
     @PutMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<?>> updateHoliday(@PathVariable Long id,
-            @Valid @RequestBody HolidayRequestDto holidayRequestDto) {
+                                                            @Valid @RequestBody HolidayRequestDto holidayRequestDto) {
         HolidayResponseDto updatedHoliday =
                 holidayService.updateHoliday(id, holidayRequestDto);
 
@@ -33,5 +48,4 @@ public class HolidayController {
                 )
         );
     }
-
 }
