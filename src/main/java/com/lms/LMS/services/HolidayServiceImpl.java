@@ -1,5 +1,6 @@
 package com.lms.LMS.services;
 
+import com.lms.LMS.dto.response.CompanyResponseDto;
 import com.lms.LMS.dto.request.HolidayRequestDto;
 import com.lms.LMS.dto.response.HolidayResponseDto;
 import com.lms.LMS.entities.Company;
@@ -17,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.NoSuchElementException;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 
@@ -75,4 +78,15 @@ public class HolidayServiceImpl implements HolidayService {
 
         holidayRepository.save(holiday);
     }
+    @Override
+    public List<HolidayResponseDto> getAllHolidays(){
+        List<Holiday> holidayList=holidayRepository.findAll();
+
+        if (holidayList.isEmpty()) {
+            throw new ResourceNotFoundException(ValidationMessage.HOLIDAYS_NOT_FOUND);
+        }
+        return holidayMapper.toDtoList(holidayList);
+
+    }
+
 }

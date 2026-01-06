@@ -192,7 +192,6 @@ public class ValidationMessage {
     public static final String TO_EMAIL_ROLE_MISMATCH = "To email must match configured role";
     public static final String CC_EMAIL_ROLE_MISMATCH = "CC emails must match configured roles";
     public static final String DUPLICATE_NOTIFICATION_CONFIG = "Notification configuration already exists for this company";
-
     //LeaveTypeUpdate-Yvonne
    // public static final String LEAVE_TYPE_CANNOT_BE_EMPTY ="Leave Type name cannot be empty";
 //Leave Policy
@@ -246,5 +245,8 @@ public class ValidationMessage {
 
     public static final String HOLIDAY_NOT_FOUND = "Holiday not found";
 
+
+    public static final String HOLIDAYS_NOT_FOUND="Holidays Not found";
+    public static final String HOLIDAY_ID_MISSING="Holiday ID is required but missing or invalid parameter ";
 
 }
