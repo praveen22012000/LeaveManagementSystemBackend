@@ -10,4 +10,6 @@ public interface EmailService {
     EmailResponseDto updateEmail(Long id, EmailRequestDto emailRequestDto);
     List<EmailResponseDto> getAllEmails();
     EmailResponseDto getEmailById(Long id);
+    void sendEmployeePassword(String toEmail, String password);
+
 }

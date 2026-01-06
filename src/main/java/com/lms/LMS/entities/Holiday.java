@@ -1,7 +1,5 @@
 package com.lms.LMS.entities;
 
-
-
 import com.lms.LMS.utils.DateAudit;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -16,7 +14,6 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Table(name = "holidays")
 public class Holiday extends DateAudit {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

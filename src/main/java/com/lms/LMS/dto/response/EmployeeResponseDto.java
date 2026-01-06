@@ -1,6 +1,9 @@
 package com.lms.LMS.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.lms.LMS.utils.ValidationMessage;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,9 +18,17 @@ public class EmployeeResponseDto {
   private Long id;
   private String firstName;
   private String lastName;
+
+  @NotBlank(message = ValidationMessage.EMAIL_NOT_EMPTY)
+  @Pattern(
+          regexp = "^[A-Za-z0-9._%+-]+@(gmail\\.com|yahoo\\.com|outlook\\.com|hotmail\\.com)$",
+          message = ValidationMessage.INVALID_EMAIL
+  )
+
   private String email;
-  @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-  private String password;
+
+//  @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+//  private String password;
   private LocalDate joinDate;
   private Integer previousExperience;
   private Long companyId;
