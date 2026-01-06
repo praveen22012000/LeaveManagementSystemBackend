@@ -1,6 +1,5 @@
 package com.lms.LMS.services;
 
-
 import com.lms.LMS.dto.request.LeaveRequestDto;
 import com.lms.LMS.dto.response.LeaveRequestResponseDto;
 import com.lms.LMS.entities.*;
@@ -9,6 +8,9 @@ import com.lms.LMS.exceptionHandlers.InvalidParameterException;
 import com.lms.LMS.exceptionHandlers.ResourceNotFoundException;
 import com.lms.LMS.mapper.LeaveRequestMapper;
 import com.lms.LMS.repositories.*;
+import com.lms.LMS.entities.Company;
+import com.lms.LMS.entities.Holiday;
+import com.lms.LMS.entities.CompanyWeeklyOff;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,28 +22,32 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class LeaveRequestServiceImpl implements LeaveRequestService
-{
+public class LeaveRequestServiceImpl implements LeaveRequestService {
     private final LeaveRequestRepository leaveRequestRepository;
     private final LeaveRequestCcRepository leaveRequestCcRepository;
     private final LeaveTypeRepository leaveTypeRepository;
     private final EmployeeRepository employeeRepository;
     private final LeaveRequestMapper leaveRequestMapper;
     @Autowired(required = false)
-    private  JavaMailSender mailSender;
+    private JavaMailSender mailSender;
     private final EmailRepository emailRepository;
+    private final HolidayRepository holidayRepository;
+    private final CompanyWeeklyOffRepository companyWeeklyOffRepository;
     private final LeaveNotificationConfigRepository notificationConfigRepository;
 
     @Override
     @Transactional
     public LeaveRequestResponseDto createLeaveRequest(LeaveRequestDto dto, String userEmail) {
+        System.out.println("Starting createLeaveRequest for user: " + userEmail);
+        System.out.println("DTO: " + dto);
+
         // Validate date range
         if (dto.getStartDate().isAfter(dto.getEndDate())) {
             throw new InvalidParameterException(ValidationMessage.INVALID_DATE_RANGE);
@@ -68,7 +74,8 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
 
         // Validate to_email employee exists by ID and has configured role
         Employee toEmailEmployee = employeeRepository.findById(dto.getToEmailEmployeeId())
-                .orElseThrow(() -> new ResourceNotFoundException("TO email employee not found with ID: " + dto.getToEmailEmployeeId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "TO email employee not found with ID: " + dto.getToEmailEmployeeId()));
 
         if (!hasRole(toEmailEmployee, config.getToRole().getName())) {
             throw new InvalidParameterException(
@@ -86,6 +93,10 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
             Employee ccEmployee = employeeRepository.findById(ccEmployeeId)
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "CC email employee not found with ID: " + ccEmployeeId));
+
+            if (ccEmployee.getRole() == null) {
+                throw new InvalidParameterException("CC employee with ID " + ccEmployeeId + " has no roles assigned");
+            }
 
             boolean hasAllowedRole = ccEmployee.getRole().stream()
                     .anyMatch(role -> allowedCcRoles.contains(role.getName()));
@@ -107,7 +118,8 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
         leaveRequest.setIsDeleted(false);
 
         // Calculate leave duration
-        Integer duration = calculateLeaveDuration(dto.getStartDate(), dto.getEndDate(), dto.getHalfDay());
+        Integer duration = calculateLeaveDuration(dto.getStartDate(), dto.getEndDate(), dto.getHalfDay(),
+                employee.getCompany());
         leaveRequest.setLeaveDuration(duration);
 
         // Save leave request
@@ -132,8 +144,6 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
         return leaveRequestMapper.toResponseDto(savedLeaveRequest);
     }
 
-
-
     private boolean hasRole(Employee employee, String roleName) {
         if (employee.getRole() == null) {
             return false;
@@ -142,21 +152,49 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
                 .anyMatch(role -> roleName.equals(role.getName()));
     }
 
-    private Integer calculateLeaveDuration(LocalDate startDate, LocalDate endDate, Boolean halfDay) {
-        if (halfDay) {
-            return 1; // Half day is represented as 1 (0.5 days in display)
+    private Integer calculateLeaveDuration(LocalDate startDate, LocalDate endDate, Boolean halfDay, Company company) {
+        // Fetch holidays and weekly offs for the company
+        List<Holiday> holidays = holidayRepository.findByCompanyId(company.getId());
+        List<CompanyWeeklyOff> weeklyOffs = companyWeeklyOffRepository.findByCompanyId(company.getId());
+
+        int workingDays = 0;
+        LocalDate currentDate = startDate;
+
+        // Calculate total working days excluding holidays and weekends
+        while (!currentDate.isAfter(endDate)) {
+            final LocalDate dateToCheck = currentDate;
+            boolean isHoliday = holidays.stream().anyMatch(h -> h.getDate().equals(dateToCheck));
+
+            boolean isWeeklyOff = weeklyOffs.stream()
+                    .filter(CompanyWeeklyOff::getIsActive)
+                    .anyMatch(off -> {
+                        boolean sameDay = off.getDayOfWeek() == dateToCheck.getDayOfWeek();
+                        boolean yearMatch = off.getYear() == null || off.getYear().equals(dateToCheck.getYear());
+                        return sameDay && yearMatch;
+                    });
+
+            if (!isHoliday && !isWeeklyOff) {
+                workingDays++;
+            }
+            currentDate = currentDate.plusDays(1);
         }
 
-        // Calculate days between dates (inclusive)
-        long daysBetween = ChronoUnit.DAYS.between(startDate, endDate) + 1;
-        return (int) daysBetween;
+        // If half-day is selected, each working day counts as 0.5 days
+        // So divide the total working days by 2
+        // Example: 4 working days with half-day = 4 / 2 = 2 days leave duration
+        if (halfDay && workingDays > 0) {
+            return workingDays / 2;
+        }
+
+        return workingDays;
     }
 
     private void sendLeaveRequestEmail(LeaveRequest leaveRequest, Employee toEmployee, List<Employee> ccEmployees) {
         try {
             // Check if mail sender is configured
             if (mailSender == null) {
-                System.out.println("Email sending is disabled - JavaMailSender is not configured. To enable email notifications, configure spring.mail properties in application.properties");
+                System.out.println(
+                        "Email sending is disabled - JavaMailSender is not configured. To enable email notifications, configure spring.mail properties in application.properties");
                 return;
             }
 
@@ -247,8 +285,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
     public LeaveRequestResponseDto getLeaveRequestById(Long id) {
 
         LeaveRequest leaveRequest = leaveRequestRepository.findByIdAndIsDeletedFalse(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
 
         return leaveRequestMapper.toResponseDto(leaveRequest);
     }
@@ -258,13 +295,13 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
     public void deleteLeaveRequest(Long leaveRequestId, String userEmail) {
 
         LeaveRequest leaveRequest = leaveRequestRepository.findByIdAndIsDeletedFalse(leaveRequestId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
 
         // Optional ownership check
-//        if (!leaveRequest.getEmployee().getEmail().equals(userEmail)) {
-//            throw new AccessDeniedException("You are not allowed to delete this leave request");
-//        }
+        // if (!leaveRequest.getEmployee().getEmail().equals(userEmail)) {
+        // throw new AccessDeniedException("You are not allowed to delete this leave
+        // request");
+        // }
 
         leaveRequest.setIsDeleted(true);
         leaveRequestRepository.save(leaveRequest);
@@ -307,8 +344,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
                         emp.getId(),
                         emp.getFirstName(),
                         emp.getLastName(),
-                        emp.getEmail()
-                ))
+                        emp.getEmail()))
                 .collect(Collectors.toList());
     }
 
