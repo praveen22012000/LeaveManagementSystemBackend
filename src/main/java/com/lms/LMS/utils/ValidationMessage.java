@@ -234,4 +234,10 @@ public class ValidationMessage {
 
 
 
+
+    public static final String HOLIDAY_NOT_FOUND = "Holiday not found";
+
+    public static final String HOLIDAY_NAME= "Holiday name must not be empty";
+    public static final String HOLIDAY_DATE= "Holiday date must not be null";
+    public static final String HOLIDAY_TYPE= "Holiday type must not be empty";
 }
