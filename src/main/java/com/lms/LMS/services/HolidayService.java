@@ -6,4 +6,6 @@ import com.lms.LMS.dto.response.HolidayResponseDto;
 public interface HolidayService {
     HolidayResponseDto addHoliday(HolidayRequestDto dto);
     HolidayResponseDto updateHoliday(Long id, HolidayRequestDto holidayRequestDto);
+
+    void deleteHoliday(Long id);
 }

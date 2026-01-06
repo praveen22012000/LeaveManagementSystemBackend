@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.time.LocalDate;
 
 @Service
@@ -63,5 +64,15 @@ public class HolidayServiceImpl implements HolidayService {
         Holiday updatedHoliday = holidayRepository.save(existingHoliday);
 
         return holidayMapper.toDto(updatedHoliday);
+    }
+    @Override
+    public void deleteHoliday(Long id) {
+        Holiday holiday = holidayRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.HOLIDAY_NOT_FOUND));
+
+        holiday.setIsDeleted(true);
+        holiday.setUpdatedAt(LocalDateTime.now());
+
+        holidayRepository.save(holiday);
     }
 }

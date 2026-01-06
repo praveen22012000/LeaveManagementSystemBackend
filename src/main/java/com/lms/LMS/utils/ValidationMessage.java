@@ -244,5 +244,7 @@ public class ValidationMessage {
 
     public static final String HOLIDAY_ALREADY_EXISTS = "Holiday already exists";
 
+    public static final String HOLIDAY_NOT_FOUND = "Holiday not found";
+
 
 }

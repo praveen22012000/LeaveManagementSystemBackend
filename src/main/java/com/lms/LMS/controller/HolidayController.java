@@ -48,4 +48,16 @@ public class HolidayController {
                 )
         );
     }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ResponseWrapper<Void>> deleteHoliday(@PathVariable Long id) {
+        holidayService.deleteHoliday(id);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.DELETE_SUCCESS,
+                        null
+                )
+        );
+    }
 }
