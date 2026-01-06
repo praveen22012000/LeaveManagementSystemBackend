@@ -37,6 +37,16 @@ public final class EndpointBundle {
     public static final String EMPLOYEE_PUT = "/employees/{id}";
     public static final String EMPLOYEE_GET = "/company/{companyId}/roles/{roleId}/employees";
 
+    //------ LEAVE APPROVAL--------------------------------------
+
+    public static final String LEAVE="/leave";
+    public static final String LEAVE_APPROVAL=BASE_URL+LEAVE;
+    public static final String APPROVE="/approve";
+
+    public static final String GET_PENDING_APPROVAL="/approvals/pending";
+
+
+
     //------------------Company---------------------------
     public static final String ADD = "/add";
 
