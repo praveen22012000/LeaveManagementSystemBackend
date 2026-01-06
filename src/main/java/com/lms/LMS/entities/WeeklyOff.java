@@ -1,5 +1,6 @@
 package com.lms.LMS.entities;
 
+import com.lms.LMS.entities.Company;
 import com.lms.LMS.utils.DateAudit;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -8,11 +9,11 @@ import lombok.NoArgsConstructor;
 
 import java.time.DayOfWeek;
 
+@Entity
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "company_weekly_offs")
-@Entity
+@Table(name = "WeeklyOff")
 public class WeeklyOff extends DateAudit {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
