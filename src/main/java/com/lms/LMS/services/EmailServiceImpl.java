@@ -126,16 +126,18 @@ public class EmailServiceImpl implements EmailService{
         // Create JavaMailSender dynamically
         JavaMailSender mailSender = EmailConfig.createMailSender(emailConfig);
 
-        // Compose email
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(recipientEmail);
-        message.setSubject("Your LMS Account Credentials");
-        message.setText("Welcome to LMS!\n\n" +
-                "Your password: " + password +
-                "\nPlease log in and change it after first login.");
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(recipientEmail);
+            message.setSubject("Your LMS Account Credentials");
+            message.setText("Welcome to LMS!\n\n" +
+                    "Your password: " + password +
+                    "\nPlease log in and change it after first login.");
 
-        // Send email
-        mailSender.send(message);
+            try {
+            mailSender.send(message);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                throw new RuntimeException(ValidationMessage.INVALID_UNREACHABLE_EMAIL);
+        }
     }
-
 }
