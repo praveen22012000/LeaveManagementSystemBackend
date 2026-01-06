@@ -25,7 +25,8 @@ public class Employee extends DateAudit {
     private String password;
     private LocalDate joinDate;
     private Integer previousExperience;
-
+    @Column(nullable = false)
+    private boolean emailSent = false;
 
     @ManyToOne
     @JoinColumn(name = "companyId")
