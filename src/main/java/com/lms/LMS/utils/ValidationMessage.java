@@ -231,6 +231,8 @@ public class ValidationMessage {
     public static final String NEW_LEAVE_REQUEST = "New Leave Request - ";
     public static final String FAILED_TO_SEND = "Failed to send email: ";
     public static final String LEAVE_TYPE_EXIST = "Leave type already exists";
+    public static final String WEEKLY_OFF_DAY_REQUIRED ="At least one weekly off day must be selected";
+    public static final String YEAR_IS_REQUIRED ="Year is required";
 
 
 
