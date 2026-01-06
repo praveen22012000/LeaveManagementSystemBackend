@@ -234,6 +234,4 @@ public class ValidationMessage {
     public static final String WEEKLY_OFF_DAY_REQUIRED ="At least one weekly off day must be selected";
     public static final String YEAR_IS_REQUIRED ="Year is required";
 
-
-
 }
