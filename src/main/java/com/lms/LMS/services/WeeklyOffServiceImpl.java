@@ -28,19 +28,28 @@ public class WeeklyOffServiceImpl implements WeeklyOffService{
     @Transactional
     public List<WeeklyOffResponseDto> addWeeklyOff(Long companyId, WeeklyOffRequestDto requestDto) {
 
-        Company company = companyRepository.findById(requestDto.getCompanyId())
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.COMPANY_NOT_FOUND
                 ));
 
-        weeklyOffRepository.findAll().stream()
-                .filter(w -> w.getCompany().equals(company.getId()))
-                .forEach(w-> w.setIsActive(false));
-        List<WeeklyOffResponseDto> responseList =new ArrayList<>();
+        // 🔴 Step 1: Deactivate existing active weekly offs
+        List<WeeklyOff> activeWeeklyOffs =
+                weeklyOffRepository.findByCompanyIdAndIsActiveTrue(companyId);
+
+        for (WeeklyOff off : activeWeeklyOffs) {
+            off.setIsActive(false);
+        }
+        weeklyOffRepository.saveAll(activeWeeklyOffs);
+
+        // 🟢 Step 2: Save new weekly offs as ACTIVE
+        List<WeeklyOffResponseDto> responseList = new ArrayList<>();
 
         for (DayOfWeek day : requestDto.getDaysOfWeek()) {
 
             WeeklyOff weeklyOff = weeklyOffMapper.toEntity(requestDto, company);
             weeklyOff.setDayOfWeek(day);
+            weeklyOff.setIsActive(true); // ⭐ VERY IMPORTANT
 
             WeeklyOff saved = weeklyOffRepository.save(weeklyOff);
             responseList.add(weeklyOffMapper.toResponse(saved));
@@ -48,6 +57,9 @@ public class WeeklyOffServiceImpl implements WeeklyOffService{
 
         return responseList;
     }
+
+
+
     @Override
     public WeeklyOffResponseDto weeklyOffGetById(Long id) {
         WeeklyOff weeklyOff = weeklyOffRepository.findById(id)
