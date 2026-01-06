@@ -25,6 +25,7 @@ public final class EndpointBundle {
     public static final String DESIGNATION = BASE_URL + SETTINGS + "/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
     public static final String LEAVEPOLICY= BASE_URL+SETTINGS + "/leavepolicy";
+    public static final String LEAVECONFIGURATION = BASE_URL + SETTINGS + "/leaveConfiguration";
 
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
@@ -71,5 +72,9 @@ public final class EndpointBundle {
     public static final String ADD_CC_CONFIG_BY_ROLE = "/cc-config/role";
 
     public static final String GET_TO_RECIPIENT_FOR_LOGGED_IN_EMPLOYEE = "/to-recipient";
+
+    // --------------------WeeklyOff--------------------------------
+    public static final String WEEKLYOFF = LEAVECONFIGURATION + "/weeklyOff";
+
 
 }
