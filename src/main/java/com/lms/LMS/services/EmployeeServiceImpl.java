@@ -55,6 +55,7 @@ public class EmployeeServiceImpl implements EmployeeService{
     private final EmailService emailService;
 
     @Override
+    @Transactional
     public EmployeeResponseDto addEmployee(@Valid EmployeeResponseDto dto) {
 
         if (dto.getFirstName() == null || dto.getFirstName().isBlank())
@@ -101,17 +102,20 @@ public class EmployeeServiceImpl implements EmployeeService{
         employee.setDepartment(department);
         employee.setDesignation(designation);
         employee.setRole(roles);
-       // employee.setPassword(passwordEncoder.encode(dto.getPassword()));
+        // employee.setPassword(passwordEncoder.encode(dto.getPassword()));
 
         // -------------------- Generate password --------------------
         String rawPassword = UUID.randomUUID().toString().substring(0, 8);
-        String encodedPassword = passwordEncoder.encode(rawPassword);
-        employee.setPassword(encodedPassword);
+        //String encodedPassword = passwordEncoder.encode(rawPassword);
+        employee.setPassword(passwordEncoder.encode(rawPassword));
 
         Employee saved = employeeRepository.save(employee);
 
-       // -------------------- Send password to employee email --------------------
+        // -------------------- Send password to employee email --------------------
         emailService.sendEmployeePassword(saved.getEmail(), rawPassword);
+
+        saved.setEmailSent(true);
+        employeeRepository.save(saved);
 
         return employeeMapper.toResponseDto(saved);
     }
