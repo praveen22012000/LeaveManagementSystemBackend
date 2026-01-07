@@ -132,6 +132,126 @@ public class LeaveRequestServiceImpl implements LeaveRequestService
         return leaveRequestMapper.toResponseDto(savedLeaveRequest);
     }
 
+    @Override
+    @Transactional
+    public LeaveRequestResponseDto updateLeaveRequest(Long id, LeaveRequestDto dto, String userEmail) {
+
+        // Fetch existing leave request
+        LeaveRequest existingRequest = leaveRequestRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.LEAVE_REQUEST_NOT_FOUND));
+
+        // Get authenticated employee
+        Employee authenticatedEmployee = employeeRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
+
+        // Authorization — only owner can edit
+        if (!existingRequest.getEmployee().getId().equals(authenticatedEmployee.getId())) {
+            throw new InvalidParameterException(ValidationMessage.UNAUTHORIZED_LEAVE_EDIT);
+        }
+
+        // Only PENDING requests can be edited
+        if (existingRequest.getStatus() != LeaveStatus.PENDING) {
+            throw new InvalidParameterException(
+                    ValidationMessage.PENDING_ONLY_EDIT + existingRequest.getStatus());
+        }
+
+        // Validate date range
+        if (dto.getStartDate().isAfter(dto.getEndDate())) {
+            throw new InvalidParameterException(ValidationMessage.INVALID_DATE_RANGE);
+        }
+
+        // Validate half-day
+        if (dto.getHalfDay() && dto.getHalfDayType() == null) {
+            throw new InvalidParameterException(ValidationMessage.HALF_DAY_TYPE_REQUIRED);
+        }
+
+        // Validate leave type
+        LeaveType leaveType = leaveTypeRepository.findById(dto.getLeaveTypeId())
+                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.LEAVE_TYPE_NOT_FOUND));
+
+        // Load notification configuration
+        LeaveNotificationConfig config = notificationConfigRepository
+                .findByCompanyIdAndIsActiveTrue(authenticatedEmployee.getCompany().getId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.NOTIFICATION_CONFIG_NOT_CONFIGURED));
+
+        // Validate TO email employee
+        Employee toEmailEmployee = employeeRepository.findById(dto.getToEmailEmployeeId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.TO_EMPLOYEE_NOT_FOUND  + dto.getToEmailEmployeeId()));
+
+        if (!hasRole(toEmailEmployee, config.getToRole().getName())) {
+            throw new InvalidParameterException(
+                    "To email employee must have " + config.getToRole().getName() + " role");
+        }
+
+        // Collect allowed CC roles from config
+        List<String> allowedCcRoles = config.getCcRoles().stream()
+                .map(cc -> cc.getCcRole().getName())
+                .collect(Collectors.toList());
+
+        // Validate CC employees
+        List<Employee> ccEmployees = new ArrayList<>();
+
+        for (Long ccEmployeeId : dto.getCcEmailEmployeeIds()) {
+
+            Employee ccEmployee = employeeRepository.findById(ccEmployeeId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            ValidationMessage.CC_EMPLOYEE_NOT_FOUND
+                                    + ccEmployeeId));
+
+            boolean hasAllowedRole = ccEmployee.getRole().stream()
+                    .anyMatch(role -> allowedCcRoles.contains(role.getName()));
+
+            if (!hasAllowedRole) {
+                throw new InvalidParameterException(
+                        "CC employee with ID " + ccEmployeeId +
+                                " must have one of these roles: " + String.join(", ", allowedCcRoles));
+            }
+
+            ccEmployees.add(ccEmployee);
+        }
+
+        // ------- Update main request fields -------
+        existingRequest.setLeaveType(leaveType);
+        existingRequest.setStartDate(dto.getStartDate());
+        existingRequest.setEndDate(dto.getEndDate());
+        existingRequest.setReason(dto.getReason());
+        existingRequest.setHalfDay(dto.getHalfDay());
+        existingRequest.setHalfDayType(dto.getHalfDayType());
+        existingRequest.setToEmail(toEmailEmployee);
+
+        // Recalculate duration
+        Integer duration = calculateLeaveDuration(
+                dto.getStartDate(), dto.getEndDate(), dto.getHalfDay());
+        existingRequest.setLeaveDuration(duration);
+
+        // Save main entity first
+        LeaveRequest updated = leaveRequestRepository.save(existingRequest);
+
+        // ------- SAFE CC UPDATE (NO ORPHAN ERROR) -------
+        // Do not replace the list — mutate it
+
+        existingRequest.getCcEmails().clear();   // deletes orphans safely
+
+        for (Employee ccEmployee : ccEmployees) {
+            LeaveRequestCc cc = new LeaveRequestCc();
+            cc.setLeaveRequest(existingRequest);
+            cc.setEmployee(ccEmployee);
+            existingRequest.getCcEmails().add(cc);
+        }
+
+        // Hibernate will cascade persist + orphan delete automatically
+
+        // ------- Send notification email -------
+        sendLeaveRequestEmail(updated, toEmailEmployee, ccEmployees);
+
+        return leaveRequestMapper.toResponseDto(updated);
+    }
+
+
+
+
 
 
     private boolean hasRole(Employee employee, String roleName) {
