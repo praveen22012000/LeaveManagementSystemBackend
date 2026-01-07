@@ -67,19 +67,31 @@ public class DesignationServiceImpl implements DesignationService {
     }
     @Override
     public DesignationResponseDto addDesignation(DesignationRequestDto dto) {
+        // Check if department exists
         Department department = departmentRepository.findById(dto.getDepartmentId())
                 .orElseThrow(() -> new RuntimeException(ValidationMessage.DEPARTMENT_NOT_FOUND));
 
+        // Validate Designation Name: only letters allowed
+        if (!dto.getName().matches("^[A-Za-z ]+$")) {
+            throw new RuntimeException(ValidationMessage.DESIGNATION_ALPHABETIC);
+        }
+
+        // Check for duplicate in the same department
         if (designationRepository.existsByDepartmentIdAndName(dto.getDepartmentId(), dto.getName())) {
             throw new RuntimeException(ValidationMessage.DESIGNATION_ALREADT_EXIST);
         }
 
+        // Map DTO → Entity
         Designation designation = designationMapper.toEntity(dto);
         designation.setDepartment(department);
 
+        // Save
         Designation saved = designationRepository.save(designation);
+
+        // Return response DTO
         return designationMapper.toDto(saved);
     }
+
 
     @Override
     public Page<DesignationResponseDto> getAllDesignations(Pageable pageable) {
