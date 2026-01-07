@@ -232,6 +232,15 @@ public class ValidationMessage {
     public static final String FAILED_TO_SEND = "Failed to send email: ";
     public static final String LEAVE_TYPE_EXIST = "Leave type already exists";
 
+    public static final String UNAUTHORIZED_LEAVE_EDIT = "You are not authorized to edit this leave request";
+    public static final String PENDING_ONLY_EDIT = "Only PENDING leave requests can be edited. Current status: ";
+    public static final String TO_EMPLOYEE_NOT_FOUND = "TO email employee not found with ID: ";
+    public static final String CC_EMPLOYEE_NOT_FOUND = "CC email employee not found with ID: ";
+
+
+
+
+
 
 
 }
