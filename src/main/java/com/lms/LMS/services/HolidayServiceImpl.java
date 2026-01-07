@@ -79,14 +79,16 @@ public class HolidayServiceImpl implements HolidayService {
         holidayRepository.save(holiday);
     }
     @Override
-    public List<HolidayResponseDto> getAllHolidays(){
-        List<Holiday> holidayList=holidayRepository.findAll();
+    public List<HolidayResponseDto> getAllHolidays() {
+
+        List<Holiday> holidayList = holidayRepository.findAllByIsDeletedFalse();
 
         if (holidayList.isEmpty()) {
             throw new ResourceNotFoundException(ValidationMessage.HOLIDAYS_NOT_FOUND);
         }
-        return holidayMapper.toDtoList(holidayList);
 
+        return holidayMapper.toDtoList(holidayList);
     }
+
 
 }
