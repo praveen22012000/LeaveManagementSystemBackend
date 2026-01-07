@@ -8,7 +8,10 @@ import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.mapper.DepartmentMapper;
 import com.lms.LMS.repositories.CompanyRepository;
 import com.lms.LMS.repositories.DepartmentRepository;
+import com.lms.LMS.repositories.DesignationRepository;
+import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.utils.ValidationMessage;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,7 +22,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 
 public class DepartmentServiceImpl implements DepartmentService {
-
+    private final EmployeeRepository employeeRepository;
+    private final DesignationRepository designationRepository;
     private final DepartmentRepository departmentRepository;
     private final CompanyRepository companyRepository;
     private final DepartmentMapper departmentMapper;
@@ -129,9 +133,10 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
+    @Transactional
     public void deleteDepartment(Long id) {
 
-        if (id <= 0) {
+        if (id == null || id <= 0) {
             throw new InvalidParameterException(
                     ValidationMessage.DEPARTMENT_ID_INVALID
             );
@@ -140,8 +145,25 @@ public class DepartmentServiceImpl implements DepartmentService {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                ValidationMessage.DEPARTMENT_NOT_FOUND + id));
+                                ValidationMessage.DEPARTMENT_NOT_FOUND
+                        ));
 
+        //  RULE 1: Employee check
+        if (employeeRepository.existsByDepartment_Id(id)) {
+            throw new IllegalStateException(
+                    "Cannot delete department. Employees are still assigned to this department."
+            );
+        }
+
+        //  RULE 2: Designation check
+        if (designationRepository.existsByDepartmentIdAndName(id, department.getName())) {
+            throw new IllegalStateException(
+                    "Cannot delete department. Designations are still linked to this department."
+            );
+        }
+
+        // Safe to delete
         departmentRepository.delete(department);
     }
+
 }

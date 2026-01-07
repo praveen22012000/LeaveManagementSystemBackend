@@ -46,4 +46,4 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
         Page<Employee> findByCompanyIdAndDepartmentIdAndDesignationIdAndRoleId(Long companyId, Long departmentId,
                         Long designationId, Long roleId, Pageable pageable);
-}
+    boolean existsByDepartment_Id(Long departmentId);}
