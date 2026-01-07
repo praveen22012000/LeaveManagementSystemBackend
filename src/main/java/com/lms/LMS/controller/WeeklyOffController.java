@@ -41,17 +41,17 @@ public class WeeklyOffController {
                 )
         );
     }
-    @GetMapping(EndpointBundle.ID)
-    public ResponseEntity<ResponseWrapper<WeeklyOffResponseDto>> getWeeklyOffById(
-            @PathVariable Long id) {
+    @GetMapping("/active")
+    public ResponseEntity<ResponseWrapper<List<WeeklyOffResponseDto>>> getActiveWeeklyOffsForEmployee() {
 
-        WeeklyOffResponseDto weeklyOff = weeklyOffService.weeklyOffGetById(id);
+        List<WeeklyOffResponseDto> response =
+                weeklyOffService.getActiveWeeklyOffsForEmployee();
 
-        return ResponseEntity.status(HttpStatus.OK).body(
+        return ResponseEntity.ok(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),
                         ValidationMessage.RETRIEVED,
-                        weeklyOff
+                        response
                 )
         );
     }
