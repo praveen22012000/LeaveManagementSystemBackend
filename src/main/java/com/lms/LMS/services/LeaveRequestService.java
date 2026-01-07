@@ -11,6 +11,8 @@ public interface LeaveRequestService {
 
     LeaveRequestResponseDto createLeaveRequest(LeaveRequestDto dto, String userEmail);
 
+    LeaveRequestResponseDto updateLeaveRequest(Long id, LeaveRequestDto dto, String userEmail);
+
     // Paginated
     Page<LeaveRequestResponseDto> getAllLeaveRequests(Pageable pageable);
 

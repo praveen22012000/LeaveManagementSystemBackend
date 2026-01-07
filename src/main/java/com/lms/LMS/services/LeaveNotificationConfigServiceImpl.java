@@ -24,7 +24,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class LeaveNotificationConfigServiceImpl implements LeaveNotificationConfigService {
+public class  LeaveNotificationConfigServiceImpl implements LeaveNotificationConfigService {
     private final LeaveNotificationConfigRepository configRepository;
     private final LeaveNotificationConfigCcRepository ccRepository;
     private final CompanyRepository companyRepository;
