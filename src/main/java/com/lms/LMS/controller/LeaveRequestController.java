@@ -115,7 +115,28 @@ public class LeaveRequestController {
         );
     }
 
+    @PutMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<LeaveRequestResponseDto>> updateLeaveRequest(
+            @PathVariable Long id,
+            @Valid @RequestBody LeaveRequestDto requestDto) {
+
+        // Extract authenticated user's email from SecurityContext
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userEmail = authentication.getName();
+
+        LeaveRequestResponseDto response = leaveRequestService.updateLeaveRequest(id, requestDto, userEmail);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.UPDATED_SUCCESSFULLY,
+                        response
+                )
+        );
+    }
+
     @DeleteMapping(EndpointBundle.DELETE_LEAVE_REQUEST)
+
     public ResponseEntity<ResponseWrapper<Void>> deleteLeaveRequest(
             @PathVariable Long id) {
 
