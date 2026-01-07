@@ -1,5 +1,6 @@
 package com.lms.LMS.entities;
 
+import com.lms.LMS.enums.HolidayType;
 import com.lms.LMS.utils.DateAudit;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -25,8 +26,13 @@ public class Holiday extends DateAudit
     @Column(nullable = false)
     private LocalDate date;
 
+    @Enumerated(EnumType.STRING)
+    private HolidayType holidayType;
+
+    // for soft delete
     @Column(nullable = false)
     private String type; // e.g., "Public Holiday"
+    private Boolean isDeleted = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id", nullable = false)
