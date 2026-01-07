@@ -9,5 +9,6 @@ import java.util.List;
 @Service
 public interface WeeklyOffService {
     List<WeeklyOffResponseDto> addWeeklyOff(Long companyId, WeeklyOffRequestDto requestDto);
-    WeeklyOffResponseDto weeklyOffGetById(Long id);
+    List<WeeklyOffResponseDto> getActiveWeeklyOffsForEmployee();
+
 }

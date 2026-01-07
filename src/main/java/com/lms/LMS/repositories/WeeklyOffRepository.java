@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface WeeklyOffRepository extends JpaRepository<WeeklyOff,Long> {
     List<WeeklyOff> findByCompanyIdAndIsActiveTrue(Long companyId);
+
 }
