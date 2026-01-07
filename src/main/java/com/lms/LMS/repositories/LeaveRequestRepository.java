@@ -4,6 +4,8 @@ import com.lms.LMS.entities.LeaveRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -19,4 +21,7 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
 
     // Non-paginated - find all non-deleted leave requests
     List<LeaveRequest> findByIsDeletedFalse();
+
+    @Query("SELECT DISTINCT lr FROM LeaveRequest lr LEFT JOIN lr.ccEmails cc WHERE (lr.toEmail.id = :userId OR cc.employee.id = :userId) AND lr.status = 'PENDING'")
+    List<LeaveRequest> findPendingRequestsForApprover(@Param("userId") Long userId);
 }
