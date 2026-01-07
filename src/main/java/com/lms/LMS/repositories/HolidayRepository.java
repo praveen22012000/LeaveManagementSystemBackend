@@ -11,8 +11,10 @@ import java.util.Optional;
 
 @Repository
 public interface HolidayRepository extends JpaRepository<Holiday, Long> {
+    List<Holiday> findByCompanyId(Long companyId);
     boolean existsByCompanyAndDate(Company company, LocalDate date);
 
+    boolean existsByCompanyIdAndDate(Long companyId, LocalDate date);
     Optional<Holiday> findByIdAndIsDeletedFalse(Long id);
     List<Holiday> findAllByIsDeletedFalse();
 }
