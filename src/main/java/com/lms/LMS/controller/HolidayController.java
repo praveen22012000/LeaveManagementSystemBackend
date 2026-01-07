@@ -23,8 +23,8 @@ import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping(EndpointBundle.LEAVE_CONFIGURATION_HOLIDAY)
+@RequiredArgsConstructor
 public class HolidayController {
     private final HolidayService holidayService;
 
@@ -79,5 +79,22 @@ public class HolidayController {
                         holidays
                 )
         );
+    }
+
+    @GetMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<HolidayResponseDto>> getByIdHoliday(@PathVariable Long id) {
+        if (id == null) {
+            throw new MissingParameterException(ValidationMessage.HOLIDAY_ID_MISSING);
+        }
+        HolidayResponseDto holidayResponseDto=holidayService.getHolidayById(id);
+
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.RETRIEVED,
+                        holidayResponseDto
+                ))
+                ;
+
     }
 }

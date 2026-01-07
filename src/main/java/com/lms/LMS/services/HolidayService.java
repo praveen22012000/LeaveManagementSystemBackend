@@ -11,4 +11,5 @@ public interface HolidayService {
     List<HolidayResponseDto> getAllHolidays();
 
     void deleteHoliday(Long id);
+    HolidayResponseDto getHolidayById(Long id);
 }

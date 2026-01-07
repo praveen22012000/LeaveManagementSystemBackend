@@ -62,7 +62,8 @@ public class HolidayServiceImpl implements HolidayService {
         // Directly update fields (companyId never changes)
         existingHoliday.setName(holidayRequestDto.getName().trim());
         existingHoliday.setDate(holidayRequestDto.getDate());
-        existingHoliday.setType(holidayRequestDto.getType().trim());
+        existingHoliday.setHolidayType(holidayRequestDto.getHolidayType());
+
 
         Holiday updatedHoliday = holidayRepository.save(existingHoliday);
 
@@ -86,9 +87,12 @@ public class HolidayServiceImpl implements HolidayService {
         if (holidayList.isEmpty()) {
             throw new ResourceNotFoundException(ValidationMessage.HOLIDAYS_NOT_FOUND);
         }
-
         return holidayMapper.toDtoList(holidayList);
     }
-
-
+    @Override
+    public  HolidayResponseDto getHolidayById(Long id){
+        Holiday holiday=holidayRepository.findById(id)
+                .orElseThrow(()-> new ResourceNotFoundException(ValidationMessage.HOLIDAY_NOT_FOUND));
+        return holidayMapper.toDto(holiday);}
 }
+

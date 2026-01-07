@@ -1,5 +1,7 @@
 package com.lms.LMS.dto.request;
 
+import com.lms.LMS.enums.HalfDayType;
+import com.lms.LMS.enums.HolidayType;
 import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,7 +18,7 @@ public class HolidayRequestDto {
     @NotNull(message = ValidationMessage.HOLIDAY_DATE)
     private LocalDate date;
 
-    @NotBlank(message = ValidationMessage.HOLIDAY_TYPE)
-    private String type;
+    @NotNull(message = ValidationMessage.HOLIDAY_TYPE)
+    private HolidayType holidayType;
 
 }
