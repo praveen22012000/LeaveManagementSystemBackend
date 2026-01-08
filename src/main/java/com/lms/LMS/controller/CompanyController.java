@@ -105,4 +105,19 @@ public class CompanyController {
                         null
                 )
         );
-    }}
+    }
+
+    @GetMapping(EndpointBundle.COMPANY_BY_EMPLOYEEID)
+    public ResponseEntity<CompanyResponseDto> getCompanyByEmployee(@PathVariable Long employeeId) {
+        CompanyResponseDto company = companyService.getCompanyByEmployeeId(employeeId);
+        return ResponseEntity.ok(company);
+    }
+
+    @GetMapping(EndpointBundle.COMPANY_ME)
+    public ResponseEntity<CompanyResponseDto> getMyCompany() {
+        CompanyResponseDto company = companyService.getCompanyOfLoggedInEmployee();
+        return ResponseEntity.ok(company);
+    }
+
+
+}
