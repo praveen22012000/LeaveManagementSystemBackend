@@ -3,13 +3,17 @@ package com.lms.LMS.services;
 import com.lms.LMS.dto.request.CompanyRequestDto;
 import com.lms.LMS.dto.response.CompanyResponseDto;
 import com.lms.LMS.entities.Company;
+import com.lms.LMS.entities.Employee;
 import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.mapper.CompanyMapper;
 import com.lms.LMS.repositories.CompanyRepository;
+import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.utils.ValidationMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.NoSuchElementException;
@@ -20,6 +24,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyRepository companyRepository;
     private final CompanyMapper companyMapper;
+    private final EmployeeRepository employeeRepository;
 
     // -------------------- Add Company --------------------
     @Override
@@ -132,4 +137,35 @@ if(size<=0 & page<0){
 
         companyRepository.delete(company);
     }
+
+    @Override
+    public CompanyResponseDto getCompanyByEmployeeId(Long employeeId) {
+        // Fetch company using employee ID
+        Company company = companyRepository.findByEmployeeId(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Company not found for employee id: " + employeeId));
+
+        return companyMapper.toResponseDto(company);
+    }
+
+    @Override
+    public CompanyResponseDto getCompanyOfLoggedInEmployee() {
+
+        // Get logged-in employee email
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+
+        // Fetch employee
+        Employee employee = employeeRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + email));
+
+        // Fetch employee's company
+        Company company = employee.getCompany(); // because Employee has @ManyToOne Company
+
+        if (company == null) {
+            throw new ResourceNotFoundException("No company assigned to employee: " + email);
+        }
+
+        return companyMapper.toResponseDto(company);
+    }
+
 }
