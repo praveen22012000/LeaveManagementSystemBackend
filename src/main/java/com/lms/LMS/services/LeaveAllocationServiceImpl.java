@@ -167,4 +167,33 @@ public class LeaveAllocationServiceImpl implements LeaveAllocationService {
         return new LeaveBalanceResponseDto(employeeId, employee.getFirstName() + " " + employee.getLastName(),
                 targetYear, balances);
     }
+
+    @Override
+    public List<LeaveBalanceResponseDto> getAllAllocations(Integer year) {
+        int targetYear = (year != null) ? year : LocalDate.now().getYear();
+        List<EmployeeLeaveAllocation> allocations = allocationRepository.findByYear(targetYear);
+
+        // Group by Employee
+        java.util.Map<Employee, List<EmployeeLeaveAllocation>> groupedByEmployee = allocations.stream()
+                .collect(Collectors.groupingBy(EmployeeLeaveAllocation::getEmployee));
+
+        return groupedByEmployee.entrySet().stream().map(entry -> {
+            Employee employee = entry.getKey();
+            List<EmployeeLeaveAllocation> empAllocations = entry.getValue();
+
+            List<LeaveTypeBalanceDto> balances = empAllocations.stream().map(alloc -> {
+                LeaveTypeBalanceDto dto = new LeaveTypeBalanceDto();
+                dto.setLeaveTypeId(alloc.getLeaveType().getId());
+                dto.setLeaveTypeName(alloc.getLeaveType().getLeaveType());
+                dto.setAllocatedDays(alloc.getAllocatedDays());
+                dto.setCarriedForwardDays(alloc.getCarriedForwardDays());
+                dto.setUsedDays(alloc.getUsedDays());
+                dto.setRemainingDays(alloc.getAllocatedDays() + alloc.getCarriedForwardDays() - alloc.getUsedDays());
+                return dto;
+            }).collect(Collectors.toList());
+
+            return new LeaveBalanceResponseDto(employee.getId(), employee.getFirstName() + " " + employee.getLastName(),
+                    targetYear, balances);
+        }).collect(Collectors.toList());
+    }
 }
