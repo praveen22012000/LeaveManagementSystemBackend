@@ -1,6 +1,7 @@
 package com.lms.LMS.controller;
 
 import com.lms.LMS.services.LeaveAllocationService;
+import com.lms.LMS.utils.EndpointBundle;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,7 +13,7 @@ import com.lms.LMS.repositories.EmployeeRepository;
 import com.lms.LMS.entities.Employee;
 
 @RestController
-@RequestMapping("/api/v1/leave-allocation")
+@RequestMapping(EndpointBundle.LEAVE_ALLOCATION)
 @RequiredArgsConstructor
 public class LeaveAllocationController {
 
