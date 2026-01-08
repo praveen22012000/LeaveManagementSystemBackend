@@ -99,4 +99,6 @@ public final class EndpointBundle {
     public static final String LEAVE_CARRY_FORWARD = "/carry-forward";
     public static final String LEAVE_BALANCE = "/balance/me";
     public static final String LEAVE_BALANCE_EM = "/balance/{employeeId}";
+    public static final String WEEKLYOFF_ACTIVE = "/active";
+
 }
