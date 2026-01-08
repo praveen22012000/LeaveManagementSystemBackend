@@ -95,4 +95,8 @@ public final class EndpointBundle {
     public static final String WEEKLYOFF = LEAVECONFIGURATION + "/weeklyOff";
 
     public static final String LEAVE_ALLOCATION = BASE_URL + "/leave-allocation";
+    public static final String LEAVE_ALLOCATE = "/allocate";
+    public static final String LEAVE_CARRY_FORWARD = "/carry-forward";
+    public static final String LEAVE_BALANCE = "/balance/me";
+    public static final String LEAVE_BALANCE_EM = "/balance/{employeeId}";
 }
