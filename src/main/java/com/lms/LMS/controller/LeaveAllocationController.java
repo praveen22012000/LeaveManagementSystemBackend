@@ -50,4 +50,10 @@ public class LeaveAllocationController {
             @RequestParam(required = false) Integer year) {
         return ResponseEntity.ok(leaveAllocationService.getEmployeeLeaveBalance(employeeId, year));
     }
+
+    @org.springframework.web.bind.annotation.GetMapping("/all")
+    public ResponseEntity<java.util.List<com.lms.LMS.dto.response.LeaveBalanceResponseDto>> getAllAllocations(
+            @RequestParam(required = false) Integer year) {
+        return ResponseEntity.ok(leaveAllocationService.getAllAllocations(year));
+    }
 }
