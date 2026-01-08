@@ -83,6 +83,6 @@ public final class EndpointBundle {
 
     // --------------------WeeklyOff--------------------------------
     public static final String WEEKLYOFF = LEAVECONFIGURATION + "/weeklyOff";
-
+    public static final String WEEKLYOFF_ACTIVE = "/active";
 
 }
