@@ -9,4 +9,6 @@ public interface LeaveAllocationService {
     void processCarryForward(CarryForwardRequestDto carryForwardRequestDto);
 
     LeaveBalanceResponseDto getEmployeeLeaveBalance(Long employeeId, Integer year);
+
+    java.util.List<LeaveBalanceResponseDto> getAllAllocations(Integer year);
 }
