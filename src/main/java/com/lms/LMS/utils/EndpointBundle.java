@@ -94,5 +94,5 @@ public final class EndpointBundle {
     // --------------------WeeklyOff--------------------------------
     public static final String WEEKLYOFF = LEAVECONFIGURATION + "/weeklyOff";
 
-
+    public static final String LEAVE_ALLOCATION = BASE_URL + "/leave-allocation";
 }
