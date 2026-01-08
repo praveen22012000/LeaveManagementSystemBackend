@@ -101,4 +101,7 @@ public final class EndpointBundle {
     public static final String LEAVE_BALANCE_EM = "/balance/{employeeId}";
     public static final String WEEKLYOFF_ACTIVE = "/active";
 
+
+    public static final String COMPANY_BY_EMPLOYEEID = "/employee/{employeeId}";
+    public static final String COMPANY_ME= "/me";
 }
