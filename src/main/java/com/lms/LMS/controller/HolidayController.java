@@ -57,7 +57,7 @@ public class HolidayController {
                 )
         );
     }
-    @DeleteMapping("/{id}")
+    @DeleteMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<Void>> deleteHoliday(@PathVariable Long id) {
         holidayService.deleteHoliday(id);
 
