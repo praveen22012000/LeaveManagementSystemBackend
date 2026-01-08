@@ -25,7 +25,8 @@ public class Employee extends DateAudit {
     private String password;
     private LocalDate joinDate;
     private Integer previousExperience;
-
+    @Column(nullable = false)
+    private boolean emailSent = false;
 
     @ManyToOne
     @JoinColumn(name = "companyId")
@@ -39,14 +40,14 @@ public class Employee extends DateAudit {
     @JoinColumn(name = "designationId")
     private Designation designation;
 
-    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
+    @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Token> token;
+
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "employee_role",
             joinColumns = @JoinColumn(name = "employee_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     private List<Role> role;
-
-    @OneToMany(mappedBy = "employee",cascade = CascadeType.ALL)
-    private List<Token> token;
 }

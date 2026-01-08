@@ -35,11 +35,9 @@ import com.lms.LMS.entities.*;
 import com.lms.LMS.exceptionHandlers.*;
 import com.lms.LMS.repositories.*;
 import org.springframework.stereotype.Service;
-import java.util.Collections;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.ArrayList;
+import java.util.*;
+
 import java.util.stream.Collectors;
 
 @Service
@@ -47,38 +45,35 @@ import java.util.stream.Collectors;
 public class EmployeeServiceImpl implements EmployeeService{
 
     private final EmployeeRepository employeeRepository;
-    private final BCryptPasswordEncoder passwordEncoder;
+//  private final BCryptPasswordEncoder passwordEncoder;
     private final CompanyRepository companyRepository;
     private final DepartmentRepository departmentRepository;
     private final DesignationRepository designationRepository;
     private final RoleRepository roleRepository;
     private final EmployeeMapper employeeMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     @Override
+    @Transactional
     public EmployeeResponseDto addEmployee(@Valid EmployeeResponseDto dto) {
 
-        // ---------- BASIC VALIDATION ----------
         if (dto.getFirstName() == null || dto.getFirstName().isBlank())
             throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
         if (!dto.getFirstName().matches("[a-zA-Z]+"))
             throw new InvalidFieldException(ValidationMessage.FIRST_NAME_INVALID);
-
         if (dto.getLastName() == null || dto.getLastName().isBlank())
             throw new MissingFieldException(ValidationMessage.NAME_CANNOT_BE_EMPTY);
         if (!dto.getLastName().matches("[a-zA-Z]+"))
             throw new InvalidFieldException(ValidationMessage.LAST_NAME_INVALID);
-
         if (dto.getEmail() == null || dto.getEmail().isBlank())
             throw new MissingFieldException(ValidationMessage.FIELD_MISSING);
-        if (!dto.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$"))
-            throw new InvalidFieldException(ValidationMessage.INVALID_EMAIL);
         if (employeeRepository.existsByEmail(dto.getEmail()))
             throw new AlreadyExistsException(ValidationMessage.EMAIL_ALREADY_EXISTS);
 
-        if (dto.getPassword() == null || dto.getPassword().length() < 8)
-            throw new InvalidFieldException(ValidationMessage.PASSWORD_TOO_SHORT);
+//        if (dto.getPassword() == null || dto.getPassword().length() < 8)
+//            throw new InvalidFieldException(ValidationMessage.PASSWORD_TOO_SHORT);
 
-        // ---------- VALIDATE REQUIRED IDs ----------
         if (dto.getCompanyId() == null)
             throw new MissingParameterException(ValidationMessage.COMPANY_ID_REQUIRED);
         if (dto.getDepartmentId() == null)
@@ -88,7 +83,6 @@ public class EmployeeServiceImpl implements EmployeeService{
         if (dto.getRoleIds() == null || dto.getRoleIds().isEmpty())
             throw new MissingParameterException(ValidationMessage.ROLE_ID_REQUIRED);
 
-        // ---------- FETCH FK ENTITIES ----------
         Company company = companyRepository.findById(dto.getCompanyId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FOUND));
 
@@ -98,30 +92,33 @@ public class EmployeeServiceImpl implements EmployeeService{
         Designation designation = designationRepository.findById(dto.getDesignationId())
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.DESIGNATION_NOT_FOUND));
 
-        // Fetch all roles
         List<Role> roles = dto.getRoleIds().stream()
                 .map(id -> roleRepository.findById(id)
-                        .orElseThrow(() -> new ResourceNotFoundException(
-                                "Role not found with ID: " + id)))
+                        .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.ROLE_NOT_FOUND)))
                 .collect(Collectors.toList());
 
-        // ---------- MAP DTO → ENTITY ----------
         Employee employee = employeeMapper.toEntity(dto);
         employee.setCompany(company);
         employee.setDepartment(department);
         employee.setDesignation(designation);
         employee.setRole(roles);
-        employee.setPassword(passwordEncoder.encode(dto.getPassword()));
+        // employee.setPassword(passwordEncoder.encode(dto.getPassword()));
 
-        // ---------- SAVE ----------
+        // -------------------- Generate password --------------------
+        String rawPassword = UUID.randomUUID().toString().substring(0, 8);
+        //String encodedPassword = passwordEncoder.encode(rawPassword);
+        employee.setPassword(passwordEncoder.encode(rawPassword));
+
         Employee saved = employeeRepository.save(employee);
 
-        // ---------- RETURN ----------
+        // -------------------- Send password to employee email --------------------
+        emailService.sendEmployeePassword(saved.getEmail(), rawPassword);
+
+        saved.setEmailSent(true);
+        employeeRepository.save(saved);
+
         return employeeMapper.toResponseDto(saved);
     }
-
-
-
 
     @Override
     public boolean companyExists(Long companyId) {
@@ -146,8 +143,17 @@ public class EmployeeServiceImpl implements EmployeeService{
     public void deleteEmployee(Long id) {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
+
+        // Clear ManyToMany relationships to avoid constraint errors
+        if (employee.getRole() != null) {
+            employee.getRole().clear();
+        }
+
+        // Tokens will be deleted automatically due to CascadeType.ALL + orphanRemoval
+
         employeeRepository.delete(employee);
     }
+
 
     @Override
     public Page<EmployeeResponseDto> getEmployeesByRole(Long companyId, Long roleId, Pageable pageable) {
@@ -191,7 +197,7 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     @Override
     public EmployeeResponseDto getUserById(Long id) {
-        Employee employee=employeeRepository.findById(id).orElseThrow(()-> new NoSuchElementException("Emplopyee not found "));
+        Employee employee=employeeRepository.findById(id).orElseThrow(()-> new NoSuchElementException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
 
         return employeeMapper.toResponseDto(employee);
     }
@@ -234,9 +240,9 @@ public class EmployeeServiceImpl implements EmployeeService{
         existing.setJoinDate(dto.getJoinDate());
         existing.setPreviousExperience(dto.getPreviousExperience());
 
-        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
-            existing.setPassword(passwordEncoder.encode(dto.getPassword()));
-        }
+//        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+//            existing.setPassword(passwordEncoder.encode(dto.getPassword()));
+//        }
 
         if (dto.getCompanyId() != null) {
             Company comp = companyRepository.findById(dto.getCompanyId())

@@ -25,6 +25,7 @@ public final class EndpointBundle {
     public static final String DESIGNATION = BASE_URL + SETTINGS + "/designation";
     public static final String EMAIL = BASE_URL + SETTINGS + "/email";
     public static final String LEAVEPOLICY= BASE_URL+SETTINGS + "/leavepolicy";
+    public static final String LEAVECONFIGURATION = BASE_URL + SETTINGS + "/leaveConfiguration";
 
     //------------------Add employee-----------------------
     public static final String EMPLOYEE_CREATE = "/employees/add";
@@ -36,6 +37,16 @@ public final class EndpointBundle {
     public static final String EMPLOYEE_GETBYID = "/employees/{id}";
     public static final String EMPLOYEE_PUT = "/employees/{id}";
     public static final String EMPLOYEE_GET = "/company/{companyId}/roles/{roleId}/employees";
+
+    //------ LEAVE APPROVAL--------------------------------------
+
+    public static final String LEAVE="/leave";
+    public static final String LEAVE_APPROVAL=BASE_URL+LEAVE;
+    public static final String APPROVE="/approve";
+
+    public static final String GET_PENDING_APPROVAL="/approvals/pending";
+
+
 
     //------------------Company---------------------------
     public static final String ADD = "/add";
@@ -72,4 +83,20 @@ public final class EndpointBundle {
 
     public static final String GET_TO_RECIPIENT_FOR_LOGGED_IN_EMPLOYEE = "/to-recipient";
 
+    //-------------------Holiday----------------------------------------
+    public static final String HOLIDAY = BASE_URL + SETTINGS + "/leaveConfiguration/holidays";
+
+    //Leave Configuration
+    public static final String LEAVE_CONFIGURATION_HOLIDAY = BASE_URL + SETTINGS + "/leaveConfiguration/holidays";
+    //Holiday
+    public static final String HOLIDAY_ADD = "/add";
+
+    // --------------------WeeklyOff--------------------------------
+    public static final String WEEKLYOFF = LEAVECONFIGURATION + "/weeklyOff";
+
+    public static final String LEAVE_ALLOCATION = BASE_URL + "/leave-allocation";
+    public static final String LEAVE_ALLOCATE = "/allocate";
+    public static final String LEAVE_CARRY_FORWARD = "/carry-forward";
+    public static final String LEAVE_BALANCE = "/balance/me";
+    public static final String LEAVE_BALANCE_EM = "/balance/{employeeId}";
 }
