@@ -250,5 +250,6 @@ public class ValidationMessage {
 
     public static final String HOLIDAYS_NOT_FOUND="Holidays Not found";
     public static final String HOLIDAY_ID_MISSING="Holiday ID is required but missing or invalid parameter ";
+    public static final String TO_RECIPIENT_SUCCESSFULLY="TO recipient fetched successfully";
 
 }
