@@ -1,5 +1,6 @@
 package com.lms.LMS.dto.request;
 
+import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -13,15 +14,15 @@ import java.util.List;
 @NoArgsConstructor
 public class CcConfigForSingleRoleRequestDto
 {
-    @NotNull(message = "Company ID is required")
+    @NotNull(message = ValidationMessage.COMPANY_ID)
     private Long companyId;
 
-    @NotNull(message = "TO role ID is required")
+    @NotNull(message = ValidationMessage.TO_ROLE_ID)
     private Long toRoleId; // The role selected as primary recipient (radio button in UI)
 
-    @NotNull(message = "For role ID is required")
+    @NotNull(message = ValidationMessage.FOR_ROLE_ID)
     private Long forRoleId; // The role selected in dropdown (who is requesting leave)
 
-    @NotEmpty(message = "At least one CC role ID is required")
+    @NotEmpty(message = ValidationMessage.CC_ROLE_ID)
     private List<Long> ccRoleIds; // The roles checked in UI (who receives CC)
 }
