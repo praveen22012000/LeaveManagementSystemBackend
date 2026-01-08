@@ -1,5 +1,6 @@
 package com.lms.LMS.dto.request;
 
+import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,9 +10,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CarryForwardRequestDto {
-    @NotNull(message = "From year is required")
+    @NotNull(message = ValidationMessage.FROM_YEAR)
     private Integer fromYear;
 
-    @NotNull(message = "To year is required")
+    @NotNull(message = ValidationMessage.TO_YEAR)
     private Integer toYear;
 }
