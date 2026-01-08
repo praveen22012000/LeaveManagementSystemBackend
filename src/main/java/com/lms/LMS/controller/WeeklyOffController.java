@@ -41,7 +41,8 @@ public class WeeklyOffController {
                 )
         );
     }
-    @GetMapping("/active")
+
+    @GetMapping(EndpointBundle.WEEKLYOFF_ACTIVE)
     public ResponseEntity<ResponseWrapper<List<WeeklyOffResponseDto>>> getActiveWeeklyOffsForEmployee() {
 
         List<WeeklyOffResponseDto> response =
