@@ -39,7 +39,11 @@ public class LeaveRequestController {
             @Valid @RequestBody LeaveRequestDto requestDto) {
 
         // Extract authenticated user's email from SecurityContext
+        //authentication is an object that represents the currently logged-in user
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        //getName() returns the user’s login identifier (the “username” in Spring Security terms).
+        //“Give me the username of the currently authenticated user, and store it in a variable called userEmail.”
         String userEmail = authentication.getName();
 
         LeaveRequestResponseDto response = leaveRequestService.createLeaveRequest(requestDto, userEmail);
@@ -115,7 +119,28 @@ public class LeaveRequestController {
         );
     }
 
+    @PutMapping(EndpointBundle.ID)
+    public ResponseEntity<ResponseWrapper<LeaveRequestResponseDto>> updateLeaveRequest(
+            @PathVariable Long id,
+            @Valid @RequestBody LeaveRequestDto requestDto) {
+
+        // Extract authenticated user's email from SecurityContext
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userEmail = authentication.getName();
+
+        LeaveRequestResponseDto response = leaveRequestService.updateLeaveRequest(id, requestDto, userEmail);
+
+        return ResponseEntity.ok(
+                new ResponseWrapper<>(
+                        RestApiResponseStatusCode.SUCCESS.getCode(),
+                        ValidationMessage.UPDATED_SUCCESSFULLY,
+                        response
+                )
+        );
+    }
+
     @DeleteMapping(EndpointBundle.DELETE_LEAVE_REQUEST)
+
     public ResponseEntity<ResponseWrapper<Void>> deleteLeaveRequest(
             @PathVariable Long id) {
 

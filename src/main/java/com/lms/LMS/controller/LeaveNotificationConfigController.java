@@ -50,7 +50,7 @@ public class LeaveNotificationConfigController {
         return ResponseEntity.ok(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),
-                        ValidationMessage.HOLIDAY_ID_MISSING,
+                        ValidationMessage.CC_CONFIGURATION_UPDATE,
                         response));
     }
 
@@ -67,7 +67,7 @@ public class LeaveNotificationConfigController {
         return ResponseEntity.ok(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),
-                        ValidationMessage.TO_RECIPIENT_SUCCESSFULLY,
+                        ValidationMessage.TO_RECIPIENT,
                         toRecipient));
     }
 

@@ -61,6 +61,7 @@ public class HolidayController {
     public ResponseEntity<ResponseWrapper<Void>> deleteHoliday(@PathVariable Long id) {
         holidayService.deleteHoliday(id);
 
+
         return ResponseEntity.ok(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),

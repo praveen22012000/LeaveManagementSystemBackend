@@ -237,6 +237,15 @@ public class ValidationMessage {
     public static final String WEEKLY_OFF_DAY_REQUIRED ="At least one weekly off day must be selected";
     public static final String YEAR_IS_REQUIRED ="Year is required";
 
+    public static final String UNAUTHORIZED_LEAVE_EDIT = "You are not authorized to edit this leave request";
+    public static final String PENDING_ONLY_EDIT = "Only PENDING leave requests can be edited. Current status: ";
+    public static final String TO_EMPLOYEE_NOT_FOUND = "TO email employee not found with ID: ";
+    public static final String CC_EMPLOYEE_NOT_FOUND = "CC email employee not found with ID: ";
+
+
+
+
+
 
     //Holiday- Tharsiga
     public static final String HOLIDAY_NAME= "Holiday name must not be empty";
@@ -251,5 +260,17 @@ public class ValidationMessage {
     public static final String HOLIDAYS_NOT_FOUND="Holidays Not found";
     public static final String HOLIDAY_ID_MISSING="Holiday ID is required but missing or invalid parameter ";
     public static final String TO_RECIPIENT_SUCCESSFULLY="TO recipient fetched successfully";
+
+    public static final String FROM_YEAR ="From year is required";
+    public static final String TO_YEAR ="To year is required";
+
+    public static final String FOR_ROLE ="For role ID is required";
+    public static final String CC_ROLE ="At least one CC role ID is required";
+
+    public static final String COMPANY_ID ="Company ID is required";
+    public static final String TO_ROLE_ID ="TO role ID is required";
+    public static final String FOR_ROLE_ID ="For role ID is required";
+    public static final String CC_ROLE_ID ="At least one CC role ID is required";
+
 
 }
