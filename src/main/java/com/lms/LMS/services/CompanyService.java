@@ -15,4 +15,9 @@ public interface CompanyService {
     void deleteCompany(Long id);
 
     CompanyResponseDto addCompany(CompanyRequestDto requestDto);
+
+    CompanyResponseDto getCompanyByEmployeeId(Long employeeId);
+
+    CompanyResponseDto getCompanyOfLoggedInEmployee();
+
 }
