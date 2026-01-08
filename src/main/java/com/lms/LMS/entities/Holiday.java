@@ -31,7 +31,7 @@ public class Holiday extends DateAudit
 
     // for soft delete
     @Column(nullable = false)
-    private String type; // e.g., "Public Holiday"
+    //private String type; // e.g., "Public Holiday"
     private Boolean isDeleted = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
