@@ -260,4 +260,16 @@ public class ValidationMessage {
     public static final String HOLIDAYS_NOT_FOUND="Holidays Not found";
     public static final String HOLIDAY_ID_MISSING="Holiday ID is required but missing or invalid parameter ";
 
+    public static final String FROM_YEAR ="From year is required";
+    public static final String TO_YEAR ="To year is required";
+
+    public static final String FOR_ROLE ="For role ID is required";
+    public static final String CC_ROLE ="At least one CC role ID is required";
+
+    public static final String COMPANY_ID ="Company ID is required";
+    public static final String TO_ROLE_ID ="TO role ID is required";
+    public static final String FOR_ROLE_ID ="For role ID is required";
+    public static final String CC_ROLE_ID ="At least one CC role ID is required";
+
+
 }
