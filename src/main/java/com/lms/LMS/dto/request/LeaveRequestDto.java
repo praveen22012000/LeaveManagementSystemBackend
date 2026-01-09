@@ -3,7 +3,6 @@ package com.lms.LMS.dto.request;
 import com.lms.LMS.enums.HalfDayType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,8 +14,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class LeaveRequestDto
-{
+public class LeaveRequestDto {
     @NotNull(message = "Leave type ID is required")
     private Long leaveTypeId;
 
@@ -34,9 +32,11 @@ public class LeaveRequestDto
 
     private HalfDayType halfDayType;
 
-    @NotNull(message = "To email employee ID is required")
+    // @NotNull(message = "To email employee ID is required") - Removed to allow
+    // updates without this field
     private Long toEmailEmployeeId;
 
-    @NotEmpty(message = "At least one CC email employee ID is required")
+    // @NotEmpty(message = "At least one CC email employee ID is required") -
+    // Removed to allow updates without this field
     private List<Long> ccEmailEmployeeIds;
 }
