@@ -104,4 +104,8 @@ public final class EndpointBundle {
 
     public static final String COMPANY_BY_EMPLOYEEID = "/employee/{employeeId}";
     public static final String COMPANY_ME= "/me";
+
+    //-----------Report---------------------------
+
+    public static final String REPORT= BASE_URL+"/report/leave_request/get_all";
 }
