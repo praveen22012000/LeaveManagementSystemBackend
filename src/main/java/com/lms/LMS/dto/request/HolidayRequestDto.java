@@ -5,6 +5,7 @@ import com.lms.LMS.enums.HolidayType;
 import com.lms.LMS.utils.ValidationMessage;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -13,6 +14,10 @@ import java.time.LocalDate;
 public class HolidayRequestDto {
 
     @NotBlank(message = ValidationMessage.HOLIDAY_NAME)
+    @Pattern(
+            regexp = "^[A-Za-z ]+$",
+            message = ValidationMessage.HOLIDAY_NAME_INVALID
+    )
     private String name;
 
     @NotNull(message = ValidationMessage.HOLIDAY_DATE)
