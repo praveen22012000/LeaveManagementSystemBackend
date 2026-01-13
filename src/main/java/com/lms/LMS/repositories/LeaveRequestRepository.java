@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import java.util.List;
@@ -24,4 +25,6 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
 
     @Query("SELECT DISTINCT lr FROM LeaveRequest lr LEFT JOIN lr.ccEmails cc WHERE (lr.toEmail.id = :userId OR cc.employee.id = :userId) AND lr.status = 'PENDING'")
     List<LeaveRequest> findPendingRequestsForApprover(@Param("userId") Long userId);
+
+    List<LeaveRequest> findByStartDateBetweenAndEmployee_Department_Id(LocalDate startOfYear, LocalDate endOfYear, Long departmentId);
 }
