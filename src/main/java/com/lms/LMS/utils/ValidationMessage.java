@@ -73,6 +73,9 @@ public class ValidationMessage {
     public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE = "The company exists, but no employees are available";
     public static final String COMPANY_ID_EXIST_NOT_EMPLOYEE_FOR_PAGE = "The company exists, but no employees are available for this page";
     public static final String EMPLOYEE_ID_NOT_FOUND = "Employee Id Not Found";
+    public static final String EXPERIENCE_REQUIRED = "Experience is required";
+    public static final String EXPERIENCE_INVALID = "Experience cannot be negative";
+    public static final String EXPERIENCE_TOO_HIGH = "Experience cannot exceed 50 years";
 
     // Invalid Page Size Exception - Tharsiga
     public static final String INVALID_PAGE_SIZE_MSG = "Invalid page size: must be greater than 0.";
@@ -255,6 +258,7 @@ public class ValidationMessage {
     public static final String HOLIDAY_ALREADY_EXISTS = "Holiday already exists";
 
     public static final String HOLIDAY_NOT_FOUND = "Holiday not found";
+    public static final String HOLIDAY_NAME_INVALID = "Holiday name must contain only letters and spaces";
 
 
     public static final String HOLIDAYS_NOT_FOUND="Holidays Not found";
