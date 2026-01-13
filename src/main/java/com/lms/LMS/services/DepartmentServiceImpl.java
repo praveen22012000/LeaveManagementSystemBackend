@@ -18,6 +18,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 
@@ -164,6 +166,15 @@ public class DepartmentServiceImpl implements DepartmentService {
 
         // Safe to delete
         departmentRepository.delete(department);
+    }
+
+    public List<DepartmentResponseDto> getAllDepartment()
+    {
+        List<Department> departments=departmentRepository.findAll();
+
+        List<DepartmentResponseDto> responseDtos= departments.stream().map(departmentMapper:: toDto).toList();
+
+        return responseDtos;
     }
 
 }

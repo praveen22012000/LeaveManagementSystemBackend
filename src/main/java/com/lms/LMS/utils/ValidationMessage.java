@@ -278,4 +278,8 @@ public class ValidationMessage {
 
     //defect
     public static final String LEAVE_TYPE_NAME_MISSING = "Leave type name missing!";
+    public static final String PENDING_COUNT = "Total pending leave requests retrieved successfully";
+    public static final String TOTAL_APPROVAL_LEAVE = "Total leave taken";
+    public static final String REJECTED_COUNT = "Rejected leave request count retrieved successfully";
+
 }
