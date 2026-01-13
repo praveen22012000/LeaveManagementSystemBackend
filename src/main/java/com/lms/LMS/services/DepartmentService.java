@@ -5,6 +5,8 @@ import com.lms.LMS.dto.response.DepartmentResponseDto;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public interface DepartmentService {
     DepartmentResponseDto createDepartment(DepartmentRequestDto departmentRequestDto);
@@ -12,4 +14,6 @@ public interface DepartmentService {
     DepartmentResponseDto updateDepartment(Long departmentId, DepartmentRequestDto requestDto);
     public Page<DepartmentResponseDto> getDepartmentsByCompanyId(Long companyId, int page, int size);
     DepartmentResponseDto departmentGetById(Long id);
+
+    public List<DepartmentResponseDto> getAllDepartment();
 }
