@@ -23,7 +23,6 @@ public class EmployeeResponseDto {
           regexp = "^[A-Za-z0-9._%+-]+@(gmail\\.com|yahoo\\.com|outlook\\.com|hotmail\\.com)$",
           message = ValidationMessage.INVALID_EMAIL
   )
-
   private String email;
 
   private LocalDate joinDate;
