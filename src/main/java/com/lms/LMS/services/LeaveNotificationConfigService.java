@@ -36,7 +36,7 @@ public interface LeaveNotificationConfigService
 
     LeaveRecipientsResponseDto getRecipientsByEmployee(String employeeEmail);
 
-    LeaveRequestResponseDto.EmployeeInfo getToRecipientByEmployee(String employeeEmail);
+    public List<LeaveRequestResponseDto.EmployeeInfo> getToRecipientsByEmployee(String employeeEmail);
 
     List<String> getCcRecipientsByEmployee(String employeeEmail);
 }

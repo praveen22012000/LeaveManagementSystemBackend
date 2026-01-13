@@ -26,6 +26,8 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(EndpointBundle.DEPARTMENT)
 @RequiredArgsConstructor
@@ -105,6 +107,16 @@ public class DepartmentController {
                 ValidationMessage.SAVED_SUCCESSFUL,
                 savedDepartment
         );
+    }
+
+    @GetMapping("/get_all_department")
+    public ResponseEntity<ResponseWrapper<List<DepartmentResponseDto>>> getAllDepartments()
+    {
+        List<DepartmentResponseDto> responseDtos= departmentService.getAllDepartment();
+
+        return ResponseEntity.status(HttpStatus.OK).body(new ResponseWrapper<>(RestApiResponseStatusCode.SUCCESS.getCode(),
+                ValidationMessage.RETRIEVED,responseDtos));
+
     }
 
 }

@@ -329,10 +329,12 @@ public class  LeaveNotificationConfigServiceImpl implements LeaveNotificationCon
     }
 
     @Override
-    public LeaveRequestResponseDto.EmployeeInfo getToRecipientByEmployee(String employeeEmail) {
+    public List<LeaveRequestResponseDto.EmployeeInfo> getToRecipientsByEmployee(String employeeEmail) {
+
         // Get employee by email
         Employee employee = employeeRepository.findByEmail(employeeEmail)
-                .orElseThrow(() -> new ResourceNotFoundException(ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ValidationMessage.EMPLOYEE_ID_NOT_FOUND));
 
         // Get employee's company ID
         Long companyId = employee.getCompany().getId();
@@ -353,15 +355,17 @@ public class  LeaveNotificationConfigServiceImpl implements LeaveNotificationCon
                     "No employee found with " + toRoleName + " role in this company");
         }
 
-        // Return the first TO employee as EmployeeInfo
-        Employee toEmployee = toEmployees.get(0);
-        return new LeaveRequestResponseDto.EmployeeInfo(
-                toEmployee.getId(),
-                toEmployee.getFirstName(),
-                toEmployee.getLastName(),
-                toEmployee.getEmail()
-        );
+        // Return ALL TO employees as EmployeeInfo list
+        return toEmployees.stream()
+                .map(emp -> new LeaveRequestResponseDto.EmployeeInfo(
+                        emp.getId(),
+                        emp.getFirstName(),
+                        emp.getLastName(),
+                        emp.getEmail()
+                ))
+                .toList();
     }
+
 
     @Override
     public List<String> getCcRecipientsByEmployee(String employeeEmail) {

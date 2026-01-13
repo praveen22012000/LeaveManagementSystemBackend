@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(EndpointBundle.LEAVE_NOTIFICATION_CONFIG)
 @RequiredArgsConstructor
@@ -55,20 +57,26 @@ public class LeaveNotificationConfigController {
     }
 
     @GetMapping(EndpointBundle.GET_TO_RECIPIENT_FOR_LOGGED_IN_EMPLOYEE)
-    public ResponseEntity<ResponseWrapper<LeaveRequestResponseDto.EmployeeInfo>> getToRecipientForLoggedInEmployee() {
+    public ResponseEntity<ResponseWrapper<List<LeaveRequestResponseDto.EmployeeInfo>>>
+    getToRecipientForLoggedInEmployee() {
+
         // Get the authenticated user's email from SecurityContext
         String employeeEmail = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
 
-        // Get the TO recipient employee info for this employee
-        LeaveRequestResponseDto.EmployeeInfo toRecipient = service.getToRecipientByEmployee(employeeEmail);
+        // Get ALL TO recipient employee info for this employee
+        List<LeaveRequestResponseDto.EmployeeInfo> toRecipients =
+                service.getToRecipientsByEmployee(employeeEmail);
 
         return ResponseEntity.ok(
                 new ResponseWrapper<>(
                         RestApiResponseStatusCode.SUCCESS.getCode(),
                         ValidationMessage.TO_RECIPIENT,
-                        toRecipient));
+                        toRecipients
+                )
+        );
     }
+
 
 }
