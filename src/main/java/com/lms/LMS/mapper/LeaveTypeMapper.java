@@ -20,10 +20,10 @@ public interface LeaveTypeMapper {
     // ---- Response DTO mappings ----
     LeaveTypeResponseDto toResponseDto(LeaveType entity);
     List<LeaveTypeResponseDto> toResponseDtoList(List<LeaveType> entities);
-
-    // ---- Update existing entity ----
-    @Mapping(target = "id", ignore = true)          // ID should not be updated
-    @Mapping(target = "createdAt", ignore = true)  // Audit fields ignored
+    
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "normalizedLeaveType", ignore = true)
     void updateFromDto(LeaveTypeRequestDto dto, @MappingTarget LeaveType entity);
 }
