@@ -108,4 +108,9 @@ public final class EndpointBundle {
     //-----------Report---------------------------
 
     public static final String REPORT= BASE_URL+"/report/leave_request/get_all";
+
+    public static final String DASHBOARD = BASE_URL + "/dashboard";
+    public static final String PENDING_CALCULATE = "/calculatePendingRequest/{status}";
+    public static final String TOTAL_LEAVE_TAKEN = "/calculateLeaveTaken";
+    public static final String REJECTED_CALCULATE = "/calculateReject/{status}";
 }

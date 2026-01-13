@@ -272,5 +272,8 @@ public class ValidationMessage {
     public static final String FOR_ROLE_ID ="For role ID is required";
     public static final String CC_ROLE_ID ="At least one CC role ID is required";
 
+    public static final String PENDING_COUNT = "Total pending leave requests retrieved successfully";
+    public static final String TOTAL_APPROVAL_LEAVE = "Total leave taken";
+    public static final String REJECTED_COUNT = "Rejected leave request count retrieved successfully";
 
 }

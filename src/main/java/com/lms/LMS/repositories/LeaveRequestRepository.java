@@ -1,6 +1,7 @@
 package com.lms.LMS.repositories;
 
 import com.lms.LMS.entities.LeaveRequest;
+import com.lms.LMS.enums.LeaveStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,4 +28,15 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
     List<LeaveRequest> findPendingRequestsForApprover(@Param("userId") Long userId);
 
     List<LeaveRequest> findByStartDateBetweenAndEmployee_Department_Id(LocalDate startOfYear, LocalDate endOfYear, Long departmentId);
+
+    long countByStatusAndIsDeletedFalse(LeaveStatus status);
+
+    //  TOTAL leave taken (sum of leaveDuration)
+    @Query("""
+        SELECT COALESCE(SUM(lr.leaveDuration), 0)
+        FROM LeaveRequest lr
+        WHERE lr.status = :status
+        AND lr.isDeleted = false
+    """)
+    Long sumLeaveDurationByStatus(@Param("status") LeaveStatus status);
 }
