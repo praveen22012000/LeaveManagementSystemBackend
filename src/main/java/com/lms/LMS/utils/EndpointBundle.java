@@ -46,7 +46,8 @@ public final class EndpointBundle {
 
     public static final String GET_PENDING_APPROVAL="/approvals/pending";
 
-
+    //------------------Company---------------------------
+    public static final String GET_ALL_DEPARTMENT = "/get_all_department";
 
     //------------------Company---------------------------
     public static final String ADD = "/add";
