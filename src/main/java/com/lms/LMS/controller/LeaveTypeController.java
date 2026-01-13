@@ -32,7 +32,6 @@ import java.util.Map;
 public class LeaveTypeController {
     private final LeaveTypeService leaveTypeService;
 
-
     @PostMapping(EndpointBundle.CREATE_LEAVETYPE)
     public ResponseEntity<LeaveTypeResponseDto> addLeaveType(
             @Valid @RequestBody LeaveTypeRequestDto requestDto) {
@@ -41,8 +40,7 @@ public class LeaveTypeController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-
-    @GetMapping("/{id}")
+    @GetMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<LeaveTypeResponseDto>>
     getLeaveTypeByID(@PathVariable Long id) {
         LeaveTypeResponseDto dto = leaveTypeService.getLeaveTypeByid(id);
@@ -66,9 +64,6 @@ public class LeaveTypeController {
          return ResponseEntity.ok(response);
      }
 
-
-
-
     @DeleteMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<Void>> deleteLeaveType(@PathVariable Long id) {
 
@@ -82,10 +77,6 @@ public class LeaveTypeController {
                 )
         );
     }
-
-
-
-
 
     @PutMapping(EndpointBundle.ID)
     public ResponseEntity<ResponseWrapper<?>> updateLeaveType(
