@@ -276,5 +276,6 @@ public class ValidationMessage {
     public static final String FOR_ROLE_ID ="For role ID is required";
     public static final String CC_ROLE_ID ="At least one CC role ID is required";
 
-
+    //defect
+    public static final String LEAVE_TYPE_NAME_MISSING = "Leave type name missing!";
 }
