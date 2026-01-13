@@ -8,11 +8,15 @@ import lombok.Data;
 @Data
 public class EmailRequestDto {
     @NotBlank(message = ValidationMessage.DISPLAY_NAME_REQUIRED)
-    @Pattern(regexp = "^[A-Za-z]+(\\s[A-Za-z]+)*$", message = ValidationMessage.INVALID_NAME_VALID)
+//    @Pattern(regexp = "^[A-Za-z]+(\\s[A-Za-z]+)*$", message = ValidationMessage.INVALID_NAME_VALID)
     private String displayName;
 
     @NotBlank(message = ValidationMessage.EMAIL_NOT_EMPTY)
     @Email(message = ValidationMessage.INVALID_EMAIL)
+    @Pattern(
+            regexp = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}$",
+            message = ValidationMessage.INVALID_EMAIL
+    )
     private String sentEmail;
 
     @NotBlank(message = ValidationMessage.HOST_NAME_REQUIRED)
@@ -32,5 +36,9 @@ public class EmailRequestDto {
     private String password;
 
     @Email(message = ValidationMessage.INVALID_EMAIL)
+    @Pattern(
+            regexp = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}$",
+            message = ValidationMessage.INVALID_EMAIL
+    )
     private String ccMailAddress;
 }

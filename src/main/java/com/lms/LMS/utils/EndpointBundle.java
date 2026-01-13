@@ -104,4 +104,9 @@ public final class EndpointBundle {
 
     public static final String COMPANY_BY_EMPLOYEEID = "/employee/{employeeId}";
     public static final String COMPANY_ME= "/me";
+
+    public static final String DASHBOARD = BASE_URL + "/dashboard";
+    public static final String PENDING_CALCULATE = "/calculatePendingRequest/{status}";
+    public static final String TOTAL_LEAVE_TAKEN = "/calculateLeaveTaken";
+    public static final String REJECTED_CALCULATE = "/calculateReject/{status}";
 }
