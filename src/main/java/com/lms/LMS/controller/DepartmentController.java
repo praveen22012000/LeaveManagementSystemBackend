@@ -109,7 +109,7 @@ public class DepartmentController {
         );
     }
 
-    @GetMapping("/get_all_department")
+    @GetMapping(EndpointBundle.GET_ALL_DEPARTMENT)
     public ResponseEntity<ResponseWrapper<List<DepartmentResponseDto>>> getAllDepartments()
     {
         List<DepartmentResponseDto> responseDtos= departmentService.getAllDepartment();
