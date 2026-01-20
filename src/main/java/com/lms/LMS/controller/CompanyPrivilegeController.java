@@ -62,4 +62,13 @@ public class CompanyPrivilegeController {
         CompanyPrivilegeResponseDto response = companyPrivilegeService.getMyCompanyPrivileges();
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/{companyId:\\d+}/assign-all")
+    public ResponseEntity<Map<String, String>> assignAllPrivilegesToCompany(@PathVariable Long companyId) {
+        companyPrivilegeService.assignAllPrivilegesToCompany(companyId);
+
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "All privileges assigned successfully to company");
+        return ResponseEntity.ok(response);
+    }
 }
