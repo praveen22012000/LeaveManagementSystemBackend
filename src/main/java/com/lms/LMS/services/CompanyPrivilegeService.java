@@ -14,4 +14,6 @@ public interface CompanyPrivilegeService {
     boolean hasPrivilege(Long companyId, String privilegeCode);
 
     CompanyPrivilegeResponseDto getMyCompanyPrivileges();
+
+    void assignAllPrivilegesToCompany(Long companyId);
 }
