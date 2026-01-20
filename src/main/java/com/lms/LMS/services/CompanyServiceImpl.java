@@ -25,20 +25,25 @@ public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
     private final CompanyMapper companyMapper;
     private final EmployeeRepository employeeRepository;
+    private final CompanyPrivilegeService companyPrivilegeService;
 
     // -------------------- Add Company --------------------
     @Override
     public CompanyResponseDto addCompany(CompanyRequestDto companyRequestDto) {
 
         companyRepository.findByName(companyRequestDto.getName())
-                .ifPresent(c -> { throw new AlreadyExistsException(ValidationMessage.COMPANY_EXIST); });
+                .ifPresent(c -> {
+                    throw new AlreadyExistsException(ValidationMessage.COMPANY_EXIST);
+                });
 
         if (companyRepository.existsByEmail(companyRequestDto.getEmail())) {
             throw new AlreadyExistsException(ValidationMessage.EMAIL_EXIST);
         }
 
         companyRepository.findByPhoneNumber(companyRequestDto.getPhoneNumber())
-                .ifPresent(c -> { throw new AlreadyExistsException(ValidationMessage.PHONE_NUMBER_EXIST); });
+                .ifPresent(c -> {
+                    throw new AlreadyExistsException(ValidationMessage.PHONE_NUMBER_EXIST);
+                });
 
         // validation
         String email = companyRequestDto.getEmail();
@@ -55,6 +60,15 @@ public class CompanyServiceImpl implements CompanyService {
 
         Company entity = companyMapper.toEntity(companyRequestDto);
         Company saved = companyRepository.save(entity);
+
+        // Auto-assign all privileges to the newly created company
+        try {
+            companyPrivilegeService.assignAllPrivilegesToCompany(saved.getId());
+        } catch (Exception e) {
+            // Log the error but don't fail company creation
+            System.err.println(
+                    "Warning: Failed to auto-assign privileges to company " + saved.getId() + ": " + e.getMessage());
+        }
 
         return companyMapper.toResponseDto(saved);
     }
@@ -97,9 +111,9 @@ public class CompanyServiceImpl implements CompanyService {
     // -------------------- Get All --------------------
     @Override
     public Page<CompanyResponseDto> getAllCompanies(int page, int size) {
-if(size<=0 & page<0){
-    throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_AND_SIZE);
-}
+        if (size <= 0 & page < 0) {
+            throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_AND_SIZE);
+        }
         if (size <= 0) {
             throw new InvalidPageSizeException(ValidationMessage.INVALID_PAGE_SIZE_MSG);
         }
@@ -109,9 +123,8 @@ if(size<=0 & page<0){
 
         PageRequest pageable = PageRequest.of(page, size);
 
-        Page<CompanyResponseDto> result =
-                companyRepository.findAll(pageable)
-                        .map(companyMapper::toResponseDto);
+        Page<CompanyResponseDto> result = companyRepository.findAll(pageable)
+                .map(companyMapper::toResponseDto);
 
         if (result.isEmpty()) {
             throw new ResourceNotFoundException(ValidationMessage.COMPANY_NOT_FIND);
